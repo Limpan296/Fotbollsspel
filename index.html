@@ -1425,6 +1425,8 @@ div.fq-opt.lose { opacity: .75; }
   function isHL() { return cg() === HL; }
   function isFQ() { return cg() === FQ; }
   var fqPool = null, fqQs = [];
+  var FQHINT = { latt: "Frågor som de flesta fotbollsintresserade kan svara på.", medel: "Medelsvåra frågor.", svar: "Svåra frågor för riktiga fotbollsnördar.", blandad: "Frågor från alla nivåer (uppskattad svårighet)." };
+  var FQDEF = { smeknamn: 3, grundar: 2, arena: 2 };   // nivå för extra frågor från Wikidata som saknar egen nivå
   if (CFG.mock || CFG.testHook) window.__fqQs = function () { return fqQs; };   // bara för automatiska tester
   function stageTitle(g) { return g === FEM ? "Femmanalaget" : g === TRE ? "Tre klubbar" : g === VAJ ? "Vem är jag?" : "Högre eller lägre?"; }
   function qn() { return (S && S.qn) || Q; }
@@ -1560,7 +1562,7 @@ div.fq-opt.lose { opacity: .75; }
   }
   function initHost(code) {
     isHost = true; joined = true; offset = 0; cur = {};
-    S = { game: gameKey, qn: Q, stage: 0, cum: {}, stageRes: [], code: code, round: 1, phase: "lobby", players: [], qi: 0, questions: [], deadline: 0, answered: {}, hist: {}, totals: {}, ready: {}, introUntil: 0, ci: 0, clues: [], clueEnd: 0, guessed: {}, solved: {}, reveals: [], note: "", level: "latt" };
+    S = { game: gameKey, qn: Q, stage: 0, cum: {}, stageRes: [], code: code, round: 1, phase: "lobby", players: [], qi: 0, questions: [], deadline: 0, answered: {}, hist: {}, totals: {}, ready: {}, introUntil: 0, ci: 0, clues: [], clueEnd: 0, guessed: {}, solved: {}, reveals: [], note: "", level: gameKey === FQ ? "blandad" : "latt" };
     myRound = 1; mine = []; usedPrior = []; roundG = cg();
     hbTimer = setInterval(function () { if (isHost && net) net.send({ t: "state", s: S, now: Date.now() }); }, 3000);
     hostTimer = setInterval(hostTick, 250);
@@ -1672,6 +1674,7 @@ div.fq-opt.lose { opacity: .75; }
       r[0].concat(r[1]).forEach(function (q) {
         var k = q.q + "|" + q.c;
         if (seen[k] || !q.q || !q.c || !q.d || q.d.length !== 3) return;
+        if (!q.l) q.l = FQDEF[q.k] || 2;
         seen[k] = 1; all.push(q);
       });
       fqPool = all; return fqPool;
@@ -1683,20 +1686,22 @@ div.fq-opt.lose { opacity: .75; }
     var byG = {};
     fqPool.forEach(function (q) { (byG[q.g] = byG[q.g] || []).push(q); });
     var groups = Object.keys(byG), out = [], usedG = {}, usedP = {}, n = qn();
+    var want = { latt: 1, medel: 2, svar: 3 }[S.level] || 0;   // 0 = Blandad (alla nivåer)
     // Helt slumpmässig kategori för varje fråga (alla kategorier väger lika, ingen kategori två gånger i samma omgång när det går).
     for (var slot = 0; slot < n; slot++) {
       var q = null;
-      for (var pass = 0; pass < 3 && !q; pass++) {
+      // Steg 0: ny kategori, rätt nivå, inte nyss spelad. 1: samma kategori får återkomma. 2: nyss spelade tillåts. 3: nivån släpps (om rätt nivå tar slut).
+      for (var pass = 0; pass < 4 && !q; pass++) {
         var gs = shuffle(groups.filter(function (g) { return pass > 0 || !usedG[g]; }));
         for (var gi = 0; gi < gs.length && !q; gi++) {
-          var c = byG[gs[gi]].filter(function (x) { return (pass > 0 || rec.indexOf(x.id) < 0) && !(x.p != null && usedP[x.p]) && out.every(function (o) { return o.q !== x.q; }); });
+          var c = byG[gs[gi]].filter(function (x) { return (pass > 1 || rec.indexOf(x.id) < 0) && (pass > 2 || !want || x.l === want) && !(x.p != null && usedP[x.p]) && out.every(function (o) { return o.q !== x.q; }); });
           if (c.length) q = c[Math.floor(Math.random() * c.length)];
         }
       }
       if (!q) return null;
       usedG[q.g] = 1; if (q.p != null) usedP[q.p] = 1;
       var opts = shuffle([q.c].concat(q.d));
-      out.push({ id: q.id, g: q.g, q: q.q, o: opts, a: opts.indexOf(q.c), e: q.e || "" });
+      out.push({ id: q.id, l: q.l, g: q.g, q: q.q, o: opts, a: opts.indexOf(q.c), e: q.e || "" });
     }
     try { localStorage.setItem("fyra-alternativ-recent", JSON.stringify(out.map(function (x) { return x.id; }).concat(rec).slice(0, 500))); } catch (e) { /* ignore */ }
     return out;
@@ -2101,7 +2106,7 @@ div.fq-opt.lose { opacity: .75; }
     li.appendChild(head); li.appendChild(chips); return li;
   }
   function renderLevel(parent, before) {
-    var box = $("ol-level"), show = S.game === MAR ? (S.phase === "lobby" || (S.phase === "final" && S.stage === 1)) : (isVaj() && (S.phase === "lobby" || S.phase === "final"));
+    var box = $("ol-level"), show = S.game === MAR ? (S.phase === "lobby" || (S.phase === "final" && S.stage === 1)) : ((isVaj() || isFQ()) && (S.phase === "lobby" || S.phase === "final"));
     box.hidden = !show;
     if (!show) return;
     parent.insertBefore(box, before);
@@ -2113,7 +2118,7 @@ div.fq-opt.lose { opacity: .75; }
       b.addEventListener("click", function () { if (isHost && (S.phase === "lobby" || S.phase === "final")) { S.level = k; broadcast(); } });
       row.appendChild(b);
     });
-    $("ol-levelHint").textContent = (LEVELS[S.level] || LEVELS.latt).hint + (isHost ? "" : " Värden väljer.");
+    $("ol-levelHint").textContent = (isFQ() ? (FQHINT[S.level] || FQHINT.blandad) : (LEVELS[S.level] || LEVELS.latt).hint) + (isHost ? "" : " Värden väljer.");
   }
   function renderQn(parent, before) {
     var box = $("ol-qn"), show = S.game === MAR && (S.phase === "lobby" || (S.phase === "final" && S.stage === STAGES.length - 1));
