@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Fotbollsspel: Femmanalaget, Tre klubbar, Vem är jag? och Högre eller lägre?. Poäng för varje klubb spelarna har spelat i.">
+<meta name="description" content="Fotbollsspel: Femmanalaget, Tre klubbar, Vem är jag?, Högre eller lägre? och Maraton. Poäng för varje klubb spelarna har spelat i.">
 <title>Fotbollsspelen</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -169,6 +169,10 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
   .pick { animation: in .25s ease-out; }
   @keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
+[hidden]{display:none!important}
+#view-online.solo-only #ol-menu > :not(#ol-soloRow) { display: none; }
+#view-online.solo-only #ol-notice { display: none; }
+#gamesBox .topbar { margin-bottom: 16px; }
 </style>
 <script src="config.js"></script>
 </head>
@@ -176,10 +180,39 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
 <div id="home" class="wrap">
   <header>
     <h1>Fotbollsspelen</h1>
-    <p class="lede">Välj ett spel.</p>
+    <p class="lede" id="home-lede">Hur vill ni spela?</p>
   </header>
-  <div class="games">
-    <a class="game-card" href="#femmanalaget">
+  <div class="games" id="modes">
+    <a class="game-card" href="#offline">
+      <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="En enhet" preserveAspectRatio="xMidYMid slice">
+        <rect width="360" height="150" fill="var(--pitch-a)"/>
+        <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
+        <rect x="140" y="30" width="80" height="90" rx="10" fill="#ffffff" fill-opacity=".92"/><rect x="150" y="42" width="60" height="56" rx="4" fill="var(--pitch-b)"/><circle cx="180" cy="109" r="4" fill="var(--pitch-b)"/>
+      </svg>
+      <div>
+        <h2>Offline</h2>
+        <p>Spela på en enhet. Turas om i Femmanalaget och Tre klubbar, eller spela själv i de andra spelen.</p>
+      </div>
+      <div class="game-meta"><span class="eyebrow">En enhet</span><span class="game-go">Välj &rarr;</span></div>
+    </a>
+    <a class="game-card" href="#online">
+      <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Flera enheter" preserveAspectRatio="xMidYMid slice">
+        <rect width="360" height="150" fill="var(--pitch-a)"/>
+        <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
+        <g fill="#ffffff" fill-opacity=".92"><rect x="60" y="40" width="70" height="76" rx="9"/><rect x="145" y="30" width="70" height="76" rx="9"/><rect x="230" y="40" width="70" height="76" rx="9"/></g>
+        <g fill="var(--pitch-b)"><rect x="69" y="50" width="52" height="46" rx="4"/><rect x="154" y="40" width="52" height="46" rx="4"/><rect x="239" y="50" width="52" height="46" rx="4"/></g>
+      </svg>
+      <div>
+        <h2>Online</h2>
+        <p>Spela på varsin enhet. Skapa en match, dela koden och spela samtidigt med upp till 8 spelare.</p>
+      </div>
+      <div class="game-meta"><span class="eyebrow">Flera enheter</span><span class="game-go">Välj &rarr;</span></div>
+    </a>
+  </div>
+  <div id="gamesBox" hidden>
+  <div class="topbar"><a class="back" href="#start">&larr; Offline eller online</a></div>
+  <div class="games" id="games">
+    <a class="game-card" href="#femmanalaget" data-off="#femmanalaget" data-on="#online-femmanalaget" data-moff="1–8 spelare på en enhet · 30 sek per klubb" data-mon="2–8 spelare online · 30 sek per klubb">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fotbollsplan med fem spelare" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -192,7 +225,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 30 sek per klubb</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#tre-klubbar">
+    <a class="game-card" href="#tre-klubbar" data-off="#tre-klubbar" data-on="#online-tre-klubbar" data-moff="1–8 spelare på en enhet · 30 sek per fråga" data-mon="2–8 spelare online · 30 sek per fråga">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Tre överlappande cirklar" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <g stroke="rgba(255,255,255,.85)" stroke-width="2.5" fill="#ffffff" fill-opacity=".16">
@@ -206,7 +239,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 30 sek per fråga</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-vem-ar-jag">
+    <a class="game-card" href="#online-vem-ar-jag" data-off="#offline-vem-ar-jag" data-on="#online-vem-ar-jag" data-moff="Spela själv · 5 ledtrådar" data-mon="2–8 spelare online · 5 ledtrådar">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Frågetecken på en fotbollsplan" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -218,7 +251,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 ledtrådar</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-hogre-lagre">
+    <a class="game-card" href="#online-hogre-lagre" data-off="#offline-hogre-lagre" data-on="#online-hogre-lagre" data-moff="Spela själv · 5 frågor · 30 sek" data-mon="2–8 spelare online · 5 frågor · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Två spelarkort med en pil upp och en pil ner" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -231,21 +264,28 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 frågor · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
+    <a class="game-card" href="#online-maraton" data-off="#offline-maraton" data-on="#online-maraton" data-moff="Spela själv · 4 spel · 1–5 frågor per spel" data-mon="2–8 spelare online · 4 spel · 1–5 frågor per spel">
+      <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fyra numrerade rutor på en rad" preserveAspectRatio="xMidYMid slice">
+        <rect width="360" height="150" fill="var(--pitch-a)"/>
+        <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
+        <g fill="#ffffff" fill-opacity=".92"><rect x="24" y="48" width="66" height="54" rx="8"/><rect x="102" y="48" width="66" height="54" rx="8"/><rect x="180" y="48" width="66" height="54" rx="8"/><rect x="258" y="48" width="66" height="54" rx="8"/></g>
+        <g fill="var(--pitch-b)" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="40" text-anchor="middle"><text x="57" y="88">1</text><text x="135" y="88">2</text><text x="213" y="88">3</text><text x="291" y="88">4</text></g>
+      </svg>
+      <div>
+        <h2>Maraton</h2>
+        <p>En omgång av varje spel i rad. Poängen räknas ihop till en total. Spela själv eller online.</p>
+      </div>
+      <div class="game-meta"><span class="eyebrow">1–8 spelare · 4 spel · 1–5 frågor per spel</span><span class="game-go">Spela &rarr;</span></div>
+    </a>
     <div class="game-card soon">
       <h2>Fler spel kommer</h2>
     </div>
   </div>
-  <div class="online-row" hidden>
-    <span class="eyebrow">Spela online, varsin enhet</span>
-    <a href="#online-femmanalaget">Femmanalaget online</a>
-    <a href="#online-tre-klubbar">Tre klubbar online</a>
-    <a href="#online-vem-ar-jag">Vem är jag?</a>
-    <a href="#online-hogre-lagre">Högre eller lägre?</a>
   </div>
 </div>
 
 <div id="view-femmanalaget" hidden>
-<div class="topbar"><a class="back" href="#start">&larr; Alla spel</a></div>
+<div class="topbar"><a class="back" href="#offline">&larr; Alla spel</a></div>
 <div class="wrap">
   <header>
     <h1>Femmanalaget</h1>
@@ -332,7 +372,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
 </div>
 
 <div id="view-tre-klubbar" hidden>
-<div class="topbar"><a class="back" href="#start">&larr; Alla spel</a></div>
+<div class="topbar"><a class="back" href="#offline">&larr; Alla spel</a></div>
 <div class="wrap">
   <header>
     <h1>Tre klubbar</h1>
@@ -409,7 +449,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
 </div>
 
 <div id="view-online" hidden>
-<div class="topbar"><a class="back" href="#start">&larr; Alla spel</a></div>
+<div class="topbar"><a class="back" href="#offline">&larr; Alla spel</a></div>
 <div class="wrap">
   <header>
     <h1 id="ol-title">Online</h1>
@@ -454,6 +494,11 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
         <div class="row" id="ol-levelBtns"></div>
         <p class="hint" id="ol-levelHint"></p>
       </div>
+      <div class="stack" id="ol-qn" hidden>
+        <div class="eyebrow">Frågor per spel</div>
+        <div class="row" id="ol-qnBtns"></div>
+        <p class="hint" id="ol-qnHint"></p>
+      </div>
       <p class="hint" id="ol-wait"></p>
       <div class="row"><button type="button" id="ol-ready">Redo</button></div>
     </div>
@@ -461,6 +506,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     <div id="ol-intro" class="stack" hidden>
       <div class="eyebrow">Gör dig redo</div>
       <p class="big" id="ol-introText"></p>
+      <p class="hint" id="ol-introDesc" hidden style="text-align:center"></p>
     </div>
 
     <div id="ol-q" class="stack" hidden>
@@ -505,6 +551,8 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       <p class="big" id="ol-winner"></p>
       <p class="hint" id="ol-winnerNote"></p>
       <ol class="board" id="ol-leaderboard"></ol>
+      <div class="eyebrow" id="ol-marSumHead" hidden>Totalt i Maraton</div>
+      <ul class="picks" id="ol-marSum" hidden></ul>
       <p class="note">Tryck på en spelare för att se svaren.</p>
       <ul class="picks" id="ol-picks"></ul>
       <div class="row">
@@ -527,17 +575,17 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     "Bayern München","Borussia Dortmund","Bayer Leverkusen","RB Leipzig","Schalke 04","VfL Wolfsburg","Borussia Mönchengladbach","Eintracht Frankfurt","Werder Bremen",
     "Paris Saint-Germain","Olympique de Marseille","Olympique Lyonnais","AS Monaco","Lille",
     "Ajax","Benfica","FC Porto"];
+  // Fler klubbar (nivå 3) så att lottningen blir mer utspridd. Nivå 1 = storklubbar, nivå 2 = övriga stora klubbar, nivå 3 = fler välkända klubbar.
+  var EXTRA_CLUBS = ["Southampton", "Fulham", "Brighton & Hove Albion", "Crystal Palace", "Wolverhampton Wanderers", "AFC Bournemouth", "Nottingham Forest", "West Bromwich Albion", "Sunderland", "Stoke City", "Burnley", "Watford", "Blackburn Rovers", "Brentford", "Celtic", "Rangers", "Celta Vigo", "Espanyol", "Getafe", "Mallorca", "Málaga", "Deportivo La Coruña", "Real Zaragoza", "Girona", "Torino", "Sampdoria", "Udinese", "Bologna", "Genoa", "Parma", "Cagliari", "Empoli", "Sassuolo", "Palermo", "Hoffenheim", "VfB Stuttgart", "Hertha BSC", "Hamburger SV", "Mainz 05", "OGC Nice", "Stade Rennais", "Saint-Étienne", "RC Lens", "Bordeaux", "Nantes", "Sporting CP", "SC Braga", "PSV Eindhoven", "Feyenoord", "Galatasaray", "Fenerbahçe", "Beşiktaş", "Anderlecht", "Dinamo Zagreb", "Shakhtar Donetsk"];
+  var ELITE_IDS = [985,281,31,631,11,148,418,131,13,506,5,46,12,27,16,583,610,294,720,6195,244,1041];
   var COUNTRY = {"Manchester United":"EN","Manchester City":"EN","Liverpool":"EN","Chelsea":"EN","Arsenal":"EN","Tottenham Hotspur":"EN",
     "Newcastle United":"EN","Everton":"EN","West Ham United":"EN","Aston Villa":"EN","Leicester City":"EN","Leeds United":"EN",
     "Real Madrid":"ES","FC Barcelona":"ES","Atlético Madrid":"ES","Sevilla":"ES","Valencia":"ES","Villarreal":"ES","Real Sociedad":"ES","Athletic Bilbao":"ES","Real Betis":"ES",
     "Juventus":"IT","AC Milan":"IT","Inter":"IT","Napoli":"IT","AS Roma":"IT","Lazio":"IT","Atalanta":"IT","Fiorentina":"IT",
     "Bayern München":"DE","Borussia Dortmund":"DE","Bayer Leverkusen":"DE","RB Leipzig":"DE","Schalke 04":"DE","VfL Wolfsburg":"DE","Borussia Mönchengladbach":"DE","Eintracht Frankfurt":"DE","Werder Bremen":"DE",
     "Paris Saint-Germain":"FR","Olympique de Marseille":"FR","Olympique Lyonnais":"FR","AS Monaco":"FR","Lille":"FR",
-    "Ajax":"NL","Benfica":"PT","FC Porto":"PT"};
-  // De fem stora ligorna väger lika mycket; Nederländerna och Portugal väger mindre. Stora ligor får något fler klubbar i lottningen.
-  var LEAGUE_SHARE = {EN:1, ES:1, IT:1, DE:1, FR:1, NL:.3, PT:.3};
-  var LEAGUE_SIZE = {};
-  Object.keys(COUNTRY).forEach(function (c) { LEAGUE_SIZE[COUNTRY[c]] = (LEAGUE_SIZE[COUNTRY[c]] || 0) + 1; });
+    "Ajax":"NL","Benfica":"PT","FC Porto":"PT",
+    "Southampton":"EN","Fulham":"EN","Brighton & Hove Albion":"EN","Crystal Palace":"EN","Wolverhampton Wanderers":"EN","AFC Bournemouth":"EN","Nottingham Forest":"EN","West Bromwich Albion":"EN","Sunderland":"EN","Stoke City":"EN","Burnley":"EN","Watford":"EN","Blackburn Rovers":"EN","Brentford":"EN","Celtic":"SC","Rangers":"SC","Celta Vigo":"ES","Espanyol":"ES","Getafe":"ES","Mallorca":"ES","Málaga":"ES","Deportivo La Coruña":"ES","Real Zaragoza":"ES","Girona":"ES","Torino":"IT","Sampdoria":"IT","Udinese":"IT","Bologna":"IT","Genoa":"IT","Parma":"IT","Cagliari":"IT","Empoli":"IT","Sassuolo":"IT","Palermo":"IT","Hoffenheim":"DE","VfB Stuttgart":"DE","Hertha BSC":"DE","Hamburger SV":"DE","Mainz 05":"DE","OGC Nice":"FR","Stade Rennais":"FR","Saint-Étienne":"FR","RC Lens":"FR","Bordeaux":"FR","Nantes":"FR","Sporting CP":"PT","SC Braga":"PT","PSV Eindhoven":"NL","Feyenoord":"NL","Galatasaray":"TR","Fenerbahçe":"TR","Beşiktaş":"TR","Anderlecht":"BE","Dinamo Zagreb":"HR","Shakhtar Donetsk":"UA"};
   var QUESTION_MS = 30000;
   var SLOTS = [
     { x: 180, y: 440 },
@@ -616,21 +664,33 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     try { var r = JSON.parse(localStorage.getItem("femmanalaget-recent") || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; }
   }
   function writeRecent(list) {
-    try { localStorage.setItem("femmanalaget-recent", JSON.stringify(list.slice(0, 10))); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("femmanalaget-recent", JSON.stringify(list.slice(0, 50))); } catch (e) { /* ignore */ }
   }
-  function pickFive(use, recent, n) {
-    var pool = CLUBS.slice(), out = [], perCountry = {};
-    n = n || 5;
+  // Lottar n klubbar. Först slumpas en nivå (storklubb / stor klubb / fler välkända klubbar, olika sannolikhet per spel), sedan en klubb
+  // på den nivån. Klubbar som delats ut nyligen (recent, med upprepningar) och i den här omgången (use) får mycket lägre vikt,
+  // och högst två klubbar per land i samma lottning.
+  var TIER_FEM = [0.30, 0.30, 0.40], TIER_TRE = [0.42, 0.45, 0.13];
+  function pickFive(use, recent, n, probs) {
+    n = n || 5; probs = probs || TIER_FEM;
+    var out = [], perCountry = {}, rc = {};
+    recent.forEach(function (c) { rc[c] = (rc[c] || 0) + 1; });
     while (out.length < n) {
-      var cand = pool.filter(function (c) { return (perCountry[COUNTRY[c]] || 0) < 2; });
-      if (!cand.length) cand = pool;
-      var w = cand.map(function (c) { return LEAGUE_SHARE[COUNTRY[c]] / Math.sqrt(LEAGUE_SIZE[COUNTRY[c]]) / (1 + 3 * (use[c] || 0) + (recent.indexOf(c) >= 0 ? 3 : 0)); });
-      var r = Math.random() * w.reduce(function (a, b) { return a + b; }, 0), k = 0;
-      while (k < cand.length - 1 && r >= w[k]) { r -= w[k]; k++; }
-      var c = cand[k];
-      out.push(c); pool.splice(pool.indexOf(c), 1);
-      perCountry[COUNTRY[c]] = (perCountry[COUNTRY[c]] || 0) + 1;
+      var r = Math.random(), t = r < probs[0] ? 1 : (r < probs[0] + probs[1] ? 2 : 3);
+      var free = function (c) { return out.indexOf(c) < 0 && (perCountry[COUNTRY[c]] || 0) < 2; };
+      var cand = CLUBS.filter(function (c) { return TIER[c] === t && free(c); });
+      if (!cand.length) cand = CLUBS.filter(free);
+      if (!cand.length) cand = CLUBS.filter(function (c) { return out.indexOf(c) < 0; });
+      var w = cand.map(function (c) { return 1 / (1 + 3 * (use[c] || 0) + 3 * (rc[c] || 0)); });
+      var x = Math.random() * w.reduce(function (a, b) { return a + b; }, 0), k = 0;
+      while (k < cand.length - 1 && x >= w[k]) { x -= w[k]; k++; }
+      out.push(cand[k]); perCountry[COUNTRY[cand[k]]] = (perCountry[COUNTRY[cand[k]]] || 0) + 1;
     }
+    return out;
+  }
+  // Delas med onlineläget: lottar klubbar med samma minne av senaste omgångar som offline (värdens webbläsare).
+  function dealFive(n) {
+    var recent = readRecent(), out = pickFive({}, recent, n);
+    writeRecent(out.concat(recent.filter(function (c) { return out.indexOf(c) < 0; })));
     return out;
   }
 
@@ -708,7 +768,11 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     "Juventus":506,"AC Milan":5,"Inter":46,"Napoli":6195,"AS Roma":12,"Lazio":398,"Atalanta":800,"Fiorentina":430,
     "Bayern München":27,"Borussia Dortmund":16,"Bayer Leverkusen":15,"RB Leipzig":23826,"Schalke 04":33,"VfL Wolfsburg":82,"Borussia Mönchengladbach":18,"Eintracht Frankfurt":24,"Werder Bremen":86,
     "Paris Saint-Germain":583,"Olympique de Marseille":244,"Olympique Lyonnais":1041,"AS Monaco":162,"Lille":1082,
-    "Ajax":610,"Benfica":294,"FC Porto":720};
+    "Ajax":610,"Benfica":294,"FC Porto":720,
+    "Southampton":180,"Fulham":931,"Brighton & Hove Albion":1237,"Crystal Palace":873,"Wolverhampton Wanderers":543,"AFC Bournemouth":989,"Nottingham Forest":703,"West Bromwich Albion":984,"Sunderland":289,"Stoke City":512,"Burnley":1132,"Watford":1010,"Blackburn Rovers":164,"Brentford":1148,"Celtic":371,"Rangers":124,"Celta Vigo":940,"Espanyol":714,"Getafe":3709,"Mallorca":237,"Málaga":1084,"Deportivo La Coruña":897,"Real Zaragoza":142,"Girona":12321,"Torino":416,"Sampdoria":1038,"Udinese":410,"Bologna":1025,"Genoa":252,"Parma":130,"Cagliari":1390,"Empoli":749,"Sassuolo":6574,"Palermo":458,"Hoffenheim":533,"VfB Stuttgart":79,"Hertha BSC":44,"Hamburger SV":41,"Mainz 05":39,"OGC Nice":417,"Stade Rennais":273,"Saint-Étienne":618,"RC Lens":826,"Bordeaux":40,"Nantes":995,"Sporting CP":336,"SC Braga":1075,"PSV Eindhoven":383,"Feyenoord":234,"Galatasaray":141,"Fenerbahçe":36,"Beşiktaş":114,"Anderlecht":58,"Dinamo Zagreb":419,"Shakhtar Donetsk":660};
+  var TIER = {};
+  CLUBS.forEach(function (c) { TIER[c] = ELITE_IDS.indexOf(CLUB_IDS[c]) >= 0 ? 1 : 2; });
+  EXTRA_CLUBS.forEach(function (c) { CLUBS.push(c); TIER[c] = 3; });
   var DB = null;          // { players, clubNames, quizIdx, byClub, nn }
   var THR = 0.75;
 
@@ -1000,7 +1064,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
   var ready = loadData();
   ready.catch(function () { $("notice").hidden = false; });
   // Delas med övriga spel på sidan (samma data och samma toleranta namnsökning).
-  window.FS = { ready: ready, get DB() { return DB; }, tokens: tokens, bestMatch: bestMatch, allIdx: allIdx, pickN: pickFive, THR: THR, lookupClub: lookup };
+  window.FS = { ready: ready, get DB() { return DB; }, tokens: tokens, bestMatch: bestMatch, allIdx: allIdx, pickN: pickFive, dealFive: dealFive, TIER_TRE: TIER_TRE, THR: THR, lookupClub: lookup };
 })();
 </script>
 
@@ -1020,7 +1084,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
   function readRecent() {
     try { var r = JSON.parse(localStorage.getItem("tre-klubbar-recent") || "[]"); return Array.isArray(r) ? r : []; } catch (e) { return []; }
   }
-  function writeRecent(list) { try { localStorage.setItem("tre-klubbar-recent", JSON.stringify(list.slice(0, 12))); } catch (e) { /* ignore */ } }
+  function writeRecent(list) { try { localStorage.setItem("tre-klubbar-recent", JSON.stringify(list.slice(0, 45))); } catch (e) { /* ignore */ } }
 
   /* ---------- Inställningar ---------- */
   function buildCount() {
@@ -1056,28 +1120,42 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     if (!DB.t3sets[name]) DB.t3sets[name] = new Set(DB.byClub[DB.quizIdx[name]] || []);
     return DB.t3sets[name];
   }
-  function commonCount(t) {
-    var a = clubSet(t[0]), b = clubSet(t[1]), c = clubSet(t[2]), n = 0;
-    a.forEach(function (pi) { if (b.has(pi) && c.has(pi)) n++; });
-    return n;
+  // Kända spelare har fältet fame (fjärde posten i players.json). KÄND = högsta marknadsvärde och storklubbar motsvarande minst 25.
+  var KAND = 25;
+  function tripleStats(t) {
+    var sets = [clubSet(t[0]), clubSet(t[1]), clubSet(t[2])], P = FS.DB.players, cnt = {}, st = { c: 0, fc: 0, f2: 0 };
+    sets.forEach(function (s) { s.forEach(function (pi) { cnt[pi] = (cnt[pi] || 0) + 1; }); });
+    Object.keys(cnt).forEach(function (k) {
+      var n = cnt[k], fm = P[k][3] || 0;
+      if (n === 3) { st.c++; if (fm >= KAND) st.fc++; }
+      if (n >= 2 && fm >= KAND) st.f2++;
+    });
+    return st;
   }
+  function commonCount(t) { return tripleStats(t).c; }
+  // Tre klubbar: helst en känd spelare som spelat i alla tre och många kända spelare som spelat i minst två av dem.
+  // Slappnar av stegvis om inget hittas, så att en fråga alltid går att bilda.
   function makeTriple(use, recent, taken) {
-    for (var i = 0; i < 600; i++) {
-      var t = FS.pickN(use, recent, 3), key = t.slice().sort().join("|");
-      if (taken[key]) continue;
-      if (commonCount(t) >= 1) { taken[key] = 1; return t; }
+    var passes = [[900, function (s) { return s.fc >= 1 && s.f2 >= 8; }], [600, function (s) { return s.fc >= 1; }], [600, function (s) { return s.c >= 1; }]];
+    for (var p = 0; p < passes.length; p++) {
+      for (var i = 0; i < passes[p][0]; i++) {
+        var t = FS.pickN(use, recent, 3, FS.TIER_TRE), key = t.slice().sort().join("|");
+        if (taken[key]) continue;
+        if (passes[p][1](tripleStats(t))) { taken[key] = 1; return t; }
+      }
     }
     return FALLBACK.slice();
   }
   // Delas med onlineläget: fem trior med minst en gemensam spelare, utan upprepningar.
   FS.lookupTriple = lookup;
-  FS.makeTriples = function () {
-    var use = {}, taken = {}, out = [], recent = [];
-    for (var q = 0; q < Q; q++) {
+  FS.makeTriples = function (n) {
+    var recent = readRecent(), use = {}, taken = {}, out = [], dealt = [];
+    for (var q = 0; q < (n || Q); q++) {
       var t = makeTriple(use, recent, taken);
-      t.forEach(function (c) { use[c] = (use[c] || 0) + 1; });
+      t.forEach(function (c) { use[c] = (use[c] || 0) + 1; if (dealt.indexOf(c) < 0) dealt.push(c); });
       out.push(t);
     }
+    writeRecent(dealt.concat(recent.filter(function (c) { return dealt.indexOf(c) < 0; })));
     return out;
   };
 
@@ -1296,6 +1374,8 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       lede: "Alla får samma tre klubbar samtidigt. Skriv en spelare och få ett poäng för varje klubb han har spelat i. Efter varje fråga ser ni allas svar." },
     "hogre-lagre": { title: "Högre eller lägre?", offline: null,
       lede: "Två kända spelare och en statistikfråga. Klicka på den du tror har det högsta värdet. Du har 30 sekunder, ett rätt svar ger en poäng och efteråt ser ni de verkliga siffrorna. Spela själv eller skapa en onlinematch med upp till 8 spelare." },
+    "maraton": { title: "Maraton", offline: null,
+      lede: "En omgång av varje spel i en följd: Femmanalaget, Tre klubbar, Vem är jag? och Högre eller lägre?. Värden väljer 1–5 frågor per spel. Samma regler som i de vanliga spelen och poängen räknas ihop till en totalställning. Alla klickar Redo mellan frågorna och mellan spelen. Spela själv eller skapa en onlinematch med upp till 8 spelare." },
     "vem-ar-jag": { title: "Vem är jag?", offline: null,
       lede: "Läs ledtrådarna och gissa vilken fotbollsspelare det är. Rätt svar på första ledtråden ger 10 poäng, sedan 8, 6, 4 och 2. Alla ser samma ledtråd samtidigt och en ny kommer var " + Math.round(CLUE_MS / 1000) + ":e sekund. Du kan svara en gång per ledtråd. Du kan spela själv eller skapa en onlinematch med upp till 8 spelare." }
   };
@@ -1304,8 +1384,20 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
   var mine = [], usedPrior = [], myRound = 0, answeredQ = -1, lastQ = -1, pendingAns = null, selPid = null;
   var starting = false, localReady = "", lastReadyResend = 0;
   var vajPool = null, vajQs = [], vg = {}, vSent = null, vFb = null, lastGuessSend = 0, idIndex = null;
-  function isVaj() { return gameKey === VAJ; }
-  function isHL() { return gameKey === HL; }
+  var MAR = "maraton", FEM = "femmanalaget", TRE = "tre-klubbar", STAGES = [FEM, TRE, VAJ, HL], roundG = null;
+  function cg() { return (S && S.game === MAR) ? STAGES[S.stage] : gameKey; }   // spelet som pågår just nu (i Maraton byts det per omgång)
+  function isMar() { return gameKey === MAR; }
+  function isVaj() { return cg() === VAJ; }
+  function isHL() { return cg() === HL; }
+  function stageTitle(g) { return g === FEM ? "Femmanalaget" : g === TRE ? "Tre klubbar" : g === VAJ ? "Vem är jag?" : "Högre eller lägre?"; }
+  function qn() { return (S && S.qn) || Q; }
+  function stageDesc(g, n) {
+    return g === FEM ? "Bygg ett lag på " + n + (n === 1 ? " spelare" : " spelare") + ". Du får en klubb i taget: skriv en spelare som har spelat i klubben. Du får ett poäng för varje klubb spelaren har representerat."
+      : g === TRE ? "Tre klubbar visas. Skriv en spelare som har spelat i så många av dem som möjligt. Du får ett poäng för varje klubb han har spelat i."
+      : g === VAJ ? "Gissa vilken spelare som söks. Ledtrådarna kommer en i taget. Rätt direkt ger 10 poäng, sedan 8, 6, 4 och 2."
+      : "Två kända spelare och en statistikfråga. Klicka på den du tror har högst värde. Ett rätt svar ger en poäng.";
+  }
+  function mp() { return S && S.game === MAR ? "Spel " + (S.stage + 1) + " av " + STAGES.length + " · " : ""; }
   var hlPool = null, hlQs = [], hSent = null;
   if (CFG.mock || CFG.testHook) window.__hlQs = function () { return hlQs; };   // bara för automatiska tester
   if (CFG.mock || CFG.testHook) window.__pickHL = function () { return loadHL().then(pickHL); };
@@ -1422,7 +1514,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
   function fail(msg) { leave(); menuMsg(msg, "err"); }
 
   function startSolo() {
-    if (!isVaj() && !isHL()) return;
+    if (gameKey !== VAJ && gameKey !== HL && gameKey !== MAR) return;
     if (!readName()) $("ol-name").value = "Du";
     saveName(readName());
     solo = true; presence = []; helloSent = false;
@@ -1431,8 +1523,8 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
   }
   function initHost(code) {
     isHost = true; joined = true; offset = 0; cur = {};
-    S = { game: gameKey, code: code, round: 1, phase: "lobby", players: [], qi: 0, questions: [], deadline: 0, answered: {}, hist: {}, totals: {}, ready: {}, introUntil: 0, ci: 0, clues: [], clueEnd: 0, guessed: {}, solved: {}, reveals: [], note: "", level: "latt" };
-    myRound = 1; mine = []; usedPrior = [];
+    S = { game: gameKey, qn: Q, stage: 0, cum: {}, stageRes: [], code: code, round: 1, phase: "lobby", players: [], qi: 0, questions: [], deadline: 0, answered: {}, hist: {}, totals: {}, ready: {}, introUntil: 0, ci: 0, clues: [], clueEnd: 0, guessed: {}, solved: {}, reveals: [], note: "", level: "latt" };
+    myRound = 1; mine = []; usedPrior = []; roundG = cg();
     hbTimer = setInterval(function () { if (isHost && net) net.send({ t: "state", s: S, now: Date.now() }); }, 3000);
     hostTimer = setInterval(hostTick, 250);
     showRoom(); hostSync();
@@ -1485,29 +1577,41 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     if (!isHost || !S || !readyAll()) return;
     if (S.phase === "lobby" || S.phase === "final") startMatch();
     else if (S.phase === "reveal") {
-      if (S.qi + 1 < Q) startIntro(S.qi + 1);
-      else { S.phase = "final"; S.ready = {}; }
+      if (S.qi + 1 < qn()) startIntro(S.qi + 1);
+      else {
+        if (S.game === MAR) {   // spara omgångens poäng och räkna ihop totalen
+          S.stageRes[S.stage] = { g: cg(), t: JSON.parse(JSON.stringify(S.totals)) };
+          S.cum = {};
+          S.stageRes.forEach(function (r) { Object.keys(r.t).forEach(function (k) { S.cum[k] = (S.cum[k] || 0) + r.t[k]; }); });
+        }
+        S.phase = "final"; S.ready = {};
+      }
     }
   }
   function startMatch() {
     if (starting) return;
     starting = true;
-    Promise.all([FS.ready, isVaj() ? loadVaj() : (isHL() ? loadHL() : null)]).then(function () {
+    var nextStage = 0;
+    if (S.game === MAR && S.phase === "final") nextStage = S.stage + 1 < STAGES.length ? S.stage + 1 : 0;
+    var g = S.game === MAR ? STAGES[nextStage] : gameKey;
+    Promise.all([FS.ready, g === VAJ ? loadVaj() : (g === HL ? loadHL() : null)]).then(function () {
       starting = false;
       if (!isHost || !S || !FS.DB || (S.phase !== "lobby" && S.phase !== "final")) return;
-      if (S.phase === "final") {
-        if (gameKey === "femmanalaget") usedPrior = usedPrior.concat(mine);
-        mine = []; S.round += 1; myRound = S.round;
-      }
       var qs;
-      if (isVaj()) { vajQs = pickVaj(); qs = vajQs.map(function () { return {}; }); S.reveals = []; }
-      else if (isHL()) {
-        hlQs = pickHL();
-        if (!hlQs) { S.note = "Hittade inga bra dueller. Försök igen."; S.ready = {}; broadcast(); return; }
-        qs = hlQs.map(function (h) { return { q: h.q, a: h.a.name, b: h.b.name }; }); S.reveals = [];
+      if (g === VAJ) { vajQs = pickVaj(); qs = vajQs.map(function () { return {}; }); }
+      else if (g === HL) {
+        var hp = pickHL();
+        if (!hp) { S.note = "Hittade inga bra dueller. Försök igen."; S.ready = {}; broadcast(); return; }
+        hlQs = hp; qs = hlQs.map(function (h) { return { q: h.q, a: h.a.name, b: h.b.name }; });
       }
-      else if (gameKey === "femmanalaget") qs = FS.pickN({}, [], Q).map(function (c) { return { clubs: [c] }; });
-      else qs = FS.makeTriples().map(function (t) { return { clubs: t }; });
+      else if (g === FEM) qs = FS.dealFive(qn()).map(function (c) { return { clubs: [c] }; });
+      else qs = FS.makeTriples(qn()).map(function (t) { return { clubs: t }; });
+      if (S.phase === "final") {
+        if (roundG === FEM) usedPrior = usedPrior.concat(mine);
+        mine = []; S.round += 1; myRound = S.round;
+        if (S.game === MAR) { if (nextStage === 0) { S.stageRes = []; S.cum = {}; } S.stage = nextStage; }
+      }
+      roundG = g; S.reveals = [];
       S.questions = qs; S.hist = {}; S.totals = {};
       startIntro(0);
       broadcast();
@@ -1542,7 +1646,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     try { rec = JSON.parse(localStorage.getItem("hogre-lagre-recent") || "") || rec; } catch (e) { rec = { d: [], p: [] }; }
     var tols = shuffle([0.10, 0.10, 0.12, 0.25, 0.45]);   // de flesta dueller är jämna, någon tydligare
     var usedPl = {}, usedCat = {}, usedG = {}, out = [];
-    for (var slot = 0; slot < Q; slot++) {
+    for (var slot = 0; slot < qn(); slot++) {
       var q = null;
       for (var pass = 0; pass < 3 && !q; pass++) {
         var cats = shuffle(hlPool.filter(function (c) { return !usedCat[c.id] && (pass > 0 || !usedG[c.g]); }));
@@ -1593,7 +1697,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     var recent = [];
     try { recent = JSON.parse(localStorage.getItem("vem-ar-jag-recent") || "[]"); } catch (e) { recent = []; }
     var used = {}, out = [];
-    (LEVELS[S.level] || LEVELS.latt).tiers.forEach(function (d) {   // svårighetsgradens frågenivåer
+    (LEVELS[S.level] || LEVELS.latt).tiers.slice(5 - qn()).forEach(function (d) {   // svårighetsgradens frågenivåer
       var c = vajPool.filter(function (q) { return q.d === d && !used[q.id] && recent.indexOf(q.id) < 0; });
       if (!c.length) c = vajPool.filter(function (q) { return q.d === d && !used[q.id]; });
       if (!c.length) c = vajPool.filter(function (q) { return !used[q.id]; });
@@ -1659,7 +1763,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     S.phase = "reveal"; S.deadline = 0; S.clueEnd = 0; S.ready = {};
   }
   function startIntro(qi) {
-    cur = {}; S.answered = {}; S.qi = qi; S.phase = "intro"; S.ready = {}; S.note = ""; S.introUntil = Date.now() + INTRO_MS;
+    cur = {}; S.answered = {}; S.qi = qi; S.phase = "intro"; S.ready = {}; S.note = ""; S.introUntil = Date.now() + (S.game === MAR && qi === 0 ? Math.max(INTRO_MS, CFG.stageIntroMs || 8000) : INTRO_MS);
   }
   function openQuestion() {
     cur = {}; S.answered = {}; S.phase = "q"; S.ready = {};
@@ -1685,7 +1789,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
   }
   function toReveal() {
     if (isHL()) { toRevealHL(); return; }
-    var q = S.questions[S.qi], tre = S.game === "tre-klubbar";
+    var q = S.questions[S.qi], tre = cg() === TRE;
     S.players.forEach(function (p) {
       var a = cur[p.pid] || { id: null, name: p.on ? "Svarade inte" : "Frånkopplad", pts: 0, clubs: tre ? q.clubs : [], hits: tre ? [false, false, false] : null, club: q.clubs[0] };
       (S.hist[p.pid] = S.hist[p.pid] || []).push(a);
@@ -1732,19 +1836,20 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       if (S.game !== gameKey) { fail("Koden gäller ett annat spel."); return; }
       if (S.phase !== "lobby" && !S.players.some(function (p) { return p.pid === me.pid; })) { fail("Matchen har redan startat."); return; }
       if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
-      joined = true; myRound = S.round; showRoom(); startTick();
+      joined = true; myRound = S.round; roundG = cg(); showRoom(); startTick();
     }
     if (S.round !== myRound) {
-      if (gameKey === "femmanalaget") usedPrior = usedPrior.concat(mine);
+      if (roundG === FEM) usedPrior = usedPrior.concat(mine);
       mine = []; myRound = S.round;
     }
+    roundG = cg();
     render();
   }
 
   /* ---------- Svar ---------- */
   function evaluate(input, q) {
     var a;
-    if (gameKey === "femmanalaget") {
+    if (cg() === FEM) {
       var club = q.clubs[0];
       a = FS.lookupClub(input, club);
       if (!a.found) return { err: "Hittade ingen spelare som matchar \"" + input + "\". Försök igen." };
@@ -1841,6 +1946,9 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       lastResend = Date.now(); net.send({ t: "ans", pid: me.pid, q: pendingAns.q, a: pendingAns.a });
     }
   }
+  function marRanking() {
+    return S.players.map(function (p, i) { return { i: i, p: p, t: S.cum[p.pid] || 0 }; }).sort(function (a, b) { return b.t - a.t || a.i - b.i; });
+  }
   function nameOf(pid) { var p = S.players.filter(function (x) { return x.pid === pid; })[0]; return p ? p.name : "?"; }
   function clubCards(box, q) { clear(box); q.clubs.forEach(function (c) { box.appendChild(el("div", "t3-club", c)); }); }
   function ranking() {
@@ -1873,7 +1981,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
   function answerCard(p, a, q) {
     var li = el("li", "pick"), head = el("div", "pick-head");
     head.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? " (du)" : "") + ": " + a.name));
-    head.appendChild(el("span", "pick-pts", a.id == null ? "0 poäng" : (S.game === "tre-klubbar" ? poang(a.pts) : a.pts + " lag")));
+    head.appendChild(el("span", "pick-pts", a.id == null ? "0 poäng" : (cg() === TRE ? poang(a.pts) : a.pts + " lag")));
     li.appendChild(head); li.appendChild(chipsFor(a, q)); return li;
   }
 
@@ -1894,7 +2002,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     li.appendChild(head); li.appendChild(chips); return li;
   }
   function renderLevel(parent, before) {
-    var box = $("ol-level"), show = isVaj() && (S.phase === "lobby" || S.phase === "final");
+    var box = $("ol-level"), show = S.game === MAR ? (S.phase === "lobby" || (S.phase === "final" && S.stage === 1)) : (isVaj() && (S.phase === "lobby" || S.phase === "final"));
     box.hidden = !show;
     if (!show) return;
     parent.insertBefore(box, before);
@@ -1907,6 +2015,21 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       row.appendChild(b);
     });
     $("ol-levelHint").textContent = (LEVELS[S.level] || LEVELS.latt).hint + (isHost ? "" : " Värden väljer.");
+  }
+  function renderQn(parent, before) {
+    var box = $("ol-qn"), show = S.game === MAR && (S.phase === "lobby" || (S.phase === "final" && S.stage === STAGES.length - 1));
+    box.hidden = !show;
+    if (!show) return;
+    parent.insertBefore(box, before);
+    var row = $("ol-qnBtns"); clear(row);
+    [1, 2, 3, 4, 5].forEach(function (k) {
+      var b = el("button", qn() === k ? "" : "ghost", String(k));
+      b.type = "button"; b.setAttribute("aria-pressed", qn() === k ? "true" : "false");
+      b.disabled = !isHost;
+      b.addEventListener("click", function () { if (isHost && (S.phase === "lobby" || S.phase === "final")) { S.qn = k; broadcast(); } });
+      row.appendChild(b);
+    });
+    $("ol-qnHint").textContent = qn() + (qn() === 1 ? " fråga" : " frågor") + " per spel, " + (qn() * STAGES.length) + " totalt. I Femmanalaget blir laget " + qn() + " spelare." + (isHost ? "" : " Värden väljer.");
   }
   function renderClues() {
     var box = $("ol-clues"); clear(box);
@@ -1948,12 +2071,14 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       $("ol-ready").textContent = myReady() ? "Redo \u2713" : "Redo";
       $("ol-wait").textContent = !enough ? "Väntar på fler spelare. Minst " + minPlayers() + " behövs." : waitText("Spelet startar när alla är redo.");
       lastQ = -1; answeredQ = -1; pendingAns = null; selPid = null; vSent = null; vFb = null;
-      renderLevel($("ol-lobby"), $("ol-wait"));
+      renderLevel($("ol-lobby"), $("ol-wait")); renderQn($("ol-lobby"), $("ol-wait"));
     }
 
     if (ph === "intro") {
-      $("ol-introText").textContent = "Fråga " + (S.qi + 1) + " av " + Q;
+      $("ol-introText").textContent = mp() + (S.game === MAR ? stageTitle(cg()) + " · " : "") + "Fråga " + (S.qi + 1) + " av " + qn();
       selPid = null;
+      var idn = $("ol-introDesc"); idn.hidden = !(S.game === MAR && S.qi === 0);
+      if (!idn.hidden) idn.textContent = stageDesc(cg(), qn());
     }
 
     if (ph === "q") {
@@ -1963,7 +2088,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
       $("ol-player").placeholder = isVaj() ? "Skriv spelarens namn" : "t.ex. Zlatan";
       if (isHL()) {
         var hq = S.questions[S.qi];
-        $("ol-roundLabel").textContent = "Fråga " + (S.qi + 1) + " av " + Q;
+        $("ol-roundLabel").textContent = mp() + "Fråga " + (S.qi + 1) + " av " + qn();
         $("ol-hlQ").textContent = hq.q;
         var cards = $("ol-hlCards"), ckey = S.round + ":" + S.qi;
         if (cards.getAttribute("data-k") !== ckey) {   // bygg korten en gång per fråga så att ett tryck aldrig försvinner när tillståndet uppdateras
@@ -1984,7 +2109,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
         var onl2 = S.players.filter(function (p) { return p.on; });
         $("ol-vcount").textContent = onl2.filter(function (p) { return S.answered[p.pid]; }).length + " av " + onl2.length + " har svarat.";
       } else if (isVaj()) {
-        $("ol-roundLabel").textContent = "Fråga " + (S.qi + 1) + " av " + Q + " · Ledtråd " + (S.ci + 1) + " av 5 · " + (10 - 2 * S.ci) + " poäng";
+        $("ol-roundLabel").textContent = mp() + "Fråga " + (S.qi + 1) + " av " + qn() + " · Ledtråd " + (S.ci + 1) + " av 5 · " + (10 - 2 * S.ci) + " poäng";
         renderClues();
         var onl = S.players.filter(function (p) { return p.on; }), nd = onl.filter(function (p) { return S.guessed[p.pid] || S.solved[p.pid] != null; }).length;
         $("ol-vcount").textContent = nd + " av " + onl.length + " har svarat på den här ledtråden.";
@@ -1994,11 +2119,11 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
         });
       } else {
         var q = S.questions[S.qi];
-        $("ol-roundLabel").textContent = "Fråga " + (S.qi + 1) + " av " + Q;
+        $("ol-roundLabel").textContent = mp() + "Fråga " + (S.qi + 1) + " av " + qn();
         clubCards($("ol-clubs"), q);
         S.players.forEach(function (p) { who.appendChild(el("span", "chip" + (S.answered[p.pid] ? " hit" : ""), p.name + (S.answered[p.pid] ? " ✓" : (p.on ? " …" : " (frånkopplad)")))); });
       }
-      if (S.qi !== lastQ) { lastQ = S.qi; vSent = null; vFb = null; hSent = null; $("ol-hlCards").removeAttribute("data-k"); answeredQ = -1; pendingAns = null; $("ol-player").value = ""; setMsg("", ""); $("ol-player").disabled = false; $("ol-go").disabled = false; if (!$("ol-room").hidden) $("ol-player").focus(); }
+      if (S.round + ":" + S.qi !== lastQ) { lastQ = S.round + ":" + S.qi; vSent = null; vFb = null; hSent = null; $("ol-hlCards").removeAttribute("data-k"); answeredQ = -1; pendingAns = null; $("ol-player").value = ""; setMsg("", ""); $("ol-player").disabled = false; $("ol-go").disabled = false; if (!$("ol-room").hidden) $("ol-player").focus(); }
       if (isVaj()) vajMsg();
       if (isHL()) {
         var ch = hSent && hSent.q === S.qi ? (hSent.s === 0 ? S.questions[S.qi].a : S.questions[S.qi].b) : null;
@@ -2009,9 +2134,9 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
 
     if (ph === "reveal") {
       var rq = S.questions[S.qi];
-      $("ol-revealLabel").textContent = "Fråga " + (S.qi + 1) + " av " + Q + " · svar";
+      $("ol-revealLabel").textContent = mp() + "Fråga " + (S.qi + 1) + " av " + qn() + " · svar";
       var al = $("ol-answers"); clear(al);
-      $("ol-hlReveal").hidden = !isHL(); $("ol-revealClubs").hidden = isHL(); $("ol-readyList").hidden = !isHL() || solo;
+      $("ol-hlReveal").hidden = !isHL(); $("ol-revealClubs").hidden = isHL(); $("ol-readyList").hidden = !(isHL() || S.game === MAR) || solo;
       if (isHL()) {
         var hv = S.reveals[S.qi], hr = $("ol-hlReveal"); clear(hr);
         hr.appendChild(el("p", "hl-q", hv.q));
@@ -2027,13 +2152,6 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
         hr.appendChild(pair);
         hr.appendChild(el("p", "note", "Statistik enligt Transfermarkt."));
         S.players.forEach(function (p) { var a = (S.hist[p.pid] || [])[S.qi]; if (a) al.appendChild(hlCard(p, a, hv)); });
-        var rl2 = $("ol-readyList"); clear(rl2);
-        S.players.forEach(function (p) {
-          var li = el("li", "pick"), hd = el("div", "pick-head");
-          hd.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? " (du)" : "")));
-          hd.appendChild(el("span", "tag" + (S.ready[p.pid] ? " ok" : ""), S.ready[p.pid] ? "Redo \u2713" : "Väntar"));
-          li.appendChild(hd); rl2.appendChild(li);
-        });
       } else if (isVaj()) {
         var rv = S.reveals[S.qi], rc = $("ol-revealClubs"); clear(rc); rc.appendChild(el("div", "t3-club", rv.name));
         S.players.forEach(function (p) { var a = (S.hist[p.pid] || [])[S.qi]; if (a) al.appendChild(vajCard(p, a, null)); });
@@ -2044,16 +2162,32 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
         clubCards($("ol-revealClubs"), rq);
         S.players.forEach(function (p) { var a = (S.hist[p.pid] || [])[S.qi]; if (a) al.appendChild(answerCard(p, a, rq)); });
       }
+      if (isHL() || S.game === MAR) {
+        var rl2 = $("ol-readyList"); clear(rl2);
+        S.players.forEach(function (p) {
+          var li = el("li", "pick"), hd = el("div", "pick-head");
+          hd.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? " (du)" : "")));
+          hd.appendChild(el("span", "tag" + (S.ready[p.pid] ? " ok" : ""), S.ready[p.pid] ? "Redo \u2713" : "Väntar"));
+          li.appendChild(hd); rl2.appendChild(li);
+        });
+      }
       boardRows($("ol-standings"), ranking(), false);
-      var last = S.qi + 1 >= Q;
+      var last = S.qi + 1 >= qn();
       $("ol-next").disabled = myReady();
-      $("ol-next").textContent = myReady() ? "Redo \u2713" : (isHL() ? (last ? "REDO FÖR RESULTAT" : "REDO FÖR NÄSTA FRÅGA") : (last ? "Redo för resultat" : "Redo för nästa fråga"));
+      $("ol-next").textContent = myReady() ? "Redo \u2713" : ((isHL() || S.game === MAR) ? (last ? "REDO FÖR RESULTAT" : "REDO FÖR NÄSTA FRÅGA") : (last ? "Redo för resultat" : "Redo för nästa fråga"));
       $("ol-revealWait").textContent = waitText(last ? "Resultatet visas när alla är redo." : "Nästa fråga kommer när alla är redo.");
     }
 
     if (ph === "final") {
-      var rows = ranking(), top = rows[0].t, winners = rows.filter(function (r) { return r.t === top; });
-      if (solo) { $("ol-winner").textContent = top + " poäng"; $("ol-winnerNote").textContent = "Du fick " + top + " av " + (isHL() ? 5 : 50) + " möjliga poäng."; }
+      var mar = S.game === MAR, lastStage = mar && S.stage === STAGES.length - 1;
+      var rows = mar ? marRanking() : ranking(), top = rows[0].t, winners = rows.filter(function (r) { return r.t === top; });
+      if (mar && !lastStage) {
+        $("ol-winner").textContent = "Spel " + (S.stage + 1) + " av " + STAGES.length + " klart";
+        var mine1 = S.totals[me.pid] || 0;
+        $("ol-winnerNote").textContent = stageTitle(cg()) + (solo ? " \u2013 du fick " + poang(mine1) + ". " : " \u00b7 ") + "Ställning efter " + (S.stage + 1) + " av " + STAGES.length + " spel. Härnäst: " + stageTitle(STAGES[S.stage + 1]) + ". " + stageDesc(STAGES[S.stage + 1], qn());
+      }
+      else if (solo && mar) { $("ol-winner").textContent = top + " poäng"; $("ol-winnerNote").textContent = "Du fick " + top + " poäng totalt i Maraton."; }
+      else if (solo) { $("ol-winner").textContent = top + " poäng"; $("ol-winnerNote").textContent = "Du fick " + top + " av " + (isHL() ? 5 : 50) + " möjliga poäng."; }
       else if (winners.length === 1) { $("ol-winner").textContent = winners[0].p.name + " vinner"; $("ol-winnerNote").textContent = top + " poäng."; }
       else { $("ol-winner").textContent = "Delad seger"; $("ol-winnerNote").textContent = winners.map(function (w) { return w.p.name; }).join(", ") + " har " + top + " poäng vardera."; }
       if (!selPid || !S.players.some(function (p) { return p.pid === selPid; })) selPid = winners[0].p.pid;
@@ -2070,10 +2204,22 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
           li2.appendChild(ch2); pk.appendChild(li2);
         } else pk.appendChild(isVaj() ? vajCard(sp, a, S.reveals[i]) : answerCard(sp, a, S.questions[i]));
       });
+      var ms = $("ol-marSum"); ms.hidden = !mar; $("ol-marSumHead").hidden = !mar; clear(ms);
+      if (mar) {
+        rows.forEach(function (r) {
+          var li3 = el("li", "pick"), h3 = el("div", "pick-head");
+          h3.appendChild(el("span", "pick-name", r.p.name + (r.p.pid === me.pid ? " (du)" : "")));
+          h3.appendChild(el("span", "pick-pts", poang(r.t)));
+          li3.appendChild(h3);
+          var c3 = el("div", "chips");
+          S.stageRes.forEach(function (sr) { c3.appendChild(el("span", "chip", stageTitle(sr.g) + " " + (sr.t[r.p.pid] || 0))); });
+          li3.appendChild(c3); ms.appendChild(li3);
+        });
+      }
       $("ol-again").disabled = myReady();
-      $("ol-again").textContent = myReady() ? "Redo \u2713" : "Redo för ny omgång";
-      $("ol-finalWait").textContent = waitText("Ny omgång startar när alla är redo.");
-      renderLevel($("ol-final"), $("ol-finalWait"));
+      $("ol-again").textContent = myReady() ? "Redo \u2713" : (mar ? (lastStage ? "Redo för ny Maraton" : "REDO FÖR NÄSTA SPEL") : "Redo för ny omgång");
+      $("ol-finalWait").textContent = waitText(mar ? (lastStage ? "Ny Maraton startar när alla är redo." : "Nästa spel startar när alla är redo.") : "Ny omgång startar när alla är redo.");
+      renderLevel($("ol-final"), $("ol-finalWait")); renderQn($("ol-final"), $("ol-finalWait"));
     }
   }
 
@@ -2083,7 +2229,7 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     [hostGoneTimer, joinTimer].forEach(function (t) { if (t) clearTimeout(t); });
     hbTimer = hostTimer = tickTimer = hostGoneTimer = joinTimer = null;
     if (net) { try { net.leave(); } catch (e) { /* ignore */ } }
-    net = null; solo = false; S = null; isHost = false; joined = false; presence = []; cur = {}; mine = []; usedPrior = []; lastQ = -1; answeredQ = -1; pendingAns = null; helloSent = false; starting = false; localReady = ""; vSent = null; vFb = null; vg = {}; vajQs = []; hSent = null; hlQs = [];
+    net = null; solo = false; S = null; roundG = null; isHost = false; joined = false; presence = []; cur = {}; mine = []; usedPrior = []; lastQ = -1; answeredQ = -1; pendingAns = null; helloSent = false; starting = false; localReady = ""; vSent = null; vFb = null; vg = {}; vajQs = []; hSent = null; hlQs = [];
     showMenu();
   }
   function copy(text, label) {
@@ -2098,8 +2244,8 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
     $("ol-offline").parentNode.hidden = !g.offline; if (g.offline) $("ol-offline").setAttribute("href", g.offline);
     var off = !AVAILABLE;
     $("ol-notice").hidden = !off;
-    $("ol-notice").textContent = "Onlineläget är inte aktiverat här. Det kräver att sidan är publicerad med en Supabase-konfiguration (se README)." + ((gameKey === VAJ || gameKey === HL) ? " Du kan ändå spela själv." : "");
-    $("ol-soloRow").hidden = !(gameKey === VAJ || gameKey === HL);
+    $("ol-notice").textContent = "Onlineläget är inte aktiverat här. Det kräver att sidan är publicerad med en Supabase-konfiguration (se README)." + ((gameKey === VAJ || gameKey === HL || gameKey === MAR) ? " Du kan ändå spela själv." : "");
+    $("ol-soloRow").hidden = !(gameKey === VAJ || gameKey === HL || gameKey === MAR);
     $("ol-create").disabled = off; $("ol-join").disabled = off;
     try { if (!$("ol-name").value) $("ol-name").value = localStorage.getItem("fs-name") || ""; } catch (e) { /* ignore */ }
     try { var j = new URLSearchParams(location.search).get("join"); if (j && !$("ol-code").value) $("ol-code").value = j.toUpperCase().slice(0, 5); } catch (e) { /* ignore */ }
@@ -2137,13 +2283,31 @@ button.hl-card:disabled:not([aria-pressed="true"]) { opacity: .55; }
   // Enkel hash-router: #femmanalaget visar spelet, allt annat visar startsidan.
   // Nytt spel: lägg till ett kort i #home och en vy med id "view-<namn>".
   var views = ["femmanalaget", "tre-klubbar", "online"];
+  var GAMEKEYS = "femmanalaget|tre-klubbar|vem-ar-jag|hogre-lagre|maraton";
+  var $ = function (id) { return document.getElementById(id); };
+  // Adresser: #offline och #online visar spelvalet för respektive läge. #offline-<spel> öppnar ett spel som spelas själv på en enhet
+  // (samma vy som #online-<spel>, men utan skapa/gå med). Spelen och onlinelogiken är oförändrade.
   function route() {
     var name = location.hash.replace(/^#/, "");
-    var view = /^online-(femmanalaget|tre-klubbar|vem-ar-jag|hogre-lagre)$/.test(name) ? "online" : name;
+    var m = new RegExp("^(online|offline)-(" + GAMEKEYS + ")$").exec(name);
+    var mode = name === "offline" || name === "online" ? name : null;
+    var view = m ? "online" : (mode ? null : name);
     var active = views.indexOf(view) >= 0 ? view : null;
-    document.getElementById("home").hidden = !!active;
-    views.forEach(function (v) { document.getElementById("view-" + v).hidden = v !== active; });
-    window.dispatchEvent(new CustomEvent("fs-route", { detail: { name: name } }));
+    $("home").hidden = !!active;
+    $("modes").hidden = !!mode; $("gamesBox").hidden = !mode;
+    $("home-lede").textContent = mode === "offline" ? "Offline: spela på en enhet. Välj spel." : (mode === "online" ? "Online: spela på varsin enhet. Välj spel." : "Hur vill ni spela?");
+    if (mode) {
+      Array.prototype.forEach.call(document.querySelectorAll("#games a.game-card"), function (a) {
+        a.setAttribute("href", a.getAttribute("data-" + (mode === "offline" ? "off" : "on")));
+        var e = a.querySelector(".game-meta .eyebrow"); if (e) e.textContent = a.getAttribute("data-m" + (mode === "offline" ? "off" : "on"));
+      });
+    }
+    views.forEach(function (v) { $("view-" + v).hidden = v !== active; });
+    var back = mode === "offline" || (m && m[1] === "offline") || name === "femmanalaget" || name === "tre-klubbar" ? "#offline" : "#online";
+    Array.prototype.forEach.call(document.querySelectorAll(".topbar .back"), function (a) { if (a.parentNode.parentNode.id !== "gamesBox") a.setAttribute("href", back); });
+    $("view-online").classList.toggle("solo-only", !!m && m[1] === "offline");
+    window.dispatchEvent(new CustomEvent("fs-route", { detail: { name: m ? "online-" + m[2] : name } }));
+    if (m && m[1] === "offline") { var lede = $("ol-lede"); lede.textContent = lede.textContent.replace(/\s*(Du kan )?[Ss]pela själv eller skapa en onlinematch med upp till 8 spelare\./, "").trim(); }
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
