@@ -26,7 +26,13 @@ FILES = {
     "children": "team_children/team_children.csv",
     "details": "team_details/team_details.csv",
     "values": "player_latest_market_value/player_latest_market_value.csv",
+    "history": "player_market_value/player_market_value.csv",
 }
+
+# Storklubbar som ger "kändisfaktor" (samma lista som i build_vemarjag.py). Används för att
+# märka spelare som många känner igen (fältet "fame"), så att Tre klubbar kan välja kända spelare.
+ELITE = {985, 281, 31, 631, 11, 148, 418, 131, 13, 506, 5, 46, 12, 27, 16, 583, 610, 294, 720, 6195, 244, 1041}
+FAME_MIN = 10   # lägre värden sparas inte (spelaren räknas som okänd)
 
 # Transfermarkts "klubbar" som inte är riktiga lag.
 NOT_A_CLUB = {"515", "123", "75", "2113"}  # Without Club, Retired, Unknown, Career break
@@ -55,6 +61,15 @@ def open_csv(key, local):
 
 def strip_id(name):
     return re.sub(r"\s*\(\d+\)\s*$", "", name or "").strip()
+
+
+def fame_row(pid, nm, cs, idx, peak):
+    """[id, namn, [klubbindex]] och, för kända spelare, en fjärde post: kändisfaktor (högsta marknadsvärde i M€, max 150, plus 12 per storklubb)."""
+    row = [int(pid), nm, sorted(idx[t] for t in cs)]
+    fame = min(peak.get(pid, 0) / 1e6, 150) + 12 * len([t for t in cs if int(t) in ELITE])
+    if fame >= FAME_MIN:
+        row.append(int(round(fame)))
+    return row
 
 
 def main():
@@ -125,6 +140,17 @@ def main():
             except ValueError:
                 pass
 
+    # 4b. Högsta marknadsvärde någonsin (för kändisfaktor).
+    peak = collections.defaultdict(float)
+    with open_csv("history", local) as f:
+        for r in csv.DictReader(f):
+            try:
+                v = float(r["value"])
+            except ValueError:
+                continue
+            if v > peak[r["player_id"]]:
+                peak[r["player_id"]] = v
+
     # 5. Profiler: namn + nuvarande klubb (om den saknas i transferhistoriken).
     players = []
     with open_csv("profiles", local) as f:
@@ -159,7 +185,7 @@ def main():
         "built": datetime.date.today().isoformat(),
         "clubIds": [int(t) for t in used],
         "clubNames": club_names,
-        "players": [[int(pid), nm, sorted(idx[t] for t in cs)] for pid, nm, cs in players],
+        "players": [fame_row(pid, nm, cs, idx, peak) for pid, nm, cs in players],
     }
     out = os.path.join(out_dir, "players.json")
     with open(out, "w", encoding="utf-8") as f:
