@@ -8,13 +8,16 @@ Det är en helt statisk sida: inga servrar, inga konton och inga nycklar behövs
 
 | Fil | Vad |
 |---|---|
-| `index.html` | Hela sidan: startsida, Femmanalaget, Tre klubbar och Vem är jag? |
+| `index.html` | Hela sidan: startsida, Femmanalaget, Tre klubbar, Vem är jag?, Högre eller lägre? och Fyra alternativ |
 | `config.js` | Inställningar för onlineläget (Supabase-adress och nyckel) |
+| `hogrelagre.json` | Statistik till Högre eller lägre? (34 kategorier för kända spelare) |
 | `vemarjag.json` | Ledtrådar till Vem är jag? (900 frågor, byggda ur samma data) |
+| `fyra-alternativ.json` | Frågebibliotek till Fyra alternativ (9 103 frågor i 11 kategorier) |
+| `fragor_wikidata.json` | Valfri. Extra frågor från Wikidata, byggs med `uppdatera-data/build_wikidata.py` |
 | `players.json` | Spelardata (5,4 MB), byggd från github.com/salimt/football-datasets |
 | `uppdatera-data/build_players_data.py` | Skriptet som bygger om `players.json` med färsk data |
 
-Filerna `index.html`, `config.js`, `players.json` och `vemarjag.json` måste ligga i samma mapp.
+Filerna `index.html`, `config.js`, `players.json`, `vemarjag.json`, `hogrelagre.json` och `fyra-alternativ.json` måste ligga i samma mapp.
 
 ## Köra lokalt
 
@@ -47,7 +50,9 @@ Onlineläget låter 2–8 personer spela på varsin enhet. En skapar match och f
 
 4. Publicera om mappen. På startsidan visas nu knapparna "Femmanalaget online" och "Tre klubbar online".
 
-**Vem är jag?** spelas bara online (2–8 spelare). Alla ser samma ledtråd, en ny kommer var 20:e sekund, och rätt svar ger 10, 8, 6, 4 eller 2 poäng beroende på ledtråd. Man kan svara en gång per ledtråd. Värden bedömer svaren, så ett fel svar syns bara för den som gissade.
+**Vem är jag?** kan spelas själv (knappen "Spela själv", fungerar utan Supabase och utan internet efter att sidan laddats) eller online med 2–8 spelare. Alla ser samma ledtråd, en ny kommer var 20:e sekund, och rätt svar ger 10, 8, 6, 4 eller 2 poäng beroende på ledtråd. Man kan svara en gång per ledtråd. Värden bedömer svaren, så ett fel svar syns bara för den som gissade.
+
+**Högre eller lägre?** kan spelas själv (knappen "Spela själv") eller online med 1–8 spelare. Fem frågor, 30 sekunder per fråga, ett poäng per rätt svar. Alla får samma två spelare och samma fråga. När frågan är slut visas de verkliga siffrorna och alla klickar Redo för att gå vidare. Värden rättar, så siffrorna skickas inte ut i förväg.
 
 Bra att veta:
 - Anon-nyckeln är gjord för att ligga i webbsidor. Använd aldrig `service_role`-nyckeln.
@@ -59,7 +64,7 @@ Bra att veta:
 
     python3 uppdatera-data/build_players_data.py .
 
-Skriptet hämtar de CSV-filer som behövs från GitHub, räknar unika seniorklubbar per spelare och skriver en ny `players.json` i mappen. Kör sedan `python3 uppdatera-data/build_vemarjag.py players.json .` för att bygga om ledtrådarna (`vemarjag.json`). Ladda sedan upp de nya filerna. Hela körningen tar några minuter (transferfilen är ca 80 MB). Bara Python 3 behövs, inga extra paket.
+Skriptet hämtar de CSV-filer som behövs från GitHub, räknar unika seniorklubbar per spelare och skriver en ny `players.json` i mappen. Kör sedan `python3 uppdatera-data/build_vemarjag.py players.json .` för att bygga om ledtrådarna (`vemarjag.json`) och `python3 uppdatera-data/build_hogrelagre.py players.json .` för statistiken (`hogrelagre.json`). Ladda sedan upp de nya filerna. Hela körningen tar några minuter (transferfilen är ca 80 MB). Bara Python 3 behövs, inga extra paket.
 
 ## Datakälla och villkor
 
@@ -69,8 +74,40 @@ Spelardatan kommer från https://github.com/salimt/football-datasets, som i sin 
 
 Alla uppgifter kommer ur datasetet: födelseland eller medborgarskap, antal unika seniorklubbar, position, fot, klubbar, klubbarnas länder, nuvarande eller senaste klubb, landskamper och födelseår. Titlar och utmärkelser finns inte i datasetet och används därför inte. Varje fråga kontrolleras mot hela datasetet så att bara en spelare passar på alla ledtrådar. Klubbland saknas för en del små klubbar, och då nämns bara de länder som är kända. Landskamper är avrundade nedåt, till exempel "minst 80".
 
+## Statistiken i Högre eller lägre?
+
+Alla siffror räknas ur datasetet (Transfermarkts statistik per spelare, tävling och säsong), summerat över hela karriären: mål, assist, matcher och gula kort i Champions League, Premier League, LaLiga, Serie A, Bundesliga, Ligue 1 och Europa League, bästa enskilda säsongen i de stora ligorna, landskamper och landslagsmål, antal klubbar, högsta marknadsvärde, dyraste övergången och längd. Titlar, utmärkelser och VM/EM-statistik finns inte i datasetet och används därför inte. Spelarbilder används inte. Två spelare med jämna värden ställs mot varandra (de flesta dueller skiljer under 10 %).
+
+## Startsidan
+
+Man väljer först Offline (en enhet) eller Online (flera enheter) och sedan spel. Offline: Femmanalaget och Tre klubbar spelas som tidigare turvis på en enhet, och Vem är jag?, Högre eller lägre? och Maraton spelas själv. Online: samma lobby, matchkod och matchflöde som tidigare. Länkar som `index.html?join=KOD#online-<spel>` fungerar som förut.
+
+## Maraton
+
+Maraton spelar en omgång av varje spel i följd: Femmanalaget, Tre klubbar, Vem är jag? och Högre eller lägre?. Värden väljer i lobbyn 1–5 frågor per spel (3 ger till exempel 3 klubbar i Femmanalaget, som då blir ett lag på 3 spelare, och 3 frågor i varje annat spel). Före varje nytt spel visas en kort beskrivning av vad man ska göra. Varje spel följer sina vanliga regler och Redo-flödet gäller mellan frågorna och mellan spelen. Poängen från de fyra spelen läggs ihop till en total, så spel med många möjliga poäng (Vem är jag? max 50) väger tyngre än Högre eller lägre? (max 5). Går att spela själv eller online, och svårighetsgraden för Vem är jag? väljs av värden i lobbyn eller efter Tre klubbar. Ingen ny data behövs.
+
+## Hur klubbarna lottas
+
+- Det finns cirka 100 klubbar i tre nivåer: storklubbar, övriga stora klubbar och fler välkända klubbar. I Femmanalaget är ungefär 30 / 30 / 40 % av klubbarna från respektive nivå, så lottningen blir mer utspridd. Högst två klubbar per land i samma lottning.
+- Klubbar som lottats de senaste omgångarna får mycket lägre chans att komma igen. Minnet sparas i värdens webbläsare och används både offline och online.
+- Tre klubbar drar mest från de två första nivåerna. Varje fråga har minst en känd spelare som spelat i alla tre klubbarna och minst åtta kända spelare som spelat i två av dem. Kända spelare är markerade med ett fält `fame` i `players.json` (högsta marknadsvärde plus storklubbar). Om `players.json` saknar fältet fungerar spelet ändå, men utan det urvalet.
+
 ## Så räknas poängen
 
 - Unika klubbar per spelare, efter klubb-ID, så återvändande till en klubb räknas en gång.
 - Lån räknas. Ungdoms-, B-/reserv- och "klubbar" som Retired och Without Club räknas inte.
 - Datasetet har mest spelare från senare år, så äldre legender saknas.
+
+## Fyra alternativ
+
+Fem blandade frågor per omgång, fyra svarsalternativ, ett rätt, 30 sekunder per fråga, en poäng per rätt svar. Spelas solo eller online (samma regler för Redo som Högre eller lägre?). Varje fråga lottas från en slumpad kategori (högst en per kategori i en omgång när det går), så man vet aldrig vad nästa handlar om. Rätt svar finns bara hos värden tills frågan rättas. De senaste 500 frågorna kommer inte igen på samma enhet. Spelet hämtar ingenting från internet under spelets gång, bara de lokala JSON-filerna. Fyra alternativ ingår inte i Maraton.
+
+### Vad biblioteket innehåller
+Byggt ur samma Transfermarkt-data som resten av spelen (`uppdatera-data/build_fragor.py`):
+tabeller (vinnare, tvåa, sist, poäng, flest mål, minst insläppta i sju ligor 1992–2024, bara kompletta säsonger), tränare (tränare när laget vann ligan), titlar, födelseland, nationalitet, födelseår, födelsestad, äldst/yngst, klubbar (har/har aldrig spelat i), övergångar (från klubb, år, dyraste) och statistik (vem har flest).
+Alla svar är direkt hämtade eller räknade ur datan, och förklaringen efter varje fråga säger hur. Tränaren är den som Transfermarkt anger vid säsongens slut, och övergångssummor är Transfermarkts euro-värden. Fakta som inte finns i datan (smeknamn, grundår, arenor, rekord) finns inte i det lokala biblioteket.
+
+Uppdatera: `python3 -I build_fragor.py --local <mapp med CSV-filerna> --players ../players.json --hl ../hogrelagre.json --out ../fyra-alternativ.json`
+
+### Wikidata (valfritt, otestat)
+`uppdatera-data/build_wikidata.py` hämtar smeknamn, grundår och hemmaarenor för klubbar i åtta ligor via SPARQL och skriver `fragor_wikidata.json`. Det skrevs utan tillgång till Wikidata och har bara testats mot en påhittad testfil, aldrig mot riktiga Wikidata. Kör det själv (`python3 build_wikidata.py --out ../fragor_wikidata.json`), kontrollera liglistan (QID) i utskriften och titta igenom några frågor innan du lägger filen bredvid `index.html`. Saknas filen fungerar spelet ändå.

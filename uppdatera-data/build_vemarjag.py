@@ -56,6 +56,10 @@ POS = {  # Transfermarkt-position -> (svenskt ord med "en/ett"-fri form)
 }
 FOOT = {"right": "högerfotad", "left": "vänsterfotad", "both": "tvåfotad"}
 NOT_A_CLUB = {"515", "123", "75", "2113"}
+# Storklubbar och storlandslag som ger "kändisfaktor" (spelare som många känner igen).
+ELITE = {985, 281, 31, 631, 11, 148, 418, 131, 13, 506, 5, 46, 12, 27, 16, 583, 610, 294, 720, 6195, 244, 1041}
+BIG_NATIONS = {"Argentina", "Brazil", "France", "Germany", "Italy", "Spain", "Portugal", "England", "Netherlands", "Belgium", "Croatia", "Uruguay", "Sweden", "Denmark"}
+EASY_N, MEDIUM_N = 150, 450   # rangordning efter berömdhet: lätt = topp 150, medel = 150-450, svår = resten
 
 
 def open_csv(key, local):
@@ -171,10 +175,13 @@ def main():
     # urval: kända spelare
     fame = {}
     for pid, f in F.items():
-        fame[pid] = max(peak.get(pid, 0) / 1e6, f["caps"] * 0.6)
-    cand = [pid for pid, f in F.items() if (peak.get(pid, 0) >= MIN_PEAK_VALUE or f["caps"] >= MIN_CAPS) and f["n"] >= 2]
+        elite = len({c for c in f["clubs"] if int(c) in ELITE})
+        f["elite"] = elite
+        fame[pid] = (min(peak.get(pid, 0) / 1e6, 150) + 12 * elite
+                     + f["caps"] * (0.25 if f["nation"] in BIG_NATIONS else 0.06) + (25 if f["nation"] == "Sweden" else 0))
+    cand = [pid for pid, f in F.items() if peak.get(pid, 0) >= 15e6 or f["caps"] >= MIN_CAPS or (f["elite"] >= 2 and f["caps"] >= 40)]
     cand.sort(key=lambda p: -fame[p])
-    cand = cand[:POOL_MAX + 300]
+    cand = cand[:POOL_MAX + 400]
     print("Kandidater:", len(cand))
 
     club_pop = collections.Counter(c for f in F.values() for c in f["clubs"])
@@ -189,7 +196,7 @@ def main():
         used = []
         # ledtråd 1: född i/medborgarskap + antal klubbar
         loc = ("Jag är född i " + sv(f["birth"])) if f["birth"] else ("Jag har medborgarskap i " + sv(f["nation"]))
-        c1 = "%s och har representerat %d olika klubbar under min seniorkarriär." % (loc, f["n"])
+        c1 = ("%s och har representerat %d olika klubbar under min seniorkarriär." % (loc, f["n"])) if f["n"] > 1 else ("%s och har bara representerat en klubb under min seniorkarriär." % loc)
         # ledtråd 2: position + fot
         c2 = "Jag %s som %s%s." % (tense(f, "spelar", "spelade"), POS[f["pos"]], (" och är " + FOOT[f["foot"]]) if f["foot"] else "")
         # ledtråd 3: länder (minst två kända) annars födelseår + längd
@@ -210,12 +217,12 @@ def main():
         c5 = " ".join(sent)
         # ledtråd 4: kända klubbar först; lägg till fler tills bara en spelare passar
         cl = sorted(f["clubs"] - {f["cur"]} if len(f["clubs"]) > 3 else f["clubs"], key=lambda c: (-club_pop[c], c))
-        for k in range(3, min(6, len(cl)) + 1):
+        for k in range(min(3, len(cl)), min(6, len(cl)) + 1):
             chosen = cl[:k]
             match = set.intersection(*[by_club[c] for c in chosen])
             match = [p for p in match if satisfies(F[p], f, use_countries, has_caps)]
             if len(match) == 1:
-                c4 = "Jag har representerat %s." % lst([cname[c].strip() for c in chosen])
+                c4 = ("Jag har representerat %s." if len(chosen) > 1 else "Jag har bara representerat %s.") % lst([cname[c].strip() for c in chosen])
                 return {"id": f["id"], "name": f["name"], "clues": [c1, c2, c3, c4, c5], "clubs": f["n"]}
         return None
 
@@ -240,7 +247,7 @@ def main():
     n = len(out)
     res = []
     for i, (pid, q) in enumerate(out):
-        q["d"] = 1 if i < n * 0.25 else (2 if i < n * 0.65 else 3)
+        q["d"] = 1 if i < EASY_N else (2 if i < MEDIUM_N else 3)
         res.append(q)
     data = {"source": "https://github.com/" + REPO, "built": datetime.date.today().isoformat(), "questions": res}
     os.makedirs(out_dir, exist_ok=True)
