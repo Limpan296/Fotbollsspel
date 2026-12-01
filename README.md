@@ -79,8 +79,10 @@ Alla uppgifter kommer ur datasetet: födelseland eller medborgarskap, antal unik
 Alla siffror räknas ur datasetet (Transfermarkts statistik per spelare, tävling och säsong), summerat över hela karriären: mål, assist, matcher och gula kort i Champions League, Premier League, LaLiga, Serie A, Bundesliga, Ligue 1 och Europa League, bästa enskilda säsongen i de stora ligorna, landskamper och landslagsmål, antal klubbar, högsta marknadsvärde, dyraste övergången och längd. Titlar, utmärkelser och VM/EM-statistik finns inte i datasetet och används därför inte. Spelarbilder används inte. Två spelare med jämna värden ställs mot varandra (de flesta dueller skiljer under 10 %).
 
 ## Startsidan
-
-Man väljer först Offline (en enhet) eller Online (flera enheter) och sedan spel. Offline: Femmanalaget och Tre klubbar spelas som tidigare turvis på en enhet, och Vem är jag?, Högre eller lägre? och Maraton spelas själv. Online: samma lobby, matchkod och matchflöde som tidigare. Länkar som `index.html?join=KOD#online-<spel>` fungerar som förut.
+Först väljer man Offline (en enhet) eller Online (flera enheter).
+- **Offline:** en spelväljare där man sveper i sidled mellan spelen (pilar och prickar på dator) och trycker på det man vill spela.
+- **Online:** man väljer **Skapa match** eller **Gå med i match**. Bara värden väljer spel (samma svepväljare). De som går med skriver bara in sitt namn och matchkoden, och får värdens spel automatiskt. Länken som värden kopierar (`?join=KOD#online-ga-med`) öppnar direkt "Gå med" med koden ifylld. Äldre länkar med ett spel i adressen fungerar fortfarande.
+Själva spelen och onlinelogiken är oförändrade.
 
 ## Maraton
 
@@ -101,6 +103,10 @@ Maraton spelar en omgång av varje spel i följd: Femmanalaget, Tre klubbar, Vem
 ## Fyra alternativ
 
 Fem blandade frågor per omgång, fyra svarsalternativ, ett rätt, 30 sekunder per fråga, en poäng per rätt svar. Spelas solo eller online (samma regler för Redo som Högre eller lägre?). Varje fråga lottas från en slumpad kategori (högst en per kategori i en omgång när det går), så man vet aldrig vad nästa handlar om. Rätt svar finns bara hos värden tills frågan rättas. De senaste 500 frågorna kommer inte igen på samma enhet. Spelet hämtar ingenting från internet under spelets gång, bara de lokala JSON-filerna. Fyra alternativ ingår inte i Maraton.
+
+### Svårighetsgrad
+Lobbyn har samma nivåväljare som Vem är jag?: Lätt, Medel, Svår och Blandad (standard). Varje fråga har ett fält `l` (1–3) i `fyra-alternativ.json`. Det är en **uppskattning**, inte uppmätt: poängen bygger på frågetyp, spelarens berömdhet, hur gammal säsongen är, klubbens storlek och hur nära siffriga alternativ ligger. Nivåerna har lika många frågor var och alla kategorier finns på alla nivåer (utom där typen avgör, till exempel är poängfrågor bara Medel/Svår). Om en nivå tar slut släpps nivåkravet. Extra frågor från Wikidata utan `l` får en fast nivå (smeknamn svår, grundår och arenor medel).
+Sätt nivåer på ett färdigt bibliotek utan att lotta om frågorna: `python3 -I build_fragor.py --rate ../fyra-alternativ.json --players ../players.json`
 
 ### Vad biblioteket innehåller
 Byggt ur samma Transfermarkt-data som resten av spelen (`uppdatera-data/build_fragor.py`):

@@ -186,6 +186,34 @@ div.fq-opt.lose { opacity: .75; }
 #view-online.solo-only #ol-menu > :not(#ol-soloRow) { display: none; }
 #view-online.solo-only #ol-notice { display: none; }
 #gamesBox .topbar { margin-bottom: 16px; }
+/* Online: skapa eller gå med */
+#view-online.create-only .join-part, #view-online.create-only #ol-soloRow, #view-online.create-only .offline-part { display: none; }
+#view-online.join-only .create-part, #view-online.join-only #ol-soloRow, #view-online.join-only .offline-part, #view-online.join-only #ol-notice.hide-join { display: none; }
+#home > * { min-width: 0; }
+#hub .games { max-width: 760px; margin: 0 auto; }
+/* Svepbar spelväljare (offline och online-skapa) */
+.carousel { position: relative; max-width: 980px; margin: 0 auto; }
+#games { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: 10px 0 14px; }
+#games::before, #games::after { content: ""; flex: 0 0 calc((100% - min(80%, 400px)) / 2 - 16px); }
+#games::-webkit-scrollbar { display: none; }
+#games:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+#games > .game-card { flex: 0 0 min(80%, 400px); scroll-snap-align: center; scroll-snap-stop: always; grid-template-rows: auto 1fr auto; padding: 18px; border-radius: 16px; }
+#games > .game-card h2 { font-size: 1.7rem; }
+#games > .game-card .game-art { max-height: none; aspect-ratio: 360 / 150; border-radius: 10px; }
+#games > .game-card.soon { display: none; }
+#games > .game-card:not(.is-active) { opacity: .6; transform: scale(.95); }
+@media (prefers-reduced-motion: no-preference) { #games > .game-card { transition: opacity .25s ease, transform .25s ease, border-color .15s; } #games { scroll-behavior: smooth; } }
+.car-btn { position: absolute; top: 42%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 1.5rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; z-index: 2; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.car-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.car-btn:disabled { opacity: .35; cursor: default; }
+.car-btn.prev { left: 4px; } .car-btn.next { right: 4px; }
+@media (hover: none) { .car-btn { display: none; } }
+.dots { display: flex; justify-content: center; gap: 4px; margin: 6px 0 4px; }
+.dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: width .2s, background .2s; }
+.dots button[aria-current="true"]::before { width: 22px; border-radius: 4px; background: var(--accent); }
+.car-hint { text-align: center; color: var(--muted); font-size: .85rem; margin: 2px 0 0; }
 </style>
 <script src="config.js"></script>
 </head>
@@ -222,9 +250,40 @@ div.fq-opt.lose { opacity: .75; }
       <div class="game-meta"><span class="eyebrow">Flera enheter</span><span class="game-go">Välj &rarr;</span></div>
     </a>
   </div>
-  <div id="gamesBox" hidden>
+  <div id="hub" hidden>
   <div class="topbar"><a class="back" href="#start">&larr; Offline eller online</a></div>
-  <div class="games" id="games">
+  <div class="games">
+    <a class="game-card" href="#online-skapa">
+      <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Plustecken" preserveAspectRatio="xMidYMid slice">
+        <rect width="360" height="150" fill="var(--pitch-a)"/>
+        <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
+        <rect x="140" y="30" width="80" height="90" rx="12" fill="#ffffff" fill-opacity=".92"/><path d="M180 52 V98 M157 75 H203" stroke="var(--pitch-b)" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h2>Skapa match</h2>
+        <p>Du blir värd och väljer spel. Dela koden, så går de andra med från sina egna enheter.</p>
+      </div>
+      <div class="game-meta"><span class="eyebrow">Värd</span><span class="game-go">Välj spel &rarr;</span></div>
+    </a>
+    <a class="game-card" href="#online-ga-med">
+      <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fem rutor för en matchkod" preserveAspectRatio="xMidYMid slice">
+        <rect width="360" height="150" fill="var(--pitch-a)"/>
+        <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
+        <g fill="#ffffff" fill-opacity=".92"><rect x="30" y="46" width="52" height="58" rx="8"/><rect x="92" y="46" width="52" height="58" rx="8"/><rect x="154" y="46" width="52" height="58" rx="8"/><rect x="216" y="46" width="52" height="58" rx="8"/><rect x="278" y="46" width="52" height="58" rx="8"/></g>
+        <g fill="var(--pitch-b)" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="40" text-anchor="middle"><text x="56" y="87">K</text><text x="118" y="87">7</text><text x="180" y="87">M</text><text x="242" y="87">2</text><text x="304" y="87">Q</text></g>
+      </svg>
+      <div>
+        <h2>Gå med i match</h2>
+        <p>Skriv in koden du fått av värden. Värden bestämmer spelet, du behöver bara gå med.</p>
+      </div>
+      <div class="game-meta"><span class="eyebrow">Spelare</span><span class="game-go">Gå med &rarr;</span></div>
+    </a>
+  </div>
+  </div>
+  <div id="gamesBox" hidden>
+  <div class="topbar"><a class="back" id="gamesBack" href="#start">&larr; Offline eller online</a></div>
+  <div class="carousel" id="carousel">
+  <div class="games" id="games" tabindex="0" role="group" aria-roledescription="karusell" aria-label="Spel. Svep i sidled för att byta.">
     <a class="game-card" href="#femmanalaget" data-off="#femmanalaget" data-on="#online-femmanalaget" data-moff="1–8 spelare på en enhet · 30 sek per klubb" data-mon="2–8 spelare online · 30 sek per klubb">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fotbollsplan med fem spelare" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
@@ -307,6 +366,11 @@ div.fq-opt.lose { opacity: .75; }
       <h2>Fler spel kommer</h2>
     </div>
   </div>
+  <button type="button" class="car-btn prev" id="carPrev" aria-label="Föregående spel">&lsaquo;</button>
+  <button type="button" class="car-btn next" id="carNext" aria-label="Nästa spel">&rsaquo;</button>
+  </div>
+  <div class="dots" id="carDots"></div>
+  <p class="car-hint">Svep i sidled för att byta spel.</p>
   </div>
 </div>
 
@@ -490,9 +554,9 @@ div.fq-opt.lose { opacity: .75; }
       <div class="row"><input type="text" id="ol-name" name="ol-name" maxlength="20" placeholder="Ditt namn" autocomplete="off"></div>
     </div>
     <div class="row" id="ol-soloRow" hidden><button type="button" id="ol-solo">Spela själv</button></div>
-    <div class="row"><button type="button" id="ol-create">Skapa match</button></div>
-    <div class="stack">
-      <label for="ol-code">Eller gå med i en match</label>
+    <div class="row create-part"><button type="button" id="ol-create">Skapa match</button></div>
+    <div class="stack join-part">
+      <label for="ol-code">Matchkod</label>
       <div class="row">
         <input type="text" id="ol-code" name="ol-code" maxlength="5" placeholder="Kod, t.ex. K7M2Q" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <button type="button" id="ol-join" class="ghost">Gå med</button>
@@ -500,7 +564,7 @@ div.fq-opt.lose { opacity: .75; }
     </div>
     <p class="msg" id="ol-menuMsg" role="status"></p>
     <p class="note">2–8 spelare. Alla spelar på varsin enhet och får samma frågor samtidigt.</p>
-    <div class="row"><a class="linkbtn" id="ol-offline" href="#start">Spela på en enhet i stället</a></div>
+    <div class="row offline-part"><a class="linkbtn" id="ol-offline" href="#start">Spela på en enhet i stället</a></div>
   </section>
 
   <section class="panel narrow" id="ol-room" aria-live="polite" hidden>
@@ -1937,7 +2001,11 @@ div.fq-opt.lose { opacity: .75; }
   function onState() {
     if (!S) return;
     if (!joined) {
-      if (S.game !== gameKey) { fail("Koden gäller ett annat spel."); return; }
+      if (S.game !== gameKey) {
+        // Den som går med väljer inget spel: värdens spel gäller. (Från "Gå med i match"; gamla länkar med ett spel i adressen kräver samma spel som förut.)
+        if ($("view-online").classList.contains("join-only") && GAMES[S.game]) { gameKey = S.game; configure(); }
+        else { fail("Koden gäller ett annat spel."); return; }
+      }
       if (S.phase !== "lobby" && !S.players.some(function (p) { return p.pid === me.pid; })) { fail("Matchen har redan startat."); return; }
       if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
       joined = true; myRound = S.round; roundG = cg(); showRoom(); startTick();
@@ -2386,6 +2454,14 @@ div.fq-opt.lose { opacity: .75; }
     if (net) { try { net.leave(); } catch (e) { /* ignore */ } }
     net = null; solo = false; S = null; roundG = null; isHost = false; joined = false; presence = []; cur = {}; mine = []; usedPrior = []; lastQ = -1; answeredQ = -1; pendingAns = null; helloSent = false; starting = false; localReady = ""; vSent = null; vFb = null; vg = {}; vajQs = []; hSent = null; hlQs = []; fqQs = [];
     showMenu();
+    if ($("view-online").classList.contains("join-only")) joinView();
+  }
+  var JOINKEY = "femmanalaget";
+  function joinView() {   // "Gå med i match": inget spel är valt, värdens spel tas över när matchen hittas
+    gameKey = JOINKEY; configure();
+    $("ol-title").textContent = "Gå med i match";
+    $("ol-lede").textContent = "Skriv in koden du fått av värden. Värden väljer spel, så du behöver bara gå med.";
+    $("ol-title").style.textTransform = "";
   }
   function copy(text, label) {
     var done = function () { menuMsg("", ""); var b = $("ol-copyCode"); void b; };
@@ -2399,7 +2475,7 @@ div.fq-opt.lose { opacity: .75; }
     $("ol-offline").parentNode.hidden = !g.offline; if (g.offline) $("ol-offline").setAttribute("href", g.offline);
     var off = !AVAILABLE;
     $("ol-notice").hidden = !off;
-    $("ol-notice").textContent = "Onlineläget är inte aktiverat här. Det kräver att sidan är publicerad med en Supabase-konfiguration (se README)." + ( (gameKey === VAJ || gameKey === HL || gameKey === MAR || gameKey === FQ) ? " Du kan ändå spela själv." : "");
+    $("ol-notice").textContent = "Onlineläget är inte aktiverat här. Det kräver att sidan är publicerad med en Supabase-konfiguration (se README)." + " Du kan spela offline i stället.";
     $("ol-soloRow").hidden = ! (gameKey === VAJ || gameKey === HL || gameKey === MAR || gameKey === FQ);
     $("ol-create").disabled = off; $("ol-join").disabled = off;
     try { if (!$("ol-name").value) $("ol-name").value = localStorage.getItem("fs-name") || ""; } catch (e) { /* ignore */ }
@@ -2418,12 +2494,15 @@ div.fq-opt.lose { opacity: .75; }
   $("ol-copyCode").addEventListener("click", function () { if (S) copy(S.code, "Kod"); });
   $("ol-copyLink").addEventListener("click", function () {
     if (!S) return;
-    var url = location.origin + location.pathname + "?join=" + S.code + "#online-" + gameKey;
+    var url = location.origin + location.pathname + "?join=" + S.code + "#online-ga-med";
     copy(url, "Länk");
   });
   window.addEventListener("fs-route", function (e) {
     var n = (e.detail && e.detail.name) || "";
-    if (n.indexOf("online-") === 0 && GAMES[n.slice(7)]) {
+    if (n === "online-ga-med") {
+      if (net) leave();
+      joinView();
+    } else if (n.indexOf("online-") === 0 && GAMES[n.slice(7)]) {
       var g = n.slice(7);
       if (net && gameKey !== g) leave();
       gameKey = g; configure();
@@ -2445,26 +2524,67 @@ div.fq-opt.lose { opacity: .75; }
   function route() {
     var name = location.hash.replace(/^#/, "");
     var m = new RegExp("^(online|offline)-(" + GAMEKEYS + ")$").exec(name);
-    var mode = name === "offline" || name === "online" ? name : null;
-    var view = m ? "online" : (mode ? null : name);
+    var joinLink = false;
+    try { joinLink = !!(m && m[1] === "online" && new URLSearchParams(location.search).get("join")); } catch (e) { /* ignore */ }
+    var join = name === "online-ga-med" || joinLink;            // gamla delningslänkar (?join=KOD#online-<spel>) öppnar också "Gå med"
+    var hub = name === "online";                                // Online: skapa match eller gå med
+    var mode = name === "offline" ? "offline" : (name === "online-skapa" ? "online" : null);   // spelväljaren (svep)
+    var view = join ? "online" : (m ? "online" : (mode || hub ? null : name));
     var active = views.indexOf(view) >= 0 ? view : null;
     $("home").hidden = !!active;
-    $("modes").hidden = !!mode; $("gamesBox").hidden = !mode;
-    $("home-lede").textContent = mode === "offline" ? "Offline: spela på en enhet. Välj spel." : (mode === "online" ? "Online: spela på varsin enhet. Välj spel." : "Hur vill ni spela?");
+    $("modes").hidden = !!(mode || hub); $("hub").hidden = !hub; $("gamesBox").hidden = !mode;
+    $("home-lede").textContent = mode === "offline" ? "Offline: spela på en enhet. Svep och välj spel." : (mode === "online" ? "Skapa match: du är värd och väljer spel. Svep och välj." : (hub ? "Online: skapa en match eller gå med i en." : "Hur vill ni spela?"));
     if (mode) {
       Array.prototype.forEach.call(document.querySelectorAll("#games a.game-card"), function (a) {
         a.setAttribute("href", a.getAttribute("data-" + (mode === "offline" ? "off" : "on")));
         var e = a.querySelector(".game-meta .eyebrow"); if (e) e.textContent = a.getAttribute("data-m" + (mode === "offline" ? "off" : "on"));
       });
+      $("gamesBack").setAttribute("href", mode === "online" ? "#online" : "#start");
+      $("gamesBack").textContent = mode === "online" ? "\u2190 Skapa eller gå med" : "\u2190 Offline eller online";
     }
     views.forEach(function (v) { $("view-" + v).hidden = v !== active; });
-    var back = mode === "offline" || (m && m[1] === "offline") || name === "femmanalaget" || name === "tre-klubbar" ? "#offline" : "#online";
-    Array.prototype.forEach.call(document.querySelectorAll(".topbar .back"), function (a) { if (a.parentNode.parentNode.id !== "gamesBox") a.setAttribute("href", back); });
+    var back = join ? "#online" : (mode === "offline" || (m && m[1] === "offline") || name === "femmanalaget" || name === "tre-klubbar" ? "#offline" : (m ? "#online-skapa" : "#online"));
+    Array.prototype.forEach.call(document.querySelectorAll(".topbar .back"), function (a) { if (a.parentNode.parentNode.id !== "gamesBox" && a.parentNode.parentNode.id !== "hub") a.setAttribute("href", back); });
     $("view-online").classList.toggle("solo-only", !!m && m[1] === "offline");
-    window.dispatchEvent(new CustomEvent("fs-route", { detail: { name: m ? "online-" + m[2] : name } }));
+    $("view-online").classList.toggle("join-only", join);
+    $("view-online").classList.toggle("create-only", !!m && m[1] === "online" && !join);
+    window.dispatchEvent(new CustomEvent("fs-route", { detail: { name: join ? "online-ga-med" : (m ? "online-" + m[2] : name) } }));
     if (m && m[1] === "offline") { var lede = $("ol-lede"); lede.textContent = lede.textContent.replace(/\s*(Du kan )?[Ss]pela själv eller skapa en onlinematch med upp till 8 spelare\./, "").trim(); }
+    if (m && m[1] === "online" && !join) { var l2 = $("ol-lede"); l2.textContent = l2.textContent.replace(/\s*(Du kan )?[Ss]pela själv eller skapa en onlinematch med upp till 8 spelare\./, "").trim(); }
     window.scrollTo(0, 0);
+    if (mode) { $("games").scrollLeft = 0; carUpdate(); }
   }
+  // ---- Svepbar spelväljare: scroll-snap i sidled, prickar, pilar (dator) och tangentbord
+  var carDots = $("carDots"), carBuilt = false;
+  function cards() { return Array.prototype.slice.call($("games").children).filter(function (c) { return !c.classList.contains("soon"); }); }
+  function carIndex() {
+    var box = $("games"), c = box.scrollLeft + box.clientWidth / 2, best = 0, bd = 1e9;
+    cards().forEach(function (el, i) { var d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function carGo(i) {
+    var cs = cards(); i = Math.max(0, Math.min(cs.length - 1, i)); var box = $("games"), el = cs[i];
+    box.scrollTo({ left: el.offsetLeft + el.offsetWidth / 2 - box.clientWidth / 2, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  function carUpdate() {
+    var cs = cards(); if (!cs.length || $("gamesBox").hidden) return;
+    if (!carBuilt) {
+      carBuilt = true;
+      cs.forEach(function (c, i) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Gå till spel " + (i + 1)); b.addEventListener("click", function () { carGo(i); }); carDots.appendChild(b); });
+    }
+    var cur = carIndex();
+    cs.forEach(function (c, i) { c.classList.toggle("is-active", i === cur); });
+    Array.prototype.forEach.call(carDots.children, function (b, i) { if (i === cur) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+    $("carPrev").disabled = cur === 0; $("carNext").disabled = cur === cs.length - 1;
+  }
+  var carTick = false;
+  $("games").addEventListener("scroll", function () { if (carTick) return; carTick = true; requestAnimationFrame(function () { carTick = false; carUpdate(); }); }, { passive: true });
+  $("carPrev").addEventListener("click", function () { carGo(carIndex() - 1); });
+  $("carNext").addEventListener("click", function () { carGo(carIndex() + 1); });
+  $("games").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); carGo(carIndex() + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); carGo(carIndex() - 1); }
+  });
+  window.addEventListener("resize", carUpdate);
   window.addEventListener("hashchange", route);
   route();
 })();
