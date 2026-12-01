@@ -84,6 +84,9 @@ Först väljer man Offline (en enhet) eller Online (flera enheter).
 - **Online:** man väljer **Skapa match** eller **Gå med i match**. Bara värden väljer spel (samma svepväljare). De som går med skriver bara in sitt namn och matchkoden, och får värdens spel automatiskt. Länken som värden kopierar (`?join=KOD#online-ga-med`) öppnar direkt "Gå med" med koden ifylld. Äldre länkar med ett spel i adressen fungerar fortfarande.
 Själva spelen och onlinelogiken är oförändrade.
 
+### Byta spel i samma lobby
+När en omgång är klar (och efter sista spelet i en Maraton) visar slutskärmen **Byt spel**. Värden väljer ett annat spel, och då behåller alla lobbyn, matchkoden och spelarna. Poäng och omgångar nollställs, och spelarna klickar Redo igen. Övriga spelare ser vilket spel värden valt. Mitt i en Maraton går det inte att byta. Det finns inte när man spelar själv.
+
 ### Antal omgångar
 I lobbyn väljer värden **antal omgångar (1–5)** för Tre klubbar, Vem är jag?, Högre eller lägre? och Fyra alternativ, både online och när man spelar själv. De andra spelarna ser valet men kan inte ändra det. Standard är 5. Femmanalaget är alltid en omgång med fem lag. I Maraton gäller valet frågor per spel (som förut). Offline-läget för Tre klubbar och Femmanalaget (turas om på en enhet) har sina egna inställningar.
 

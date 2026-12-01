@@ -654,6 +654,11 @@ div.fq-opt.lose { opacity: .75; }
       <div class="row">
         <button type="button" id="ol-again">Redo för ny omgång</button>
       </div>
+      <div class="stack" id="ol-switch" hidden>
+        <div class="eyebrow">Byt spel (samma lobby)</div>
+        <div class="row" id="ol-switchBtns"></div>
+        <p class="hint" id="ol-switchHint"></p>
+      </div>
       <p class="hint" id="ol-finalWait"></p>
     </div>
 
@@ -1691,6 +1696,18 @@ div.fq-opt.lose { opacity: .75; }
       }
     }
   }
+  // Byt spel men behåll lobbyn och spelarna. Allt nollställs som vid en ny match (poäng, omgång, nivå), spelarna får klicka Redo igen.
+  function hostSwitchGame(g) {
+    if (!isHost || solo || !S || S.phase !== "final" || !GAMES[g] || g === S.game) return;
+    if (S.game === MAR && S.stage !== STAGES.length - 1) return;     // mitt i en Maraton byter man inte spel
+    gameKey = g; S.game = g;
+    if (g === FEM) S.qn = Q;                                          // Femmanalaget är alltid ett lag med 5 spelare
+    S.level = g === FQ ? "blandad" : "latt";
+    S.phase = "lobby"; S.round += 1; S.stage = 0; S.cum = {}; S.stageRes = []; S.qi = 0; S.questions = []; S.deadline = 0;
+    S.answered = {}; S.hist = {}; S.totals = {}; S.ready = {}; S.reveals = []; S.note = ""; S.introUntil = 0; S.ci = 0; S.clues = []; S.clueEnd = 0; S.guessed = {}; S.solved = {};
+    cur = {}; mine = []; usedPrior = []; myRound = S.round; roundG = cg(); localReady = "";
+    configure(); broadcast(); render();
+  }
   function startMatch() {
     if (starting) return;
     starting = true;
@@ -2010,6 +2027,7 @@ div.fq-opt.lose { opacity: .75; }
       if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
       joined = true; myRound = S.round; roundG = cg(); showRoom(); startTick();
     }
+    if (S.game !== gameKey && GAMES[S.game]) { gameKey = S.game; configure(); }   // värden bytte spel
     if (S.round !== myRound) {
       if (roundG === FEM) usedPrior = usedPrior.concat(mine);
       mine = []; myRound = S.round;
@@ -2187,6 +2205,21 @@ div.fq-opt.lose { opacity: .75; }
       row.appendChild(b);
     });
     $("ol-levelHint").textContent = (isFQ() ? (FQHINT[S.level] || FQHINT.blandad) : (LEVELS[S.level] || LEVELS.latt).hint) + (isHost ? "" : " Värden väljer.");
+  }
+  function renderSwitch(parent, before) {
+    var box = $("ol-switch"), show = !solo && S.phase === "final" && (S.game !== MAR || S.stage === STAGES.length - 1);
+    box.hidden = !show;
+    if (!show) return;
+    parent.insertBefore(box, before);
+    var row = $("ol-switchBtns"); clear(row);
+    Object.keys(GAMES).forEach(function (k) {
+      if (k === S.game) return;
+      var b = el("button", "ghost", GAMES[k].title.replace(/ online$/, ""));
+      b.type = "button"; b.disabled = !isHost;
+      b.addEventListener("click", function () { hostSwitchGame(k); });
+      row.appendChild(b);
+    });
+    $("ol-switchHint").textContent = isHost ? "Du behåller lobbyn och spelarna. Alla klickar Redo igen när spelet är valt." : "Värden kan byta spel.";
   }
   function renderQn(parent, before) {
     var box = $("ol-qn"), show = S.game === MAR ? (S.phase === "lobby" || (S.phase === "final" && S.stage === STAGES.length - 1)) : (S.game !== FEM && (S.phase === "lobby" || S.phase === "final"));   // Femmanalaget är alltid ett lag med 5 spelare
@@ -2444,7 +2477,7 @@ div.fq-opt.lose { opacity: .75; }
       $("ol-again").disabled = myReady();
       $("ol-again").textContent = myReady() ? "Redo \u2713" : (mar ? (lastStage ? "Redo för ny Maraton" : "REDO FÖR NÄSTA SPEL") : "Redo för ny omgång");
       $("ol-finalWait").textContent = waitText(mar ? (lastStage ? "Ny Maraton startar när alla är redo." : "Nästa spel startar när alla är redo.") : "Ny omgång startar när alla är redo.");
-      renderLevel($("ol-final"), $("ol-finalWait")); renderQn($("ol-final"), $("ol-finalWait"));
+      renderSwitch($("ol-final"), $("ol-finalWait")); renderLevel($("ol-final"), $("ol-finalWait")); renderQn($("ol-final"), $("ol-finalWait"));
     }
   }
 
@@ -2472,7 +2505,7 @@ div.fq-opt.lose { opacity: .75; }
   }
   function configure() {
     var g = GAMES[gameKey];
-    $("ol-title").textContent = g.title; $("ol-lede").textContent = g.lede;
+    $("ol-title").textContent = g.title; $("ol-lede").textContent = g.lede.replace(/\s*(Du kan )?[Ss]pela själv eller skapa en onlinematch med upp till 8 spelare\./, "").trim();
     $("ol-title").style.textTransform = gameKey === VAJ ? "uppercase" : "";
     $("ol-offline").parentNode.hidden = !g.offline; if (g.offline) $("ol-offline").setAttribute("href", g.offline);
     var off = !AVAILABLE;
