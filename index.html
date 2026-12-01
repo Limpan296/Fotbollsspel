@@ -585,7 +585,7 @@ div.fq-opt.lose { opacity: .75; }
         <p class="hint" id="ol-levelHint"></p>
       </div>
       <div class="stack" id="ol-qn" hidden>
-        <div class="eyebrow">Frågor per spel</div>
+        <div class="eyebrow" id="ol-qnLabel">Frågor per spel</div>
         <div class="row" id="ol-qnBtns"></div>
         <p class="hint" id="ol-qnHint"></p>
       </div>
@@ -2189,7 +2189,7 @@ div.fq-opt.lose { opacity: .75; }
     $("ol-levelHint").textContent = (isFQ() ? (FQHINT[S.level] || FQHINT.blandad) : (LEVELS[S.level] || LEVELS.latt).hint) + (isHost ? "" : " Värden väljer.");
   }
   function renderQn(parent, before) {
-    var box = $("ol-qn"), show = S.game === MAR && (S.phase === "lobby" || (S.phase === "final" && S.stage === STAGES.length - 1));
+    var box = $("ol-qn"), show = S.game === MAR ? (S.phase === "lobby" || (S.phase === "final" && S.stage === STAGES.length - 1)) : (S.game !== FEM && (S.phase === "lobby" || S.phase === "final"));   // Femmanalaget är alltid ett lag med 5 spelare
     box.hidden = !show;
     if (!show) return;
     parent.insertBefore(box, before);
@@ -2201,6 +2201,8 @@ div.fq-opt.lose { opacity: .75; }
       b.addEventListener("click", function () { if (isHost && (S.phase === "lobby" || S.phase === "final")) { S.qn = k; broadcast(); } });
       row.appendChild(b);
     });
+    $("ol-qnLabel").textContent = S.game === MAR ? "Frågor per spel" : "Antal omgångar";
+    if (S.game !== MAR) { $("ol-qnHint").textContent = qn() + (qn() === 1 ? " omgång" : " omgångar") + (isHost ? "" : ". Värden väljer."); return; }
     $("ol-qnHint").textContent = qn() + (qn() === 1 ? " fråga" : " frågor") + " per spel, " + (qn() * STAGES.length) + " totalt. I Femmanalaget blir laget " + qn() + " spelare." + (isHost ? "" : " Värden väljer.");
   }
   function renderClues() {
@@ -2403,7 +2405,7 @@ div.fq-opt.lose { opacity: .75; }
         $("ol-winnerNote").textContent = stageTitle(cg()) + (solo ? " \u2013 du fick " + poang(mine1) + ". " : " \u00b7 ") + "Ställning efter " + (S.stage + 1) + " av " + STAGES.length + " spel. Härnäst: " + stageTitle(STAGES[S.stage + 1]) + ". " + stageDesc(STAGES[S.stage + 1], qn());
       }
       else if (solo && mar) { $("ol-winner").textContent = top + " poäng"; $("ol-winnerNote").textContent = "Du fick " + top + " poäng totalt i Maraton."; }
-      else if (solo) { $("ol-winner").textContent = top + " poäng"; $("ol-winnerNote").textContent = "Du fick " + top + " av " + ((isHL() || isFQ()) ? 5 : 50) + " möjliga poäng."; }
+      else if (solo) { $("ol-winner").textContent = top + " poäng"; $("ol-winnerNote").textContent = "Du fick " + top + " av " + ((isHL() || isFQ()) ? qn() : qn() * 10) + " möjliga poäng."; }
       else if (winners.length === 1) { $("ol-winner").textContent = winners[0].p.name + " vinner"; $("ol-winnerNote").textContent = top + " poäng."; }
       else { $("ol-winner").textContent = "Delad seger"; $("ol-winnerNote").textContent = winners.map(function (w) { return w.p.name; }).join(", ") + " har " + top + " poäng vardera."; }
       if (!selPid || !S.players.some(function (p) { return p.pid === selPid; })) selPid = winners[0].p.pid;

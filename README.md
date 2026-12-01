@@ -84,6 +84,9 @@ Först väljer man Offline (en enhet) eller Online (flera enheter).
 - **Online:** man väljer **Skapa match** eller **Gå med i match**. Bara värden väljer spel (samma svepväljare). De som går med skriver bara in sitt namn och matchkoden, och får värdens spel automatiskt. Länken som värden kopierar (`?join=KOD#online-ga-med`) öppnar direkt "Gå med" med koden ifylld. Äldre länkar med ett spel i adressen fungerar fortfarande.
 Själva spelen och onlinelogiken är oförändrade.
 
+### Antal omgångar
+I lobbyn väljer värden **antal omgångar (1–5)** för Tre klubbar, Vem är jag?, Högre eller lägre? och Fyra alternativ, både online och när man spelar själv. De andra spelarna ser valet men kan inte ändra det. Standard är 5. Femmanalaget är alltid en omgång med fem lag. I Maraton gäller valet frågor per spel (som förut). Offline-läget för Tre klubbar och Femmanalaget (turas om på en enhet) har sina egna inställningar.
+
 ## Maraton
 
 Maraton spelar en omgång av varje spel i följd: Femmanalaget, Tre klubbar, Vem är jag? och Högre eller lägre?. Värden väljer i lobbyn 1–5 frågor per spel (3 ger till exempel 3 klubbar i Femmanalaget, som då blir ett lag på 3 spelare, och 3 frågor i varje annat spel). Före varje nytt spel visas en kort beskrivning av vad man ska göra. Varje spel följer sina vanliga regler och Redo-flödet gäller mellan frågorna och mellan spelen. Poängen från de fyra spelen läggs ihop till en total, så spel med många möjliga poäng (Vem är jag? max 50) väger tyngre än Högre eller lägre? (max 5). Går att spela själv eller online, och svårighetsgraden för Vem är jag? väljs av värden i lobbyn eller efter Tre klubbar. Ingen ny data behövs.
