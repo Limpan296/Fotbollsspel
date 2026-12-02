@@ -13,6 +13,7 @@ Det är en helt statisk sida: inga servrar, inga konton och inga nycklar behövs
 | `hogrelagre.json` | Statistik till Högre eller lägre? (34 kategorier för kända spelare) |
 | `vemarjag.json` | Ledtrådar till Vem är jag? (900 frågor, byggda ur samma data) |
 | `fyra-alternativ.json` | Frågebibliotek till Fyra alternativ (9 103 frågor i 11 kategorier) |
+| `mal.json` | Antal mål per spelare (klubblag, från 2000/01) till läget "Antal mål" i Femmanalaget. Byggs med `uppdatera-data/build_mal.py` |
 | `lagprocenten.json` | Lag (54 klubbar, 45 länder) med spelare och kändhetspoäng 1–100 till Lågprocenten. Byggs med `uppdatera-data/build_lagprocenten.py` |
 | `fragor_wikidata.json` | Valfri. Extra frågor från Wikidata, byggs med `uppdatera-data/build_wikidata.py` |
 | `supabase/rekord.sql` | SQL som skapar rekordtabellen i Supabase (kör en gång, se Rekord) |
@@ -92,6 +93,17 @@ När en omgång är klar (och efter sista spelet i en Maraton) visar slutskärme
 ### Antal omgångar
 I lobbyn väljer värden **antal omgångar (1–5)** för Tre klubbar, Vem är jag?, Högre eller lägre? och Fyra alternativ, både online och när man spelar själv. De andra spelarna ser valet men kan inte ändra det. Standard är 5. Femmanalaget är alltid en omgång med fem lag. I Maraton gäller valet frågor per spel (som förut). Offline-läget för Tre klubbar och Femmanalaget (turas om på en enhet) har sina egna inställningar.
 
+## Lägen i Femmanalaget
+
+När man öppnar Femmanalaget väljer man först läge. Varje läge har en beskrivning, och i startvyn finns knappen "Byt läge".
+
+- **Klubbar:** ett poäng för varje seniorklubb spelaren har representerat (som förut).
+- **Antal mål:** lika många poäng som spelaren har gjort mål, för alla klubbar tillsammans. Mål i klubblag räknas från säsongen 2000/01 (så långt Transfermarkt-datan går), landslagsmål ingår inte. Datan ligger i `mal.json`.
+
+Online väljer värden läge i lobbyn (och igen efter en omgång), gästerna ser valet. Värdens webbläsare räknar om poängen ur sin egen data och kontrollerar att spelaren spelat i klubben, så ett påhittat poängvärde godtas inte. Rekorden sparas separat per läge. I Maraton är Femmanalaget alltid klubbläget.
+
+**Lägga till ett nytt läge:** i `index.html`, leta efter `FEM_MODES`. Lägg till ett objekt (namn, beskrivning, `pts(svar)` som räknar poängen, `unit` för enheten, valfri `load()` för extra data, `recGame` och `best`) och lägg dess id i `FEM_ORDER`. Lägesväljaren, beskrivningen, offline, online och rekord bygger på registret. Nytt rekordspel kräver också en rad i `submit_result` i `rekord.sql` (se raden för `femmanalaget-mal`) och en omkörning av filen.
+
 ## Lågprocenten
 Du får en storklubb eller ett land. Skriv en spelare som har spelat för laget: ju mindre känd spelaren är, desto fler poäng (1–100). Zlatan på Sverige ger 1 poäng, en bortglömd reserv kan ge 90. Ett svar per omgång, 30 sekunder, fel lag ger 0. Spelas solo eller online (2–8 spelare), värden väljer antal omgångar (1–5), och rekord sparas som i övriga spel (kör om `supabase/rekord.sql` en gång). Spelet ingår inte i Maraton.
 
@@ -153,7 +165,7 @@ Spelet sparar rekord automatiskt när en omgång är klar. Ingen skriver in någ
 ### Hur det skyddas mot fusk
 Allt körs i webbläsaren, så det går inte att göra helt fusksäkert. Skyddet är:
 - Webbläsaren kan bara **läsa** och anropa funktionen `submit_result`. Den kan inte skriva, ändra eller radera direkt i tabellen.
-- Funktionen avvisar ogiltiga värden: okänt spel, fel antal omgångar eller nivå, tomt namn och poäng över det högsta möjliga för spelet (Tre klubbar 3 per omgång, Vem är jag? 10, Högre eller lägre? och Fyra alternativ 1, Femmanalaget högst 200, Lågprocenten 100 per omgång, Maraton 54 per omgång).
+- Funktionen avvisar ogiltiga värden: okänt spel, fel antal omgångar eller nivå, tomt namn och poäng över det högsta möjliga för spelet (Tre klubbar 3 per omgång, Vem är jag? 10, Högre eller lägre? och Fyra alternativ 1, Femmanalaget högst 200 (Antal mål högst 5000), Lågprocenten 100 per omgång, Maraton 54 per omgång).
 - Högst 10 sparade resultat per minut och 60 per timme från samma anslutning.
 - Det som sparas är bara rekord och delade rekord, i en logg. **Tar du bort en rad går rekordet automatiskt tillbaka till det tidigare bästa.**
 Kvar att veta: en tekniskt kunnig person kan fortfarande skicka in ett orimligt-men-möjligt resultat (till exempel exakt maxpoäng). Det syns i loggen.
