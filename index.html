@@ -1206,7 +1206,7 @@ div.fq-opt.lose { opacity: .75; }
       var li = el("li", "pick");
       var head = el("div", "pick-head");
       head.appendChild(el("span", "pick-name", pk.name));
-      head.appendChild(el("span", "pick-pts", lag(pk.clubs.length)));
+      head.appendChild(el("span", "pick-pts", lag(pk.pts)));
       li.appendChild(head);
       var chips = el("div", "chips");
       pk.clubs.forEach(function (c) {
@@ -1250,7 +1250,7 @@ div.fq-opt.lose { opacity: .75; }
         g.appendChild(svg("text", { x: slot.x, y: slot.y + 9, "text-anchor": "middle", "font-size": 26, "font-weight": 700, "font-family": "Barlow Condensed, Arial Narrow, sans-serif", fill: "#0b3d1d" }, String(pk.pts)));
         var short = pk.name.length > 18 ? pk.name.slice(0, 17) + "…" : pk.name;
         g.appendChild(svg("text", { x: slot.x, y: slot.y + 44, "text-anchor": "middle", "font-size": 13, "font-weight": 600, "font-family": "Inter, sans-serif", fill: "#ffffff", stroke: "rgba(0,0,0,.55)", "stroke-width": 3, "paint-order": "stroke" }, short));
-        g.appendChild(svg("text", { x: slot.x, y: slot.y + 59, "text-anchor": "middle", "font-size": 11, "font-family": "Inter, sans-serif", fill: "#ffffff", stroke: "rgba(0,0,0,.55)", "stroke-width": 3, "paint-order": "stroke" }, lag(pk.clubs.length)));
+        g.appendChild(svg("text", { x: slot.x, y: slot.y + 59, "text-anchor": "middle", "font-size": 11, "font-family": "Inter, sans-serif", fill: "#ffffff", stroke: "rgba(0,0,0,.55)", "stroke-width": 3, "paint-order": "stroke" }, lag(pk.pts)));
       }
       s.appendChild(g);
     });
