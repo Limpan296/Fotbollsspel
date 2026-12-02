@@ -8,12 +8,14 @@ Det är en helt statisk sida: inga servrar, inga konton och inga nycklar behövs
 
 | Fil | Vad |
 |---|---|
-| `index.html` | Hela sidan: startsida, Femmanalaget, Tre klubbar, Vem är jag?, Högre eller lägre? och Fyra alternativ |
+| `index.html` | Hela sidan: startsida, Femmanalaget, Tre klubbar, Vem är jag?, Högre eller lägre?, Fyra alternativ och Lågprocenten |
 | `config.js` | Inställningar för onlineläget (Supabase-adress och nyckel) |
 | `hogrelagre.json` | Statistik till Högre eller lägre? (34 kategorier för kända spelare) |
 | `vemarjag.json` | Ledtrådar till Vem är jag? (900 frågor, byggda ur samma data) |
 | `fyra-alternativ.json` | Frågebibliotek till Fyra alternativ (9 103 frågor i 11 kategorier) |
+| `lagprocenten.json` | Lag (54 klubbar, 45 länder) med spelare och kändhetspoäng 1–100 till Lågprocenten. Byggs med `uppdatera-data/build_lagprocenten.py` |
 | `fragor_wikidata.json` | Valfri. Extra frågor från Wikidata, byggs med `uppdatera-data/build_wikidata.py` |
+| `supabase/rekord.sql` | SQL som skapar rekordtabellen i Supabase (kör en gång, se Rekord) |
 | `players.json` | Spelardata (5,4 MB), byggd från github.com/salimt/football-datasets |
 | `uppdatera-data/build_players_data.py` | Skriptet som bygger om `players.json` med färsk data |
 
@@ -90,6 +92,21 @@ När en omgång är klar (och efter sista spelet i en Maraton) visar slutskärme
 ### Antal omgångar
 I lobbyn väljer värden **antal omgångar (1–5)** för Tre klubbar, Vem är jag?, Högre eller lägre? och Fyra alternativ, både online och när man spelar själv. De andra spelarna ser valet men kan inte ändra det. Standard är 5. Femmanalaget är alltid en omgång med fem lag. I Maraton gäller valet frågor per spel (som förut). Offline-läget för Tre klubbar och Femmanalaget (turas om på en enhet) har sina egna inställningar.
 
+## Lågprocenten
+Du får en storklubb eller ett land. Skriv en spelare som har spelat för laget: ju mindre känd spelaren är, desto fler poäng (1–100). Zlatan på Sverige ger 1 poäng, en bortglömd reserv kan ge 90. Ett svar per omgång, 30 sekunder, fel lag ger 0. Spelas solo eller online (2–8 spelare), värden väljer antal omgångar (1–5), och rekord sparas som i övriga spel (kör om `supabase/rekord.sql` en gång). Spelet ingår inte i Maraton.
+
+Alla svar kontrolleras mot Transfermarkt-datan: spelaren måste finnas bland dem som har spelat för klubben (inklusive lån och moderklubb) eller har minst en A-landskamp för landet. Värden räknar själv om poängen ur sin egen `lagprocenten.json`, så en gäst kan inte skicka in en egen poäng.
+
+### Så räknas kändhetsindexet
+`uppdatera-data/build_lagprocenten.py` räknar ut ett index per spelare från fyra signaler, var och en både som rang bland alla spelare i datasetet och som absolut nivå (så att toppen skiljs åt):
+1. högsta marknadsvärde genom karriären,
+2. landskamper och landslagsmål (bara A-landslag),
+3. matchminuter i Champions League, Europa League och de fem stora ligorna, vägda efter klubbens storlek,
+4. mål och assist på samma scener (väger lite för försvarare och inget för målvakter).
+Antal klubbar eller landskamper används alltså aldrig ensamt. Riktigt hög nivå på en enskild signal (en ung stjärna, en landslagsveteran) lyfter indexet. Poängen sätts sedan efter rang bland alla som har spelat för just det laget, blandat med spelarens absoluta kändhet: mest känd i laget = 1, minst känd = 100.
+
+Det är en uppskattning, inte en sanning. Datan har inga uppgifter om tiden före år 2000 (minuter) eller 2004 (marknadsvärde), så äldre legender får något högre poäng än de borde, och spelare som saknas i Transfermarkt-datasetet (till exempel några svenska landslagsspelare) går inte att svara med. Köra om skriptet efter en datauppdatering: `python3 build_lagprocenten.py .. --players ../players.json` (eller `--local mapp`), och lägg `lagprocenten.json` bredvid `index.html`. `--explain "namn"` visar underlagen för en spelare.
+
 ## Maraton
 
 Maraton spelar en omgång av varje spel i följd: Femmanalaget, Tre klubbar, Vem är jag? och Högre eller lägre?. Värden väljer i lobbyn 1–5 frågor per spel (3 ger till exempel 3 klubbar i Femmanalaget, som då blir ett lag på 3 spelare, och 3 frågor i varje annat spel). Före varje nytt spel visas en kort beskrivning av vad man ska göra. Varje spel följer sina vanliga regler och Redo-flödet gäller mellan frågorna och mellan spelen. Poängen från de fyra spelen läggs ihop till en total, så spel med många möjliga poäng (Vem är jag? max 50) väger tyngre än Högre eller lägre? (max 5). Går att spela själv eller online, och svårighetsgraden för Vem är jag? väljs av värden i lobbyn eller efter Tre klubbar. Ingen ny data behövs.
@@ -123,3 +140,28 @@ Uppdatera: `python3 -I build_fragor.py --local <mapp med CSV-filerna> --players 
 
 ### Wikidata (valfritt, otestat)
 `uppdatera-data/build_wikidata.py` hämtar smeknamn, grundår och hemmaarenor för klubbar i åtta ligor via SPARQL och skriver `fragor_wikidata.json`. Det skrevs utan tillgång till Wikidata och har bara testats mot en påhittad testfil, aldrig mot riktiga Wikidata. Kör det själv (`python3 build_wikidata.py --out ../fragor_wikidata.json`), kontrollera liglistan (QID) i utskriften och titta igenom några frågor innan du lägger filen bredvid `index.html`. Saknas filen fungerar spelet ändå.
+
+## Rekord (valfritt, kräver Supabase)
+
+Spelet sparar rekord automatiskt när en omgång är klar. Ingen skriver in något själv: det bästa resultatet per **spel, antal omgångar och nivå** (nivå gäller Vem är jag?, Fyra alternativ och Maraton) sparas, och slår någon det ersätts rekordet med namn och poäng. Tangerar någon rekordet delar de det (båda namnen visas). Lobbyn visar rekordet för valda inställningar, och slutskärmen visar "Nytt rekord!" eller "Delar rekordet!". Det gäller online, när man spelar själv (skriv ditt namn i fältet, annars sparas inget) och Tre klubbar/Femmanalaget på en enhet (där sparas inte standardnamnen "Spelare 1" osv).
+
+### Så sätter du upp det
+1. Öppna ditt Supabase-projekt, **SQL Editor**, **New query**, klistra in hela `supabase/rekord.sql` och tryck **Run**. Det går bra att köra igen.
+2. Inget mer: `config.js` med samma URL och nyckel används. Saknas tabellen eller svarar inte Supabase fungerar spelen som vanligt, bara utan rekord.
+3. Ladda upp den nya `index.html`.
+
+### Hur det skyddas mot fusk
+Allt körs i webbläsaren, så det går inte att göra helt fusksäkert. Skyddet är:
+- Webbläsaren kan bara **läsa** och anropa funktionen `submit_result`. Den kan inte skriva, ändra eller radera direkt i tabellen.
+- Funktionen avvisar ogiltiga värden: okänt spel, fel antal omgångar eller nivå, tomt namn och poäng över det högsta möjliga för spelet (Tre klubbar 3 per omgång, Vem är jag? 10, Högre eller lägre? och Fyra alternativ 1, Femmanalaget högst 200, Lågprocenten 100 per omgång, Maraton 54 per omgång).
+- Högst 10 sparade resultat per minut och 60 per timme från samma anslutning.
+- Det som sparas är bara rekord och delade rekord, i en logg. **Tar du bort en rad går rekordet automatiskt tillbaka till det tidigare bästa.**
+Kvar att veta: en tekniskt kunnig person kan fortfarande skicka in ett orimligt-men-möjligt resultat (till exempel exakt maxpoäng). Det syns i loggen.
+
+### Hantera rekord (SQL Editor)
+```
+select id, game, qn, level, name, points, created_at from public.results order by id desc limit 30;
+delete from public.results where id = 123;            -- ta bort en rad du inte tror på
+delete from public.results where game = 'tre-klubbar'; -- rensa ett spel
+```
+Poängen i Högre eller lägre? och Fyra alternativ är högst lika med antal omgångar, så ett full poäng kan inte slås. Då visas alla som nått det som delat rekord.
