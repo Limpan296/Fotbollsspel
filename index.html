@@ -183,9 +183,10 @@ div.fq-opt.lose { opacity: .75; }
   @keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
 [hidden]{display:none!important}
-#view-online.solo-only #ol-menu > :not(#ol-soloRow) { display: none; }
 #view-online.solo-only #ol-notice { display: none; }
 #gamesBox .topbar { margin-bottom: 16px; }
+.rec-banner { margin: 0; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 600; }
+#view-online.solo-only #ol-menu > :not(#ol-soloRow):not(.name-part) { display: none; }
 /* Online: skapa eller gå med */
 #view-online.create-only .join-part, #view-online.create-only #ol-soloRow, #view-online.create-only .offline-part { display: none; }
 #view-online.join-only .create-part, #view-online.join-only #ol-soloRow, #view-online.join-only .offline-part, #view-online.join-only #ol-notice.hide-join { display: none; }
@@ -440,6 +441,7 @@ div.fq-opt.lose { opacity: .75; }
         <div class="eyebrow">Resultat</div>
         <p class="big" id="winner"></p>
         <p class="hint" id="winnerNote"></p>
+        <p class="rec-banner" id="recLine" hidden></p>
         <ol class="board" id="leaderboard"></ol>
         <p class="note">Tryck på en spelare för att se laget på planen.</p>
         <div class="row">
@@ -523,6 +525,7 @@ div.fq-opt.lose { opacity: .75; }
       <div class="eyebrow">Resultat</div>
       <p class="big" id="t3-winner"></p>
       <p class="hint" id="t3-winnerNote"></p>
+      <p class="rec-banner" id="t3-recLine" hidden></p>
       <ol class="board" id="t3-leaderboard"></ol>
       <p class="note">Tryck på en spelare för att se svaren.</p>
       <div class="row">
@@ -549,7 +552,7 @@ div.fq-opt.lose { opacity: .75; }
   <p class="notice" id="ol-notice" hidden></p>
 
   <section class="panel narrow" id="ol-menu">
-    <div class="stack">
+    <div class="stack name-part">
       <label for="ol-name">Ditt namn</label>
       <div class="row"><input type="text" id="ol-name" name="ol-name" maxlength="20" placeholder="Ditt namn" autocomplete="off"></div>
     </div>
@@ -646,6 +649,7 @@ div.fq-opt.lose { opacity: .75; }
       <div class="eyebrow">Resultat</div>
       <p class="big" id="ol-winner"></p>
       <p class="hint" id="ol-winnerNote"></p>
+      <p class="rec-banner" id="ol-recBanner" hidden></p>
       <ol class="board" id="ol-leaderboard"></ol>
       <div class="eyebrow" id="ol-marSumHead" hidden>Totalt i Maraton</div>
       <ul class="picks" id="ol-marSum" hidden></ul>
@@ -653,6 +657,9 @@ div.fq-opt.lose { opacity: .75; }
       <ul class="picks" id="ol-picks"></ul>
       <div class="row">
         <button type="button" id="ol-again">Redo för ny omgång</button>
+      </div>
+      <div class="stack" id="ol-rec" hidden>
+        <p class="hint" id="ol-recLine"></p>
       </div>
       <div class="stack" id="ol-switch" hidden>
         <div class="eyebrow">Byt spel (samma lobby)</div>
@@ -1095,6 +1102,7 @@ div.fq-opt.lose { opacity: .75; }
         $("winnerNote").textContent = winners.map(function (w) { return w.p.name; }).join(", ") + " har " + topScore + " poäng vardera.";
       }
       boardRows($("leaderboard"), rows, true);
+      if (window.FSRec) FSRec.offline(state, "femmanalaget", 5, winners.map(function (w) { return w.p.name; }), topScore, "recLine");
     }
 
     $("totalLabel").textContent = state.players.length > 1 ? "Totalt, " + p.name : "Totalt";
@@ -1429,6 +1437,7 @@ div.fq-opt.lose { opacity: .75; }
       else if (winners.length === 1) { $("t3-winner").textContent = winners[0].p.name + " vinner"; $("t3-winnerNote").textContent = topScore + " poäng."; }
       else { $("t3-winner").textContent = "Delad seger"; $("t3-winnerNote").textContent = winners.map(function (w) { return w.p.name; }).join(", ") + " har " + topScore + " poäng vardera."; }
       boardRows($("t3-leaderboard"), rows, true);
+      if (window.FSRec) FSRec.offline(state, "tre-klubbar", Q, winners.map(function (w) { return w.p.name; }), topScore, "t3-recLine");
     }
     $("t3-totalLabel").textContent = state.players.length > 1 ? "Totalt, " + p.name : "Totalt";
     $("t3-total").textContent = String(tot(p));
@@ -1450,6 +1459,91 @@ div.fq-opt.lose { opacity: .75; }
   });
   buildCount(); buildNames(); show();
   FS.ready.catch(function () { $("t3-notice").hidden = false; });
+})();
+</script>
+
+<script>
+// Rekord: sparas automatiskt när en omgång är klar (se supabase/rekord.sql). Inget fylls i för hand; databasen avgör om resultatet slår rekordet.
+(function () {
+  var CFG = window.FS_CONFIG || {};
+  var enabled = !!(CFG.mock || (CFG.supabaseUrl && CFG.supabaseKey));
+  var LVL = { "vem-ar-jag": 1, "fyra-alternativ": 1, "maraton": 1 };
+  var SRC = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+  var cache = {}, lastLoad = 0, client = null, MK = "fs-mock-results", loadErr = "";
+  function key(g, qn, lv) { return g + "|" + qn + "|" + (LVL[g] ? lv : "-"); }
+  function client_() {
+    return new Promise(function (res, rej) {
+      if (client) return res(client);
+      function mk() { try { client = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey); res(client); } catch (e) { rej(e); } }
+      if (window.supabase) return mk();
+      var s = document.createElement("script"); s.src = SRC; s.onload = mk; s.onerror = function () { rej(new Error("lib")); }; document.head.appendChild(s);
+    });
+  }
+  // Testläge (bara med FS_CONFIG.mock): samma regler som i databasen men lagrade i webbläsaren.
+  function mockRows() { try { return JSON.parse(localStorage.getItem(MK) || "[]"); } catch (e) { return []; } }
+  function mockLoad() {
+    var best = {};
+    mockRows().forEach(function (r) { var k = key(r.game, r.qn, r.level); if (!best[k] || r.points > best[k].points) best[k] = { points: r.points, names: [r.name] }; else if (r.points === best[k].points && best[k].names.indexOf(r.name) < 0) best[k].names.push(r.name); });
+    return best;
+  }
+  function mockSubmit(g, qn, lv, name, pts) {
+    var k = key(g, qn, lv), rows = mockRows(), best = mockLoad()[k];
+    var st = !best || pts > best.points ? "new" : (pts === best.points ? (best.names.indexOf(name) >= 0 ? "same" : "tie") : "no");
+    if (st === "new" || st === "tie") { rows.push({ game: g, qn: qn, level: LVL[g] ? lv : "-", name: name, points: pts }); try { localStorage.setItem(MK, JSON.stringify(rows)); } catch (e) { /* ignore */ } }
+    return st;
+  }
+  function load(force) {
+    if (!enabled) return Promise.resolve(cache);
+    if (CFG.mock) { cache = mockLoad(); lastLoad = Date.now(); return Promise.resolve(cache); }
+    return client_().then(function (c) { return c.from("records").select("game,qn,level,points,names"); }).then(function (r) {
+      if (r && r.error) { loadErr = r.error.message || "okänt fel"; console.warn("Rekord: kunde inte läsa vyn records:", r.error); return cache; }
+      loadErr = "";
+      if (r && r.data) { var m = {}; r.data.forEach(function (x) { m[key(x.game, x.qn, x.level)] = { points: x.points, names: x.names || [] }; }); cache = m; lastLoad = Date.now(); }
+      return cache;
+    }, function (e) { loadErr = (e && e.message) || "kunde inte nå Supabase"; console.warn("Rekord: kunde inte läsa:", e); return cache; });
+  }
+  function submit(g, qn, lv, name, pts) {
+    if (!enabled) return Promise.resolve("off");
+    if (CFG.mock) return Promise.resolve(mockSubmit(g, qn, lv, name, pts));
+    return client_().then(function (c) { return c.rpc("submit_result", { p_game: g, p_qn: qn, p_level: LVL[g] ? lv : null, p_name: name, p_points: pts }); })
+      .then(function (r) {
+        if (r && !r.error && typeof r.data === "string") return r.data;
+        console.warn("Rekord: submit_result misslyckades:", r && r.error); return "error:" + ((r && r.error && r.error.message) || "okänt fel");
+      }, function (e) { console.warn("Rekord: submit_result misslyckades:", e); return "error:" + ((e && e.message) || "kunde inte nå Supabase"); });
+  }
+  function skip(n) { return !n || n === "Du" || /^Spelare \d+$/.test(n); }   // standardnamn sparas inte
+  function get(g, qn, lv) { return cache[key(g, qn, lv)] || null; }
+  function describe(r) { return r.names.join(" & ") + ", " + r.points + " p"; }
+  // Rapportera vinnarna. Svar: { st: "new"|"tie"|null, names, points, prev, rec }
+  function report(g, qn, lv, names, pts) {
+    var valid = names.filter(function (n) { return !skip(n); });
+    return load().then(function () {
+      var prev = get(g, qn, lv); prev = prev ? { points: prev.points, names: prev.names.slice() } : null;
+      if (!enabled || !valid.length || pts < 1) return { st: null, names: [], points: pts, prev: prev, rec: prev };
+      var st = null, hit = [], err = "";
+      return valid.reduce(function (p, n) {
+        return p.then(function () { return submit(g, qn, lv, n, pts).then(function (r) { if (r === "limit") err = "för många försök, vänta en stund"; else if (r === "invalid") err = "databasen godkände inte värdena"; else if (r.indexOf("error:") === 0) err = r.slice(6); if (r === "new") { st = "new"; hit.push(n); } else if (r === "tie") { if (st !== "new") st = "tie"; hit.push(n); } }); });
+      }, Promise.resolve()).then(function () { return load(true); }).then(function () { return { st: st, names: hit, points: pts, prev: prev, rec: get(g, qn, lv), err: err }; });
+    });
+  }
+  function banner(i) {
+    if (i && i.err) return "Rekordet kunde inte sparas: " + i.err + ".";
+    if (!i || !i.st) return "";
+    var t = (i.st === "new" ? "Nytt rekord! " : "Delar rekordet! ") + i.names.join(" & ") + ", " + i.points + " p";
+    return t + (i.st === "new" && i.prev ? " (förra rekordet: " + describe(i.prev) + ")" : "") + ".";
+  }
+  // Offline (en enhet): skicka och visa i elementet elId. Görs en gång per spelomgång (holder.players byts vid nytt spel).
+  function offline(holder, g, qn, names, pts, elId) {
+    if (!enabled || holder.recFor === holder.players) return;
+    holder.recFor = holder.players;
+    report(g, qn, null, names, pts).then(function (i) {
+      var e = document.getElementById(elId); if (!e) return;
+      var t = banner(i) || (i.rec ? "Rekord: " + describe(i.rec) : "");
+      e.textContent = t; e.hidden = !t;
+    });
+  }
+  function ensure(cb) { if (enabled && Date.now() - lastLoad > 20000) { lastLoad = Date.now(); load().then(function () { if (cb) cb(); }); } }
+  window.FSRec = { error: function () { return loadErr; }, enabled: enabled, key: key, load: load, get: get, report: report, banner: banner, describe: describe, offline: offline, skip: skip, ensure: ensure };
 })();
 </script>
 
@@ -1693,8 +1787,24 @@ div.fq-opt.lose { opacity: .75; }
           S.stageRes.forEach(function (r) { Object.keys(r.t).forEach(function (k) { S.cum[k] = (S.cum[k] || 0) + r.t[k]; }); });
         }
         S.phase = "final"; S.ready = {};
+        recordResult();
       }
     }
+  }
+  // Värden skickar vinnarnas resultat automatiskt när omgången är klar (Maraton: när hela Maraton är klar).
+  function recordResult() {
+    if (!isHost || !S || !window.FSRec || !FSRec.enabled || S.recFor === S.round) return;
+    if (S.game === MAR && S.stage !== STAGES.length - 1) return;
+    var src = S.game === MAR ? S.cum : S.totals, top = 0, round = S.round, g = S.game, qnv = qn(), lv = S.level;
+    S.players.forEach(function (p) { top = Math.max(top, src[p.pid] || 0); });
+    S.recFor = round;
+    if (top < 1) return;
+    var names = S.players.filter(function (p) { return (src[p.pid] || 0) === top; }).map(function (p) { return p.name; });
+    FSRec.report(g, qnv, lv, names, top).then(function (i) {
+      if (!S || S.round !== round || S.game !== g) return;
+      S.rec = { st: i.st, names: i.names, points: i.points, prev: i.prev, rec: i.rec, err: i.err };
+      broadcast(); render();
+    });
   }
   // Byt spel men behåll lobbyn och spelarna. Allt nollställs som vid en ny match (poäng, omgång, nivå), spelarna får klicka Redo igen.
   function hostSwitchGame(g) {
@@ -1704,7 +1814,7 @@ div.fq-opt.lose { opacity: .75; }
     if (g === FEM) S.qn = Q;                                          // Femmanalaget är alltid ett lag med 5 spelare
     S.level = g === FQ ? "blandad" : "latt";
     S.phase = "lobby"; S.round += 1; S.stage = 0; S.cum = {}; S.stageRes = []; S.qi = 0; S.questions = []; S.deadline = 0;
-    S.answered = {}; S.hist = {}; S.totals = {}; S.ready = {}; S.reveals = []; S.note = ""; S.introUntil = 0; S.ci = 0; S.clues = []; S.clueEnd = 0; S.guessed = {}; S.solved = {};
+    S.answered = {}; S.hist = {}; S.totals = {}; S.ready = {}; S.reveals = []; S.rec = null; S.note = ""; S.introUntil = 0; S.ci = 0; S.clues = []; S.clueEnd = 0; S.guessed = {}; S.solved = {};
     cur = {}; mine = []; usedPrior = []; myRound = S.round; roundG = cg(); localReady = "";
     configure(); broadcast(); render();
   }
@@ -1736,7 +1846,7 @@ div.fq-opt.lose { opacity: .75; }
         mine = []; S.round += 1; myRound = S.round;
         if (S.game === MAR) { if (nextStage === 0) { S.stageRes = []; S.cum = {}; } S.stage = nextStage; }
       }
-      roundG = g; S.reveals = [];
+      roundG = g; S.reveals = []; S.rec = null;
       S.questions = qs; S.hist = {}; S.totals = {};
       startIntro(0);
       broadcast();
@@ -2206,6 +2316,22 @@ div.fq-opt.lose { opacity: .75; }
     });
     $("ol-levelHint").textContent = (isFQ() ? (FQHINT[S.level] || FQHINT.blandad) : (LEVELS[S.level] || LEVELS.latt).hint) + (isHost ? "" : " Värden väljer.");
   }
+  function renderRec(parent, before) {
+    var box = $("ol-rec");
+    var show = window.FSRec && FSRec.enabled && (S.phase === "lobby" || S.phase === "final") && (S.game !== MAR || S.phase === "lobby" || S.stage === STAGES.length - 1);
+    box.hidden = !show;
+    if (!show) return;
+    parent.insertBefore(box, before);
+    FSRec.ensure(function () { if (S) render(); });
+    var lv = S.game === VAJ || S.game === FQ || S.game === MAR;
+    var what = S.game === FEM ? "" : " (" + qn() + (qn() === 1 ? " omgång" : " omgångar") + (lv ? ", " + (LEVELS[S.level] || LEVELS.latt).label : "") + ")";
+    var r = S.phase === "final" && S.rec && S.rec.rec ? S.rec.rec : FSRec.get(S.game, qn(), S.level);   // värden skickar med färskt rekord efter avslut
+    var t = r ? "Rekord" + what + ": " + FSRec.describe(r) : "Inget rekord ännu" + what + ". Sätt det första!";
+    var mine = S.players.filter(function (p) { return p.pid === me.pid; })[0];
+    if (solo && mine && FSRec.skip(mine.name)) t += " Skriv ditt namn innan du startar om du vill spara rekord.";
+    if (FSRec.error()) t = "Rekord kunde inte läsas från databasen: " + FSRec.error() + ". Har du kört rekord.sql?";
+    $("ol-recLine").textContent = t;
+  }
   function renderSwitch(parent, before) {
     var box = $("ol-switch"), show = !solo && S.phase === "final" && (S.game !== MAR || S.stage === STAGES.length - 1);
     box.hidden = !show;
@@ -2278,7 +2404,7 @@ div.fq-opt.lose { opacity: .75; }
       $("ol-ready").textContent = myReady() ? "Redo \u2713" : "Redo";
       $("ol-wait").textContent = !enough ? "Väntar på fler spelare. Minst " + minPlayers() + " behövs." : waitText("Spelet startar när alla är redo.");
       lastQ = -1; answeredQ = -1; pendingAns = null; selPid = null; vSent = null; vFb = null;
-      renderLevel($("ol-lobby"), $("ol-wait")); renderQn($("ol-lobby"), $("ol-wait"));
+      renderLevel($("ol-lobby"), $("ol-wait")); renderQn($("ol-lobby"), $("ol-wait")); renderRec($("ol-lobby"), $("ol-wait"));
     }
 
     if (ph === "intro") {
@@ -2477,7 +2603,8 @@ div.fq-opt.lose { opacity: .75; }
       $("ol-again").disabled = myReady();
       $("ol-again").textContent = myReady() ? "Redo \u2713" : (mar ? (lastStage ? "Redo för ny Maraton" : "REDO FÖR NÄSTA SPEL") : "Redo för ny omgång");
       $("ol-finalWait").textContent = waitText(mar ? (lastStage ? "Ny Maraton startar när alla är redo." : "Nästa spel startar när alla är redo.") : "Ny omgång startar när alla är redo.");
-      renderSwitch($("ol-final"), $("ol-finalWait")); renderLevel($("ol-final"), $("ol-finalWait")); renderQn($("ol-final"), $("ol-finalWait"));
+      renderSwitch($("ol-final"), $("ol-finalWait")); renderLevel($("ol-final"), $("ol-finalWait")); renderQn($("ol-final"), $("ol-finalWait")); renderRec($("ol-final"), $("ol-finalWait"));
+      var rb = $("ol-recBanner"), rbt = window.FSRec ? FSRec.banner(S.rec) : ""; rb.textContent = rbt; rb.hidden = !rbt;
     }
   }
 
