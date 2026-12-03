@@ -760,26 +760,32 @@ div.fq-opt.lose { opacity: .75; }
        recGame        spelnyckel för rekord (SQL-funktionen submit_result måste känna igen den, se rekord.sql)
        best           localStorage-nyckel för "ditt bästa hittills"
        maxPick        högsta poäng per spelare som onlinevärden godtar */
-  var GOALS = null, goalsP = null;
-  function loadGoals() {
-    if (GOALS) return Promise.resolve(GOALS);
-    if (!goalsP) goalsP = fetch("mal.json").then(function (r) {
+  var FLAT = {};   // inlästa tabeller: filnamn -> {spelar-id: värde}
+  function loadFlat(file, key) {
+    var e = FLAT[file] || (FLAT[file] = { map: null, p: null });
+    if (e.map) return Promise.resolve(e.map);
+    if (!e.p) e.p = fetch(file).then(function (r) {
       if (!r.ok) throw new Error("http " + r.status);
       return r.json();
     }).then(function (d) {
-      var m = {}, g = d.goals || [];
+      var m = {}, g = d[key] || [];
       for (var i = 0; i + 1 < g.length; i += 2) m[g[i]] = g[i + 1];
-      GOALS = m; return m;
-    }).catch(function (e) { goalsP = null; throw e; });
-    return goalsP;
+      e.map = m; return m;
+    }).catch(function (er) { e.p = null; throw er; });
+    return e.p;
   }
-  function goalsOf(id) { return (GOALS && GOALS[id]) || 0; }
+  function flatOf(file, id) { var e = FLAT[file]; return (e && e.map && e.map[id]) || 0; }
+  function loadGoals() { return loadFlat("mal.json", "goals"); }
+  function goalsOf(id) { return flatOf("mal.json", id); }
+  function loadHeights() { return loadFlat("langd.json", "cm"); }
+  function heightOf(id) { return flatOf("langd.json", id); }
   var FEM_MODES = {
     klubbar: {
       id: "klubbar", name: "Klubbar",
       desc: "Du får en klubb i taget. Skriv en spelare som har spelat i klubben och få ett poäng för varje seniorklubb spelaren har representerat. Spelare som har bytt klubb många gånger ger mest.",
       lede: "Bygg ett lag med fem spelare. Varje runda visas en storklubb. Skriv en spelare som har spelat i den klubbens A-lag och få ett poäng för varje seniorklubb spelaren har representerat. Du har 30 sekunder på dig per klubb. Flest poäng efter fem spelare vinner.",
       hint: "Spelaren ska ha spelat i A-laget i den här klubben. Stavfel gör inget.",
+      word: "poäng", rule: "Du får ett poäng för varje klubb spelaren har representerat.",
       unit: function (n) { return n + " lag"; },
       pts: function (a) { return a.clubs.length; },
       onlineHint: "", load: null, recGame: "femmanalaget", best: "femmanalaget-best", maxPick: 40
@@ -789,12 +795,24 @@ div.fq-opt.lose { opacity: .75; }
       desc: "Du får en klubb i taget. Skriv en spelare som har spelat i klubben och få lika många poäng som spelaren har gjort mål i sin karriär, för alla klubbar tillsammans. Mål räknas för klubblag från säsongen 2000/01 och framåt.",
       lede: "Bygg ett lag med fem spelare. Varje runda visas en storklubb. Skriv en spelare som har spelat i den klubbens A-lag och få ett poäng för varje mål spelaren har gjort för sina klubbar. Du har 30 sekunder på dig per klubb. Flest mål efter fem spelare vinner.",
       hint: "Spelaren ska ha spelat i A-laget i den här klubben. Alla mål i alla klubbar räknas, från säsongen 2000/01.",
-      unit: function (n) { return n + (n === 1 ? " mål" : " mål"); },
+      word: "mål", rule: "Du får ett poäng för varje mål spelaren har gjort för sina klubbar.",
+      unit: function (n) { return n + " mål"; },
       pts: function (a) { return goalsOf(a.id); },
       onlineHint: "Du får ett poäng för varje mål spelaren har gjort för sina klubbar, alla klubbar och tävlingar från säsongen 2000/01.", load: loadGoals, recGame: "femmanalaget-mal", best: "femmanalaget-best-mal", maxPick: 1000
     }
   };
-  var FEM_ORDER = ["klubbar", "mal"];
+  FEM_MODES.langd = {
+    id: "langd", name: "Längd",
+    desc: "Du får en klubb i taget. Skriv en spelare som har spelat i klubben och få lika många poäng som spelaren är lång i centimeter. Längre spelare ger fler poäng. Spelare utan registrerad längd ger 0.",
+    lede: "Bygg ett lag med fem spelare. Varje runda visas en storklubb. Skriv en spelare som har spelat i den klubbens A-lag och få ett poäng för varje centimeter spelaren är lång. Du har 30 sekunder på dig per klubb. Flest centimeter efter fem spelare vinner.",
+    hint: "Spelaren ska ha spelat i A-laget i den här klubben. Längre spelare ger fler poäng.",
+    word: "cm", rule: "Du får ett poäng för varje centimeter spelaren är lång.",
+    unit: function (n) { return n + " cm"; },
+    pts: function (a) { return heightOf(a.id); },
+    onlineHint: "Du får ett poäng för varje centimeter spelaren är lång. Längre spelare ger fler poäng.",
+    load: loadHeights, recGame: "femmanalaget-langd", best: "femmanalaget-best-langd", maxPick: 215
+  };
+  var FEM_ORDER = ["klubbar", "mal", "langd"];
   function modeDef() { return FEM_MODES[state.mode] || FEM_MODES.klubbar; }
 
   function norm(s) {
@@ -1223,7 +1241,7 @@ div.fq-opt.lose { opacity: .75; }
 
     if (ph === "between") {
       var next = state.players[state.cur + 1];
-      $("betweenScore").textContent = p.name + ": " + tot(p) + (state.mode === "klubbar" ? " poäng" : " mål");
+      $("betweenScore").textContent = p.name + ": " + tot(p) + (" " + modeDef().word);
       $("betweenText").textContent = "Lämna över enheten till " + next.name + ".";
       $("next").textContent = "Nästa: " + next.name;
       boardRows($("standings"), ranking(), false);
@@ -1234,16 +1252,16 @@ div.fq-opt.lose { opacity: .75; }
       var topScore = rows[0].t;
       var winners = rows.filter(function (r) { return r.t === topScore; });
       if (state.players.length === 1) {
-        $("winner").textContent = topScore + (state.mode === "klubbar" ? " poäng" : " mål");
+        $("winner").textContent = topScore + (" " + modeDef().word);
         var b = null;
         try { b = parseInt(localStorage.getItem(modeDef().best) || "0", 10) || 0; } catch (e) { b = null; }
         $("winnerNote").textContent = b ? "Ditt bästa hittills: " + b : "";
       } else if (winners.length === 1) {
         $("winner").textContent = winners[0].p.name + " vinner";
-        $("winnerNote").textContent = topScore + (state.mode === "klubbar" ? " poäng." : " mål.");
+        $("winnerNote").textContent = topScore + (" " + modeDef().word + ".");
       } else {
         $("winner").textContent = "Delad seger";
-        $("winnerNote").textContent = winners.map(function (w) { return w.p.name; }).join(", ") + " har " + topScore + (state.mode === "klubbar" ? " poäng" : " mål") + " vardera.";
+        $("winnerNote").textContent = winners.map(function (w) { return w.p.name; }).join(", ") + " har " + topScore + (" " + modeDef().word) + " vardera.";
       }
       boardRows($("leaderboard"), rows, true);
       if (window.FSRec) FSRec.offline(state, modeDef().recGame, 5, winners.map(function (w) { return w.p.name; }), topScore, "recLine");
@@ -1345,7 +1363,7 @@ div.fq-opt.lose { opacity: .75; }
   var ready = loadData();
   ready.catch(function () { $("notice").hidden = false; });
   // Delas med övriga spel på sidan (samma data och samma toleranta namnsökning).
-  window.FS = { ready: ready, get DB() { return DB; }, tokens: tokens, bestMatch: bestMatch, allIdx: allIdx, pickN: pickFive, dealFive: dealFive, TIER_TRE: TIER_TRE, THR: THR, lookupClub: lookup, nfMsg: nfMsg, femModes: FEM_MODES, femOrder: FEM_ORDER, loadGoals: loadGoals, goalsOf: goalsOf };
+  window.FS = { ready: ready, get DB() { return DB; }, tokens: tokens, bestMatch: bestMatch, allIdx: allIdx, pickN: pickFive, dealFive: dealFive, TIER_TRE: TIER_TRE, THR: THR, lookupClub: lookup, nfMsg: nfMsg, femModes: FEM_MODES, femOrder: FEM_ORDER, loadGoals: loadGoals, goalsOf: goalsOf, loadHeights: loadHeights, heightOf: heightOf };
 })();
 </script>
 
@@ -1776,7 +1794,7 @@ div.fq-opt.lose { opacity: .75; }
   function femDef() { return FS.femModes[fm()]; }
   function recGame() { return S.game === FEM ? femDef().recGame : S.game; }
   function stageDesc(g, n) {
-    return g === FEM ? "Bygg ett lag på " + n + (n === 1 ? " spelare" : " spelare") + ". Du får en klubb i taget: skriv en spelare som har spelat i klubben. " + (fm() === "mal" ? "Du får ett poäng för varje mål spelaren har gjort för sina klubbar." : "Du får ett poäng för varje klubb spelaren har representerat.")
+    return g === FEM ? "Bygg ett lag på " + n + (n === 1 ? " spelare" : " spelare") + ". Du får en klubb i taget: skriv en spelare som har spelat i klubben. " + femDef().rule
       : g === TRE ? "Tre klubbar visas. Skriv en spelare som har spelat i så många av dem som möjligt. Du får ett poäng för varje klubb han har spelat i."
       : g === VAJ ? "Gissa vilken spelare som söks. Ledtrådarna kommer en i taget. Rätt direkt ger 10 poäng, sedan 8, 6, 4 och 2."
       : "Två kända spelare och en statistikfråga. Klicka på den du tror har högst värde. Ett rätt svar ger en poäng.";
