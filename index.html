@@ -309,7 +309,7 @@ div.fq-opt.lose { opacity: .75; }
       </svg>
       <div>
         <h2>Femmanalaget</h2>
-        <p>Bygg ett lag med fem spelare. Få ett poäng för varje klubb spelaren har representerat.</p>
+        <p>Bygg ett lag med fem spelare. En storklubb visas i taget, och du får poäng efter spelaren du väljer. Välj läge: klubbar, mål eller längd.</p>
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 30 sek per klubb</span><span class="game-go">Spela &rarr;</span></div>
     </a>
@@ -422,7 +422,7 @@ div.fq-opt.lose { opacity: .75; }
 <div class="wrap">
   <header>
     <h1>Femmanalaget</h1>
-    <p class="lede" id="femLede">Bygg ett lag med fem spelare. Varje runda visas en storklubb. Skriv en spelare som har spelat i den klubbens A-lag och få ett poäng för varje seniorklubb spelaren har representerat. Du har 30 sekunder på dig per klubb. Flest poäng efter fem spelare vinner.</p>
+    <p class="lede" id="femLede">Bygg ett lag med fem spelare. Varje runda visas en storklubb. Skriv en spelare som har spelat i den klubbens A-lag. Hur många poäng du får beror på det valda läget. Du har 30 sekunder på dig per klubb. Flest poäng efter fem spelare vinner.</p>
   </header>
 
   <p class="notice" id="notice" hidden>Spelardatan kunde inte laddas. Ladda om sidan och försök igen.</p>
@@ -1778,7 +1778,7 @@ div.fq-opt.lose { opacity: .75; }
   var ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var GAMES = {
     "femmanalaget": { title: "Femmanalaget online", offline: "#femmanalaget",
-      lede: "Alla får samma klubb samtidigt. Skriv en spelare som har spelat i klubben och få ett poäng för varje klubb han har spelat i. Efter varje fråga ser ni allas svar. Alla klickar Redo för att gå vidare." },
+      lede: "Alla får samma klubb samtidigt. Skriv en spelare som har spelat i klubben. Poängen beror på det valda läget: klubbar, mål eller längd. Efter varje fråga ser ni allas svar. Alla klickar Redo för att gå vidare." },
     "tre-klubbar": { title: "Tre klubbar online", offline: "#tre-klubbar",
       lede: "Alla får samma tre klubbar samtidigt. Skriv en spelare och få ett poäng för varje klubb han har spelat i. Efter varje fråga ser ni allas svar." },
     "hogre-lagre": { title: "Högre eller lägre?", offline: null,
@@ -2040,7 +2040,6 @@ div.fq-opt.lose { opacity: .75; }
     if (!isHost || solo || !S || S.phase !== "final" || !GAMES[g] || g === S.game) return;
     if (S.game === MAR && S.stage !== STAGES.length - 1) return;     // mitt i en Maraton byter man inte spel
     gameKey = g; S.game = g;
-    if (g === FEM) S.qn = Q;                                          // Femmanalaget är alltid ett lag med 5 spelare
     S.level = g === FQ ? "blandad" : "latt";
     S.phase = "lobby"; S.round += 1; S.stage = 0; S.cum = {}; S.stageRes = []; S.qi = 0; S.questions = []; S.deadline = 0;
     S.answered = {}; S.hist = {}; S.totals = {}; S.ready = {}; S.reveals = []; S.rec = null; S.note = ""; S.introUntil = 0; S.ci = 0; S.clues = []; S.clueEnd = 0; S.guessed = {}; S.solved = {}; S.mask = "";
@@ -2825,7 +2824,7 @@ div.fq-opt.lose { opacity: .75; }
     parent.insertBefore(box, before);
     FSRec.ensure(function () { if (S) render(); });
     var lv = S.game === VAJ || S.game === FQ || S.game === MAR;
-    var what = S.game === FEM ? "" : " (" + qn() + (qn() === 1 ? " omgång" : " omgångar") + (lv ? ", " + (LEVELS[S.level] || LEVELS.latt).label : "") + ")";
+    var what = " (" + qn() + (qn() === 1 ? " omgång" : " omgångar") + (lv ? ", " + (LEVELS[S.level] || LEVELS.latt).label : "") + ")";
     var r = S.phase === "final" && S.rec && S.rec.rec ? S.rec.rec : FSRec.get(recGame(), qn(), S.level);   // värden skickar med färskt rekord efter avslut
     var t = r ? "Rekord" + what + ": " + FSRec.describe(r) : "Inget rekord ännu" + what + ". Sätt det första!";
     var mine = S.players.filter(function (p) { return p.pid === me.pid; })[0];
@@ -2849,7 +2848,7 @@ div.fq-opt.lose { opacity: .75; }
     $("ol-switchHint").textContent = isHost ? "Du behåller lobbyn och spelarna. Alla klickar Redo igen när spelet är valt." : "Värden kan byta spel.";
   }
   function renderQn(parent, before) {
-    var box = $("ol-qn"), show = S.game === MAR ? (S.phase === "lobby" || (S.phase === "final" && S.stage === STAGES.length - 1)) : (S.game !== FEM && (S.phase === "lobby" || S.phase === "final"));   // Femmanalaget är alltid ett lag med 5 spelare
+    var box = $("ol-qn"), show = S.game === MAR ? (S.phase === "lobby" || (S.phase === "final" && S.stage === STAGES.length - 1)) : ((S.phase === "lobby" || S.phase === "final"));   // i Femmanalaget är antal omgångar = antal spelare i laget
     box.hidden = !show;
     if (!show) return;
     parent.insertBefore(box, before);
@@ -2862,7 +2861,7 @@ div.fq-opt.lose { opacity: .75; }
       row.appendChild(b);
     });
     $("ol-qnLabel").textContent = S.game === MAR ? "Frågor per spel" : "Antal omgångar";
-    if (S.game !== MAR) { $("ol-qnHint").textContent = qn() + (qn() === 1 ? " omgång" : " omgångar") + (isHost ? "" : ". Värden väljer."); return; }
+    if (S.game !== MAR) { $("ol-qnHint").textContent = qn() + (qn() === 1 ? " omgång" : " omgångar") + (S.game === FEM ? ", laget blir " + qn() + (qn() === 1 ? " spelare" : " spelare") : "") + (isHost ? "" : ". Värden väljer."); return; }
     $("ol-qnHint").textContent = qn() + (qn() === 1 ? " fråga" : " frågor") + " per spel, " + (qn() * STAGES.length) + " totalt. I Femmanalaget blir laget " + qn() + " spelare." + (isHost ? "" : " Värden väljer.");
   }
   function renderClues() {
