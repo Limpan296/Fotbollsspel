@@ -833,6 +833,8 @@ div.fq-opt.lose { opacity: .75; }
     word: "cm", rule: "Du får ett poäng för varje centimeter spelaren är lång.",
     unit: function (n) { return n + " cm"; },
     pts: function (a) { return heightOf(a.id); },
+    missing: function (a) { var e = FLAT["langd.json"]; return !!(e && e.map && !e.map[a.id]); },   // spelare utan registrerad längd räknas inte, man får gissa igen
+    missingMsg: function (n) { return "Längd saknas för " + n + ". Försök med någon annan spelare."; },
     onlineHint: "Du får ett poäng för varje centimeter spelaren är lång. Längre spelare ger fler poäng.",
     load: loadHeights, recGame: "femmanalaget-langd", best: "femmanalaget-best-langd", maxPick: 215
   };
@@ -1187,6 +1189,7 @@ div.fq-opt.lose { opacity: .75; }
     if (me.picks.some(function (p) { return p.id === a.id; })) { setMsg(a.name + " är redan i ditt lag. Välj någon annan.", "err"); return; }
     if (me.prior.indexOf(a.id) >= 0) { setMsg(a.name + " har du använt i en tidigare omgång. Välj någon annan.", "err"); return; }
     if (!a.played) { setMsg(a.name + " har inte spelat i " + club + "s A-lag. Försök med någon annan.", "err"); return; }
+    if (modeDef().missing && modeDef().missing(a)) { setMsg(modeDef().missingMsg(a.name), "err"); return; }
     me.picks.push({ id: a.id, name: a.name, clubs: a.clubs, pts: modeDef().pts(a), club: club });
     (usedBy[usedKey(me.name)] = usedBy[usedKey(me.name)] || []).push(a.id);
     $("player").value = ""; setMsg("", "");
@@ -2595,6 +2598,7 @@ div.fq-opt.lose { opacity: .75; }
       if (mine.indexOf(a.id) >= 0) return { err: a.name + " är redan i ditt lag. Välj någon annan." };
       if (usedPrior.indexOf(a.id) >= 0) return { err: a.name + " har du använt i en tidigare omgång. Välj någon annan." };
       if (!a.played) return { err: a.name + " har inte spelat i " + club + "s A-lag. Försök med någon annan." };
+      if (femDef().missing && femDef().missing(a)) return { err: femDef().missingMsg(a.name) };
       return { a: { id: a.id, name: a.name, pts: femDef().pts(a), clubs: a.clubs, hits: null, club: club } };
     }
     a = FS.lookupTriple(input, q.clubs);
