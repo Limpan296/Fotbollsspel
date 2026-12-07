@@ -482,6 +482,13 @@ div.fq-opt.lose { opacity: .75; }
         </select>
       </div>
     </div>
+    <div class="stack">
+      <label for="timerMode">Timer</label>
+      <div class="row"><select id="timerMode" name="timerMode">
+        <option value="on">Med timer (30 sekunder per fråga)</option>
+        <option value="off">Utan timer</option>
+      </select></div>
+    </div>
     <div class="names" id="names"></div>
     <div class="row"><button type="button" id="start">Starta spelet</button></div>
   </section>
@@ -505,6 +512,7 @@ div.fq-opt.lose { opacity: .75; }
             <button type="submit" id="go">Lägg till</button>
           </div>
         </form>
+        <div class="row"><button type="button" class="ghost" id="skip" hidden>Hoppa över (0 poäng)</button></div>
         <p class="msg" id="msg" role="status"></p>
       </div>
 
@@ -570,6 +578,13 @@ div.fq-opt.lose { opacity: .75; }
         </select>
       </div>
     </div>
+    <div class="stack">
+      <label for="t3-timerMode">Timer</label>
+      <div class="row"><select id="t3-timerMode" name="t3-timerMode">
+        <option value="on">Med timer (30 sekunder per fråga)</option>
+        <option value="off">Utan timer</option>
+      </select></div>
+    </div>
     <div class="names" id="t3-names"></div>
     <div class="row"><button type="button" id="t3-start">Starta spelet</button></div>
   </section>
@@ -589,6 +604,7 @@ div.fq-opt.lose { opacity: .75; }
           <button type="submit" id="t3-go">Lägg till</button>
         </div>
       </form>
+      <div class="row"><button type="button" class="ghost" id="t3-skip" hidden>Hoppa över (0 poäng)</button></div>
       <p class="msg" id="t3-msg" role="status"></p>
     </div>
 
@@ -731,6 +747,7 @@ div.fq-opt.lose { opacity: .75; }
         </div>
       </form>
       <p class="msg" id="ol-msg" role="status"></p>
+      <div class="row"><button type="button" class="ghost" id="ol-skipQ" hidden>Hoppa över frågan</button></div>
       <p class="hint" id="ol-vcount" hidden></p>
       <div class="chips" id="ol-who"></div>
     </div>
@@ -988,20 +1005,23 @@ div.fq-opt.lose { opacity: .75; }
   function startTimer() {
     stopTimer();
     if (state.phase !== "play") return;
+    $("timer").hidden = !!state.timerOff; $("skip").hidden = !state.timerOff;
+    if (state.timerOff) return;   // utan timer: ingen tidsgräns, man kan hoppa över
     deadline = Date.now() + QUESTION_MS;
     drawTimer();
     timerId = setInterval(function () { if (drawTimer() <= 0) onTimeout(); }, 100);
   }
-  function onTimeout() {
+  function onTimeout(skipped) {
     stopTimer();
     var me = state.players[state.cur];
     if (state.phase !== "play" || !me) return;
-    me.picks.push({ id: null, name: "Tiden gick ut", clubs: [], pts: 0, club: me.clubs[me.picks.length] });
+    me.picks.push({ id: null, name: skipped ? "Hoppade över" : "Tiden gick ut", clubs: [], pts: 0, club: me.clubs[me.picks.length] });
     $("player").value = "";
     if (me.picks.length >= 5) finishTeam();
     show(); renderAll(); startTimer();
-    if (state.phase === "play") { setMsg("Tiden gick ut. Nästa klubb.", "err"); $("player").focus(); } else setMsg("", "");
+    if (state.phase === "play") { setMsg(skipped ? "Hoppade över. Nästa klubb." : "Tiden gick ut. Nästa klubb.", "err"); $("player").focus(); } else setMsg("", "");
   }
+  $("skip").addEventListener("click", function () { if (state.timerOff && state.phase === "play") onTimeout(true); });
 
   // Spelare (efter spelar-ID) som varje deltagare redan har använt i tidigare omgångar med samma grupp.
   // Nollställs när man startar med nya spelare. Varje deltagare har sin egen lista.
@@ -1020,6 +1040,7 @@ div.fq-opt.lose { opacity: .75; }
       return { name: n, picks: [], clubs: cl, prior: (usedBy[usedKey(n)] || []).slice() };
     });
     writeRecent(dealt.concat(recent.filter(function (c) { return dealt.indexOf(c) < 0; })));
+    state.timerOff = $("timerMode").value === "off";
     state.cur = 0; state.sel = 0; state.phase = "play"; state.busy = false;
     $("player").value = ""; setMsg("", "");
     show(); renderAll(); startTimer();
@@ -1538,6 +1559,7 @@ div.fq-opt.lose { opacity: .75; }
     var shared = own ? null : makeSet();
     state.players = names.map(function (n) { return { name: n, picks: [], sets: own ? makeSet() : shared }; });
     writeRecent(dealt.concat(recent.filter(function (c) { return dealt.indexOf(c) < 0; })));
+    state.timerOff = $("t3-timerMode").value === "off";
     state.cur = 0; state.sel = 0; state.phase = "play";
     $("t3-player").value = ""; setMsg("", "");
     show(); renderAll(); startTimer();
@@ -1574,6 +1596,8 @@ div.fq-opt.lose { opacity: .75; }
   function startTimer() {
     stopTimer();
     if (state.phase !== "play") return;
+    $("t3-timer").hidden = !!state.timerOff; $("t3-skip").hidden = !state.timerOff;
+    if (state.timerOff) return;   // utan timer: ingen tidsgräns, man kan hoppa över
     deadline = Date.now() + QUESTION_MS;
     drawTimer();
     timerId = setInterval(function () { if (drawTimer() <= 0) onTimeout(); }, 100);
@@ -1590,15 +1614,16 @@ div.fq-opt.lose { opacity: .75; }
     }
     show(); renderAll(); startTimer();
   }
-  function onTimeout() {
+  function onTimeout(skipped) {
     stopTimer();
     var me = state.players[state.cur];
     if (state.phase !== "play" || !me) return;
-    me.picks.push({ id: null, name: "Tiden gick ut", pts: 0, clubs: me.sets[me.picks.length], hits: [false, false, false] });
+    me.picks.push({ id: null, name: skipped ? "Hoppade över" : "Tiden gick ut", pts: 0, clubs: me.sets[me.picks.length], hits: [false, false, false] });
     $("t3-player").value = "";
     advance();
-    if (state.phase === "play") { setMsg("Tiden gick ut. Nästa fråga.", "err"); $("t3-player").focus(); } else setMsg("", "");
+    if (state.phase === "play") { setMsg(skipped ? "Hoppade över. Nästa fråga." : "Tiden gick ut. Nästa fråga.", "err"); $("t3-player").focus(); } else setMsg("", "");
   }
+  $("t3-skip").addEventListener("click", function () { if (state.timerOff && state.phase === "play") onTimeout(true); });
 
   /* ---------- Uppslagning ---------- */
   function lookup(input, triple) {
@@ -1869,6 +1894,10 @@ div.fq-opt.lose { opacity: .75; }
     return { starts: starts, end: last.charAt(last.length - 1), first: last.charAt(0) };
   }
   function isSC() { return cg() === SC; }
+  // Timerinställning (värden väljer i lobbyn). Gäller alla spel utom Bokstavsjakten, Vem är jag? och Maraton, som bygger på tid.
+  var TIMER_GAMES = ["femmanalaget", "tre-klubbar", "hogre-lagre", "fyra-alternativ", "lagprocenten", "spelarkedjan"], skipArm = 0;
+  function timerGame() { return !!S && TIMER_GAMES.indexOf(S.game) >= 0; }
+  function tOff() { return !!S && S.timerOff === true && timerGame() && S.game !== SC; }   // spelarkedjan har egen hantering (S.sc.timer)
   if (CFG.mock || CFG.testHook) window.__sc = function () { return { S: S, data: scData }; };   // bara för automatiska tester
   if (CFG.mock || CFG.testHook) window.__bj = function () { return { S: S, qs: bjQs }; };   // bara för automatiska tester
   var LP = "lagprocenten", lpPool = null;
@@ -2085,7 +2114,7 @@ div.fq-opt.lose { opacity: .75; }
   }
   // Värden skickar vinnarnas resultat automatiskt när omgången är klar (Maraton: när hela Maraton är klar).
   function recordResult() {
-    if (!isHost || !S || !window.FSRec || !FSRec.enabled || S.recFor === S.round) return;
+    if (!isHost || !S || !window.FSRec || !FSRec.enabled || S.recFor === S.round || tOff()) return;
     if (S.game === MAR && S.stage !== STAGES.length - 1) return;
     var src = S.game === MAR ? S.cum : S.totals, top = 0, round = S.round, g = S.game, qnv = qn(), lv = S.level;
     S.players.forEach(function (p) { top = Math.max(top, src[p.pid] || 0); });
@@ -2499,7 +2528,7 @@ div.fq-opt.lose { opacity: .75; }
     }
     try { localStorage.setItem("spelarkedjan-recent-" + mode, JSON.stringify(recent.slice(0, 60))); } catch (e2) { /* ignore */ }
     var lives = {}; on.forEach(function (p) { lives[p] = 2; });
-    var timer = S.scTimer !== false;
+    var timer = S.timerOff !== true;
     S.sc = { mode: mode, timer: timer, chain: [start], order: on, turn: on[0], lives: lives, out: [], goals: {}, note: "", winner: null, place: [] };
     scSeen = {}; S.qi = 0; S.phase = "q"; S.deadline = scDeadline(); S.solved = {}; S.ready = {};
     broadcast();
@@ -2664,7 +2693,7 @@ div.fq-opt.lose { opacity: .75; }
     cur = {}; S.answered = {}; S.phase = "q"; S.ready = {};
     if (isSC()) { scBegin(); return; }
     if (isVaj()) { vg = {}; S.ci = 0; S.clues = [vajQs[S.qi].clues[0]]; S.clueEnd = Date.now() + CLUE_MS; S.guessed = {}; S.solved = {}; }
-    else S.deadline = Date.now() + QMS;
+    else S.deadline = tOff() ? 0 : Date.now() + QMS;
     if (isBJ()) { bg = {}; S.solved = {}; S.mask = bjMask(S.qi, 0); }
     broadcast();
   }
@@ -2729,7 +2758,7 @@ div.fq-opt.lose { opacity: .75; }
         else if (bm !== S.mask) { S.mask = bm; broadcast(); }
       }
       else if (isVaj()) { if (Date.now() >= S.clueEnd) { advanceClue(); broadcast(); } }
-      else if (Date.now() >= S.deadline) { toReveal(); broadcast(); }
+      else if (!tOff() && Date.now() >= S.deadline) { toReveal(); broadcast(); }
     }
     else if (S.phase === "intro" && Date.now() >= S.introUntil) openQuestion();
   }
@@ -2801,7 +2830,7 @@ div.fq-opt.lose { opacity: .75; }
     if (a.pts === 0) return { err: a.name + " har inte spelat i någon av klubbarna. Försök med någon annan." };
     return { a: { id: a.id, name: a.name, pts: a.pts, clubs: q.clubs, hits: a.hits, club: null } };
   }
-  function remaining() { return (isVaj() ? S.clueEnd : S.deadline) - (Date.now() + (isHost ? 0 : offset)); }
+  function remaining() { if (tOff() && S.phase === "q") return 1e6; return (isVaj() ? S.clueEnd : S.deadline) - (Date.now() + (isHost ? 0 : offset)); }
   function vajSubmit(text) {
     if (!S || S.phase !== "q" || !text) return;
     if (S.solved[me.pid] != null || S.guessed[me.pid] || (vSent && vSent.q === S.qi && vSent.c === S.ci)) return;
@@ -2833,6 +2862,11 @@ div.fq-opt.lose { opacity: .75; }
     bjMsg(); render();
   }
   $("ol-scPass").addEventListener("click", scPassClick);
+  $("ol-skipQ").addEventListener("click", function () {
+    if (!isHost || !S || S.phase !== "q" || !tOff()) return;
+    if (!skipArm || Date.now() - skipArm > 3000) { skipArm = Date.now(); render(); setTimeout(function () { if (S) render(); }, 3100); return; }   // första trycket ber om bekräftelse
+    skipArm = 0; toReveal(); broadcast();
+  });
   function bjMsg() {
     if (S && isSC() && S.phase === "q") {
       if (bjBusy()) setMsg("Kontrollerar…", "busy");
@@ -2893,7 +2927,7 @@ div.fq-opt.lose { opacity: .75; }
       lastReadyResend = Date.now(); net.send({ t: "ready", pid: me.pid, k: localReady });
     }
     if (S.phase !== "q") return;
-    if (!isSC()) $("ol-timer").hidden = false;
+    if (!isSC()) $("ol-timer").hidden = tOff();
     var vj = isVaj(), left = Math.max(0, remaining());
     if (isHL() || isFQ()) {
       $("ol-timerFill").style.width = (left / QMS * 100) + "%";
@@ -3099,22 +3133,25 @@ div.fq-opt.lose { opacity: .75; }
     $("ol-modeHint").textContent = (sg ? SC_MODES[cur].desc : femDef().desc) + (isHost ? "" : " Värden väljer.");
   }
   function renderTimerOpt(parent, before) {
-    var box = $("ol-sctimer"), show = S.game === SC && (S.phase === "lobby" || S.phase === "final");
+    var box = $("ol-sctimer"), show = timerGame() && (S.phase === "lobby" || S.phase === "final");
     box.hidden = !show;
     if (!show) return;
     parent.insertBefore(box, before);
-    var row = $("ol-sctBtns"), on = S.scTimer !== false; clear(row);
+    var row = $("ol-sctBtns"), on = S.timerOff !== true; clear(row);
     [[true, "Med timer"], [false, "Utan timer"]].forEach(function (o) {
       var b = el("button", on === o[0] ? "" : "ghost", o[1]);
       b.type = "button"; b.setAttribute("aria-pressed", on === o[0] ? "true" : "false"); b.disabled = !isHost;
-      b.addEventListener("click", function () { if (isHost && (S.phase === "lobby" || S.phase === "final") && on !== o[0]) { S.scTimer = o[0]; broadcast(); render(); } });
+      b.addEventListener("click", function () { if (isHost && (S.phase === "lobby" || S.phase === "final") && on !== o[0]) { S.timerOff = !o[0]; broadcast(); render(); } });
       row.appendChild(b);
     });
-    $("ol-sctHint").textContent = (on ? Math.round(SC_MS / 1000) + " sekunder per tur. Går tiden ut förlorar man ett liv. " : "Ingen tidsgräns. ") + "Den som inte kan svara kan passa och förlorar då ett liv." + (isHost ? "" : " Värden väljer.");
+    var hint;
+    if (S.game === SC) hint = (on ? Math.round(SC_MS / 1000) + " sekunder per tur. Går tiden ut förlorar man ett liv. " : "Ingen tidsgräns. ") + "Den som inte kan svara kan passa och förlorar då ett liv.";
+    else hint = on ? Math.round(QMS / 1000) + " sekunder per fråga." : (solo ? "Ingen tidsgräns. Du kan hoppa över en fråga." : "Ingen tidsgräns. Värden kan gå vidare om någon fastnar.") + " Rekord sparas inte utan timer.";
+    $("ol-sctHint").textContent = hint + (isHost ? "" : " Värden väljer.");
   }
   function renderRec(parent, before) {
     var box = $("ol-rec");
-    var show = window.FSRec && FSRec.enabled && !isSC() && (S.phase === "lobby" || S.phase === "final") && (S.game !== MAR || S.phase === "lobby" || S.stage === STAGES.length - 1);
+    var show = window.FSRec && FSRec.enabled && !isSC() && !tOff() && (S.phase === "lobby" || S.phase === "final") && (S.game !== MAR || S.phase === "lobby" || S.stage === STAGES.length - 1);
     box.hidden = !show;
     if (!show) return;
     parent.insertBefore(box, before);
@@ -3295,6 +3332,7 @@ div.fq-opt.lose { opacity: .75; }
       if (S.round + ":" + S.qi !== lastQ) { lastQ = S.round + ":" + S.qi; vSent = null; vFb = null; bjSent = null; bjFb = null; bjSeq = 0; $("ol-bjTiles").removeAttribute("data-m"); hSent = null; $("ol-hlCards").removeAttribute("data-k"); $("ol-fqOpts").removeAttribute("data-k"); answeredQ = -1; pendingAns = null; $("ol-player").value = ""; setMsg("", ""); $("ol-player").disabled = false; $("ol-go").disabled = false; if (!$("ol-room").hidden) $("ol-player").focus(); }
       if (isVaj()) vajMsg();
       if (isBJ() || isSC()) bjMsg();
+      var skb = $("ol-skipQ"); skb.hidden = !(isHost && tOff()); skb.textContent = skipArm && Date.now() - skipArm < 3000 ? "Tryck igen för att gå vidare" : (solo ? "Hoppa över frågan (0 poäng)" : "Gå vidare, visa svaren");
       if (isFQ()) {
         var chf = hSent && hSent.q === S.qi ? S.questions[S.qi].o[hSent.s] : null;
         setMsg(chf ? "Du valde " + chf + ". Väntar på de andra." : "", chf ? "ok" : "");
