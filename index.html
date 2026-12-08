@@ -136,6 +136,12 @@ a.game-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .sc-p { border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; display: grid; justify-items: center; gap: 2px; min-width: 84px; background: var(--bg); }
 .sc-p.turn { border-color: var(--accent); }
 .sc-p.out { opacity: .45; }
+.sc-p.spin { border-color: var(--accent); background: var(--card, var(--bg)); transform: scale(1.08); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.sc-p { transition: transform .08s; }
+.sc-dice { display: inline-block; animation: sc-dice .5s linear infinite; }
+@keyframes sc-dice { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.25); } 100% { transform: rotate(360deg) scale(1); } }
+.sc-ask.winner { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .sc-dice { animation: none; } }
 .sc-p .n { font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; text-align: center; }
 .sc-h { font-size: 1.25rem; letter-spacing: 2px; }
 .sc-h .on { color: #e5484d; }
@@ -1905,6 +1911,7 @@ div.fq-opt.lose { opacity: .75; }
   var SC_MODES = { kamrater: { name: "Lagkamrater", desc: "Skriv någon som har spelat med föregående spelare i samma klubb samtidigt. Bara klubblag räknas." },
                    bokstav: { name: "Sista bokstaven", desc: "Skriv en spelare vars efternamn börjar på sista bokstaven i föregående spelares efternamn, till exempel Zlatan, Nedved, Dida, Anelka. Förnamn och efternamn eller bara efternamn går bra." } };
   var SC_ORDER = ["kamrater", "bokstav"];
+  var DRAW_MS = 4200, drawSeen = { id: 0, t: 0, on: false, cur: -1 };
   var T10 = "topp10", t10Data = null, t10Cur = null, t10Prep = null;
   function scm() { return S && S.game === T10 ? "topp10" : (S && S.game === SC && SC_MODES[S.scMode] ? S.scMode : "kamrater"); }
   var SC_PART = { van: 1, von: 1, de: 1, der: 1, den: 1, di: 1, da: 1, dos: 1, das: 1, do: 1, du: 1, le: 1, la: 1, al: 1, el: 1, bin: 1, ben: 1, ter: 1, ten: 1, del: 1, della: 1, dal: 1, af: 1 };
@@ -2543,6 +2550,10 @@ div.fq-opt.lose { opacity: .75; }
     return pid;
   }
   function scName(pid) { var p = S.players.filter(function (x) { return x.pid === pid; })[0]; return p ? p.name : "Spelare"; }
+  function scDrawStart() {   // lottning av vem som börjar: tiden för första turen startar när animationen är klar
+    S.sc.drawId = Date.now(); S.sc.drawMs = DRAW_MS; S.sc.drawEnd = Date.now() + DRAW_MS;
+    if (S.deadline) S.deadline += DRAW_MS;
+  }
   function scDeadline() { return S.sc && S.sc.timer === false ? 0 : Date.now() + SC_MS; }
   function scBegin() {
     var on = S.players.filter(function (p) { return p.on; }).map(function (p) { return p.pid; });
@@ -2563,8 +2574,9 @@ div.fq-opt.lose { opacity: .75; }
     try { localStorage.setItem("spelarkedjan-recent-" + mode, JSON.stringify(recent.slice(0, 60))); } catch (e2) { /* ignore */ }
     var lives = {}; on.forEach(function (p) { lives[p] = 2; });
     var timer = S.timerOff !== true;
-    S.sc = { mode: mode, timer: timer, chain: [start], order: on, turn: on[0], lives: lives, out: [], goals: {}, note: "", winner: null, place: [] };
+    S.sc = { mode: mode, timer: timer, chain: [start], order: on, turn: on[0], lives: lives, out: [], goals: {}, note: scName(on[0]) + " börjar!", winner: null, place: [] };
     scSeen = {}; S.qi = 0; S.phase = "q"; S.deadline = scDeadline(); S.solved = {}; S.ready = {};
+    scDrawStart();
     broadcast();
   }
   /* ---------- Topp 10: värden håller hela listan, klienterna ser bara de avslöjade platserna ---------- */
@@ -2638,9 +2650,10 @@ div.fq-opt.lose { opacity: .75; }
   }
   function t10Begin(on) {
     var lives = {}; on.forEach(function (p) { lives[p] = 2; });
-    S.sc = { mode: "topp10", timer: S.timerOff !== true, chain: [], order: on, turn: on[0], lives: lives, out: [], goals: {}, note: "", winner: null, place: [], usedQ: [], qno: 0, done: 0 };
+    S.sc = { mode: "topp10", timer: S.timerOff !== true, chain: [], order: on, turn: on[0], lives: lives, out: [], goals: {}, note: scName(on[0]) + " börjar!", winner: null, place: [], usedQ: [], qno: 0, done: 0 };
     t10Load(t10Pick());
     scSeen = {}; S.qi = 0; S.phase = "q"; S.deadline = scDeadline(); S.solved = {}; S.ready = {};
+    scDrawStart();
     broadcast();
   }
   function t10Judge(pid, text) {
@@ -2704,6 +2717,7 @@ div.fq-opt.lose { opacity: .75; }
   }
   function hostSCGuess(pid, q, c, text) {
     if (!isHost || !S || !isSC() || S.phase !== "q" || q !== S.qi || !S.sc) return;
+    if (S.sc.drawEnd && Date.now() < S.sc.drawEnd) return;   // lottningen pågår
     if (S.sc.lives[pid] == null) return;
     var seen = scSeen[pid];
     if (seen && c <= seen.c) { if (c === seen.c) sendFb(pid, q, c, seen.ok, 0, seen.msg); return; }   // dubblett (meddelanden kan skickas om)
@@ -3092,12 +3106,12 @@ div.fq-opt.lose { opacity: .75; }
     if (isSC()) {
       var noT = !!(S.sc && S.sc.timer === false);
       $("ol-timer").hidden = noT;
-      if (noT) left = 1e6;
+      if (noT) left = 1e6; else if (left > SC_MS) left = SC_MS;
       $("ol-timerFill").style.width = (left / SC_MS * 100) + "%";
       $("ol-timerNum").textContent = String(Math.ceil(left / 1000));
       $("ol-timer").classList.toggle("low", left <= 5000);
       var myTurn = !!(S.sc && S.sc.turn === me.pid && S.sc.lives[me.pid] > 0);
-      var sl = !myTurn || left <= 0 || bjBusy() || !!(bjFb && !bjFb.ok && Date.now() - bjFb.t < 700);
+      var sl = !myTurn || left <= 0 || bjBusy() || scDrawing() || !!(bjFb && !bjFb.ok && Date.now() - bjFb.t < 700);
       $("ol-player").disabled = sl; $("ol-go").disabled = sl;
       if (bjBusy() && Date.now() - bjSent.t > 1500) {   // skicka om gissningen tills värden kvitterat
         bjSent.t = Date.now();
@@ -3225,7 +3239,47 @@ div.fq-opt.lose { opacity: .75; }
       ol.appendChild(li);
     });
   }
+  function scFresh(sc) {   // inget har hänt än i matchen
+    var any = sc.mode === "topp10" ? sc.chain.length > 0 : sc.chain.length > 1;
+    return !any && sc.order.every(function (p) { return sc.lives[p] === 2; });
+  }
+  function scDrawing() {
+    var sc = S && S.sc;
+    return !!(sc && sc.drawId && drawSeen.id === sc.drawId && drawSeen.on && Date.now() - drawSeen.t < sc.drawMs);
+  }
+  function scDrawRun(sc) {   // en roulette över spelarkorten som saktar in och landar på den som börjar
+    var n = sc.order.length, w = sc.order.indexOf(sc.turn), k = n * 2 + ((w - 0 + n) % n) + (n < 3 ? n : 0), total = 3000, steps = [], t = 0, i;
+    var wsum = 0, ws = []; for (i = 0; i < k; i++) { ws.push(Math.pow(1.13, i)); wsum += ws[i]; }
+    for (i = 0; i < k; i++) { t += ws[i] / wsum * total; steps.push(t); }
+    var id = sc.drawId;
+    steps.forEach(function (at, j) {
+      setTimeout(function () {
+        if (!S || !S.sc || S.sc.drawId !== id) return;
+        var lis = $("ol-scPlayers").children;
+        Array.prototype.forEach.call(lis, function (li) { li.classList.remove("spin"); });
+        drawSeen.cur = (j + 1) % n;
+        if (lis[drawSeen.cur]) lis[drawSeen.cur].classList.add("spin");
+      }, at);
+    });
+    setTimeout(function () { if (S && S.sc && S.sc.drawId === id) { var a = $("ol-scAsk"); var wt = "\ud83c\udfb2 " + (sc.turn === me.pid ? "Du börjar!" : scName(sc.turn) + " börjar!"); a.classList.add("winner"); a.setAttribute("data-w", wt); a.textContent = wt; drawSeen.cur = sc.order.indexOf(sc.turn); var sp = $("ol-scPlayers").children[drawSeen.cur]; if (sp) sp.classList.add("spin"); } }, total + 150);
+    setTimeout(function () { var a = $("ol-scAsk"); a.classList.remove("winner"); if (S && S.sc && S.sc.drawId === id) renderSC(); }, sc.drawMs + 100);
+  }
   function renderSC() {
+    renderSC0();
+    var sc = S.sc;
+    if (!sc || !sc.drawId) return;
+    if (drawSeen.id !== sc.drawId) drawSeen = { id: sc.drawId, t: Date.now(), on: false, cur: -1 };
+    if (!drawSeen.on && scFresh(sc) && Date.now() - drawSeen.t < 1000) { drawSeen.on = true; drawSeen.t = Date.now(); scDrawRun(sc); }
+    if (scDrawing()) {
+      var a = $("ol-scAsk");
+      Array.prototype.forEach.call($("ol-scPlayers").children, function (li) { li.classList.remove("turn"); });
+      var cur = $("ol-scPlayers").children[drawSeen.cur]; if (cur) cur.classList.add("spin");
+      if (a.classList.contains("winner")) a.textContent = a.getAttribute("data-w") || a.textContent;
+      else { clear(a); a.appendChild(el("span", "sc-dice", "\ud83c\udfb2")); a.appendChild(document.createTextNode(" Lottar vem som börjar ...")); }
+      $("ol-scPass").hidden = true; $("ol-scNote").textContent = "";
+    } else $("ol-scAsk").classList.remove("winner");
+  }
+  function renderSC0() {
     var sc = S.sc, byp = {}; S.players.forEach(function (p) { byp[p.pid] = p; });
     $("ol-t10").hidden = sc.mode !== "topp10";
     if (sc.mode === "topp10") {
