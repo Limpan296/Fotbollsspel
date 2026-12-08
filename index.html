@@ -261,7 +261,10 @@ div.fq-opt.lose { opacity: .75; }
 #view-online.solo-only #ol-notice { display: none; }
 #gamesBox .topbar { margin-bottom: 16px; }
 .rec-banner { margin: 0; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 600; }
-#view-online.solo-only #ol-menu > :not(#ol-soloRow):not(.name-part) { display: none; }
+#view-online.solo-only #ol-menu > :not(#ol-soloRow):not(.name-part):not(#ol-localBox) { display: none; }
+#ol-localBox { display: none; }
+#view-online.local-only #ol-localBox { display: flex; flex-direction: column; gap: 10px; }
+#view-online.local-only #ol-menu > :not(#ol-localBox) { display: none; }
 /* Online: skapa eller gå med */
 #view-online.create-only .join-part, #view-online.create-only #ol-soloRow, #view-online.create-only .offline-part { display: none; }
 #view-online.join-only .create-part, #view-online.join-only #ol-soloRow, #view-online.join-only .offline-part, #view-online.join-only #ol-notice.hide-join { display: none; }
@@ -452,7 +455,7 @@ div.fq-opt.lose { opacity: .75; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 omgångar · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-spelarkedjan" data-off="#online-spelarkedjan" data-on="#online-spelarkedjan" data-moff="Bara online · 2–8 spelare · två liv" data-mon="2–8 spelare online · två liv · två lägen">
+    <a class="game-card" href="#online-spelarkedjan" data-off="#offline-spelarkedjan" data-on="#online-spelarkedjan" data-moff="1–8 spelare på en enhet · två liv" data-mon="2–8 spelare online · två liv · två lägen">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Spelare som är länkade i en kedja" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -466,7 +469,7 @@ div.fq-opt.lose { opacity: .75; }
       </div>
       <div class="game-meta"><span class="eyebrow">2–8 spelare online · två liv · två lägen</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-topp10" data-off="#online-topp10" data-on="#online-topp10" data-moff="Bara online · 2–8 spelare · två liv" data-mon="2–8 spelare online · två liv · 40 listor">
+    <a class="game-card" href="#online-topp10" data-off="#offline-topp10" data-on="#online-topp10" data-moff="1–8 spelare på en enhet · två liv" data-mon="2–8 spelare online · två liv · 40 listor">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="En topp 10-lista" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -714,6 +717,13 @@ div.fq-opt.lose { opacity: .75; }
     <div class="stack name-part">
       <label for="ol-name">Ditt namn</label>
       <div class="row"><input type="text" id="ol-name" name="ol-name" maxlength="20" placeholder="Ditt namn" autocomplete="off"></div>
+    </div>
+    <div class="stack" id="ol-localBox">
+      <label>Spelare (1–8): spela själv eller turas om på samma enhet</label>
+      <div class="stack" id="ol-localNames"></div>
+      <div class="row"><button type="button" class="ghost" id="ol-localAdd">+ Lägg till spelare</button></div>
+      <p class="lede" id="ol-localMsg" hidden></p>
+      <div class="row"><button type="button" id="ol-local">Starta</button></div>
     </div>
     <div class="row" id="ol-soloRow" hidden><button type="button" id="ol-solo">Spela själv</button></div>
     <div class="row create-part"><button type="button" id="ol-create">Skapa match</button></div>
@@ -1897,7 +1907,7 @@ div.fq-opt.lose { opacity: .75; }
   var $ = function (id) { return document.getElementById(id); };
   var AVAILABLE = !!(CFG.mock || (CFG.supabaseUrl && CFG.supabaseKey));
   var SUPA_SRC = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
-  var solo = false, MINP = 2, MAXP = 8, Q = 5, INTRO_MS = 2500, QMS = CFG.questionMs || 30000;
+  var local = false, origPid = null, solo = false, MINP = 2, MAXP = 8, Q = 5, INTRO_MS = 2500, QMS = CFG.questionMs || 30000;
   var HL = "hogre-lagre", VAJ = "vem-ar-jag", CLUE_MS = CFG.clueMs || 20000;
   var LEVELS = {   // svårighetsgrad -> vilka frågenivåer (1 = mycket kända, 2 = kända, 3 = svårare) som slumpas fram
     latt:    { label: "Lätt",    hint: "Bara riktigt kända spelare.",                   tiers: [1, 1, 1, 1, 1] },
@@ -1994,7 +2004,7 @@ div.fq-opt.lose { opacity: .75; }
   var hlPool = null, hlQs = [], hSent = null;
   if (CFG.mock || CFG.testHook) window.__hlQs = function () { return hlQs; };   // bara för automatiska tester
   if (CFG.mock || CFG.testHook) window.__pickHL = function () { return loadHL().then(pickHL); };
-  function minPlayers() { return solo ? 1 : MINP; }
+  function minPlayers() { return (solo || local) ? 1 : MINP; }
   if (CFG.mock || CFG.testHook) window.__vajQs = function () { return vajQs; };   // bara för automatiska tester
   var hbTimer = null, hostTimer = null, tickTimer = null, hostGoneTimer = null, joinTimer = null, helloSent = false, lastResend = 0;
 
@@ -2106,6 +2116,37 @@ div.fq-opt.lose { opacity: .75; }
   function lockMenu(on) { $("ol-create").disabled = on; $("ol-join").disabled = on; }
   function fail(msg) { leave(); menuMsg(msg, "err"); }
 
+  function poss(n) { return /[sxz]$/i.test(n) ? n : n + "s"; }
+  function duTag() { return local ? "" : " (du)"; }
+  function lsync() { if (local && S && S.sc && S.sc.turn && S.players.some(function (p) { return p.pid === S.sc.turn; })) me.pid = S.sc.turn; }   // en enhet: den som har turen är "jag"
+  function localInputs() {
+    var box = $("ol-localNames");
+    if (!box.children.length) {
+      var saved = []; try { saved = JSON.parse(localStorage.getItem("fs-local-names") || "[]"); } catch (e) { /* ignore */ }
+      if (!Array.isArray(saved)) saved = [];
+      var n = Math.max(1, Math.min(MAXP, saved.length));
+      for (var i = 0; i < n; i++) addLocalInput(saved[i] || "");
+    }
+  }
+  function addLocalInput(v) {
+    var box = $("ol-localNames"); if (box.children.length >= MAXP) return;
+    var i = document.createElement("input"); i.type = "text"; i.maxLength = 20; i.autocomplete = "off"; i.placeholder = "Spelare " + (box.children.length + 1); i.value = v || "";
+    i.setAttribute("aria-label", "Spelare " + (box.children.length + 1)); box.appendChild(i);
+    $("ol-localAdd").hidden = box.children.length >= MAXP;
+  }
+  function startLocal() {
+    if (gameKey !== SC && gameKey !== T10) return;
+    var names = Array.prototype.map.call($("ol-localNames").querySelectorAll("input"), function (i) { return i.value.trim().slice(0, 20); }).filter(Boolean);
+    var m = $("ol-localMsg");
+    if (names.length < 1) { m.textContent = "Skriv ditt namn."; m.hidden = false; return; }
+    m.hidden = true;
+    try { localStorage.setItem("fs-local-names", JSON.stringify(names)); } catch (e) { /* ignore */ }
+    local = true; origPid = me.pid; helloSent = false;
+    presence = names.slice(0, MAXP).map(function (n, i) { return { pid: i ? "L" + (i + 1) : me.pid, name: n, isHost: i === 0, joinedAt: i }; });
+    $("ol-name").value = names[0];
+    net = { send: function () { /* ingen nätverkstrafik på en enhet */ }, leave: function () { /* inget att stänga */ } };
+    initHost("LOKAL");
+  }
   function startSolo() {
     if (gameKey !== VAJ && gameKey !== HL && gameKey !== MAR && gameKey !== FQ && gameKey !== LP && gameKey !== BJ) return;
     if (!readName()) $("ol-name").value = "Du";
@@ -2585,6 +2626,7 @@ div.fq-opt.lose { opacity: .75; }
   }
   function scName(pid) { var p = S.players.filter(function (x) { return x.pid === pid; })[0]; return p ? p.name : "Spelare"; }
   function scDrawStart() {   // lottning av vem som börjar: tiden för första turen startar när animationen är klar
+    if (S.sc.order.length < 2) return;   // ensam: ingen lottning
     S.sc.drawId = Date.now(); S.sc.drawMs = DRAW_MS; S.sc.drawEnd = Date.now() + DRAW_MS;
     if (S.deadline) S.deadline += DRAW_MS;
   }
@@ -2787,7 +2829,7 @@ div.fq-opt.lose { opacity: .75; }
     sc.note = scName(t) + (why === "passade" ? " passade" : (why === "lämnade" ? " är frånkopplad" : (why === "fel" ? " svarade fel" : " hann inte svara"))) + " och förlorade ett liv" + (sc.lives[t] <= 0 ? " och är ute." : ".");
     if (sc.lives[t] <= 0) sc.out.push(t);
     var alive = sc.order.filter(function (p) { return sc.lives[p] > 0; });
-    if (alive.length <= 1) { scFinish(alive[0] || t); return; }
+    if (alive.length <= (sc.order.length === 1 ? 0 : 1)) { scFinish(alive[0] || t); return; }
     sc.turn = scNext(t); S.deadline = scDeadline();
     broadcast();
   }
@@ -3040,6 +3082,7 @@ div.fq-opt.lose { opacity: .75; }
   }
   function bjBusy() { return !!(bjSent && S && bjSent.q === S.qi && !(bjFb && bjFb.q === bjSent.q && bjFb.c === bjSent.c)); }
   function bjSubmit(text) {
+    lsync();
     if (!S || S.phase !== "q" || !text || S.solved[me.pid] != null || (remaining() <= 0 && !(isSC() && S.sc && S.sc.timer === false)) || bjBusy()) return;
     if (isSC() && (!S.sc || S.sc.turn !== me.pid || S.sc.lives[me.pid] <= 0)) return;
     if (bjFb && Date.now() - bjFb.t < 700) return;   // kort paus efter ett fel svar
@@ -3050,6 +3093,7 @@ div.fq-opt.lose { opacity: .75; }
     bjMsg(); render();
   }
   function scPassClick() {
+    lsync();
     if (!S || !isSC() || S.phase !== "q" || !S.sc || S.sc.turn !== me.pid || S.sc.lives[me.pid] <= 0 || bjBusy()) return;
     if (!scArm || Date.now() - scArm > 3000) { scArm = Date.now(); render(); setTimeout(function () { if (S) render(); }, 3100); return; }   // första trycket ber om bekräftelse
     scArm = 0;
@@ -3113,12 +3157,15 @@ div.fq-opt.lose { opacity: .75; }
   function myReady() { return !!S && (!!S.ready[me.pid] || localReady === phaseKey()); }
   function sendReady() {
     if (!S || S.phase === "q" || S.phase === "intro" || myReady()) return;
+    if (local && S.players.length < minPlayers()) return;
     localReady = phaseKey();
-    if (isHost) hostReady(me.pid, localReady);
+    if (local) { var k = localReady; S.players.forEach(function (p) { hostReady(p.pid, k); }); }
+    else if (isHost) hostReady(me.pid, localReady);
     else { lastReadyResend = Date.now(); net.send({ t: "ready", pid: me.pid, k: localReady }); }
     render();
   }
   function tick() {
+    lsync();
     if (!S) return;
     if (!isHost && localReady === phaseKey() && !S.ready[me.pid] && Date.now() - lastReadyResend > 1500) {
       lastReadyResend = Date.now(); net.send({ t: "ready", pid: me.pid, k: localReady });
@@ -3200,7 +3247,7 @@ div.fq-opt.lose { opacity: .75; }
       var b = el("button", "rowbtn" + (r.t === top && selectable ? " top" : ""));
       b.type = "button";
       b.appendChild(el("span", "rank", String(rank)));
-      b.appendChild(el("span", "rname", r.p.name + (r.p.pid === me.pid ? " (du)" : "")));
+      b.appendChild(el("span", "rname", r.p.name + (r.p.pid === me.pid ? duTag() : "")));
       b.appendChild(el("span", "rscore", String(r.t)));
       if (selectable) {
         b.setAttribute("aria-pressed", selPid === r.p.pid ? "true" : "false");
@@ -3217,14 +3264,14 @@ div.fq-opt.lose { opacity: .75; }
   }
   function answerCard(p, a, q) {
     var li = el("li", "pick"), head = el("div", "pick-head");
-    head.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? " (du)" : "") + ": " + a.name));
+    head.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? duTag() : "") + ": " + a.name));
     head.appendChild(el("span", "pick-pts", a.id == null ? "0 poäng" : (cg() === TRE ? poang(a.pts) : femDef().unit(a.pts))));
     li.appendChild(head); li.appendChild(chipsFor(a, q)); return li;
   }
 
   function hlCard(p, a, rv) {
     var li = el("li", "pick"), head = el("div", "pick-head");
-    head.appendChild(el("span", "pick-name", rv && p.pid ? p.name + (p.pid === me.pid ? " (du)" : "") : p.name));
+    head.appendChild(el("span", "pick-name", rv && p.pid ? p.name + (p.pid === me.pid ? duTag() : "") : p.name));
     head.appendChild(el("span", "pick-pts", a.s < 0 ? "Svarade inte" : (a.ok ? "Rätt \u2713" : "Fel")));
     var chips = el("div", "chips");
     chips.appendChild(el("span", "chip" + (a.ok ? " hit" : ""), a.s < 0 ? "Inget val" : "Valde " + (a.s === 0 ? rv.a.name : rv.b.name)));
@@ -3233,7 +3280,7 @@ div.fq-opt.lose { opacity: .75; }
   function renderSCFinal(pk) {
     var sc = S.sc, byp = {}; S.players.forEach(function (p) { byp[p.pid] = p; });
     var w = byp[sc.winner];
-    $("ol-winner").textContent = w ? w.name + " vinner" : "Matchen är slut";
+    $("ol-winner").textContent = w && sc.order.length > 1 ? w.name + " vinner" : "Matchen är slut";
     if (sc.mode === "topp10") $("ol-winnerNote").textContent = (sc.done || 0) + (sc.done === 1 ? " lista" : " listor") + " klarades och " + sc.chain.length + (sc.chain.length === 1 ? " spelare" : " spelare") + " hittades.";
     else $("ol-winnerNote").textContent = "Kedjan blev " + (sc.chain.length - 1) + (sc.chain.length === 2 ? " länk" : " länkar") + " lång.";
     var lb = $("ol-leaderboard"); clear(lb);
@@ -3242,7 +3289,7 @@ div.fq-opt.lose { opacity: .75; }
       var li = document.createElement("li"), b = el("button", "rowbtn" + (i === 0 ? " top" : ""));
       b.type = "button"; b.disabled = true; b.style.cursor = "default"; b.style.opacity = "1";
       b.appendChild(el("span", "rank", String(i + 1)));
-      b.appendChild(el("span", "rname", p.name + (pid === me.pid ? " (du)" : "")));
+      b.appendChild(el("span", "rname", p.name + (pid === me.pid ? duTag() : "")));
       b.appendChild(el("span", "rscore", (sc.goals[pid] || 0) + (sc.goals[pid] === 1 ? " svar" : " svar")));
       li.appendChild(b); lb.appendChild(li);
     });
@@ -3294,7 +3341,7 @@ div.fq-opt.lose { opacity: .75; }
         if (lis[drawSeen.cur]) lis[drawSeen.cur].classList.add("spin");
       }, at);
     });
-    setTimeout(function () { if (S && S.sc && S.sc.drawId === id) { var a = $("ol-scAsk"); var wt = "\ud83c\udfb2 " + (sc.turn === me.pid ? "Du börjar!" : scName(sc.turn) + " börjar!"); a.classList.add("winner"); a.setAttribute("data-w", wt); a.textContent = wt; drawSeen.cur = sc.order.indexOf(sc.turn); var sp = $("ol-scPlayers").children[drawSeen.cur]; if (sp) sp.classList.add("spin"); } }, total + 150);
+    setTimeout(function () { if (S && S.sc && S.sc.drawId === id) { var a = $("ol-scAsk"); var wt = "\ud83c\udfb2 " + (!local && sc.turn === me.pid ? "Du börjar!" : scName(sc.turn) + " börjar!"); a.classList.add("winner"); a.setAttribute("data-w", wt); a.textContent = wt; drawSeen.cur = sc.order.indexOf(sc.turn); var sp = $("ol-scPlayers").children[drawSeen.cur]; if (sp) sp.classList.add("spin"); } }, total + 150);
     setTimeout(function () { var a = $("ol-scAsk"); a.classList.remove("winner"); if (S && S.sc && S.sc.drawId === id) renderSC(); }, sc.drawMs + 100);
   }
   function renderSC() {
@@ -3324,7 +3371,7 @@ div.fq-opt.lose { opacity: .75; }
     sc.order.forEach(function (pid) {
       var p = byp[pid]; if (!p) return;
       var lv = sc.lives[pid] || 0, li = el("li", "sc-p" + (pid === sc.turn ? " turn" : "") + (lv <= 0 ? " out" : ""));
-      li.appendChild(el("span", "n", p.name + (pid === me.pid ? " (du)" : "")));
+      li.appendChild(el("span", "n", p.name + (pid === me.pid ? duTag() : "")));
       var h = el("span", "sc-h"); h.setAttribute("aria-label", lv + " liv kvar");
       for (var i = 0; i < 2; i++) h.appendChild(el("span", i < lv ? "on" : "off", "\u2665"));
       li.appendChild(h); ul.appendChild(li);
@@ -3332,7 +3379,7 @@ div.fq-opt.lose { opacity: .75; }
     var tp = byp[sc.turn], mineTurn = sc.turn === me.pid, last = sc.chain[sc.chain.length - 1];
     var bok = sc.mode === "bokstav";
     if (sc.mode === "topp10") {
-      $("ol-scAsk").textContent = mineTurn ? "Din tur! Skriv en spelare på listan." : (tp ? tp.name + "s tur." : "");
+      $("ol-scAsk").textContent = mineTurn && (!local || S.players.length === 1) ? "Din tur! Skriv en spelare på listan." : (tp ? poss(tp.name) + " tur." : "");
       $("ol-scLast").textContent = sc.title;
       $("ol-scTrail").textContent = sc.qnote || "";
       t10Rows($("ol-t10"), sc);
@@ -3342,7 +3389,7 @@ div.fq-opt.lose { opacity: .75; }
       $("ol-scNote").textContent = sc.note || (sc.lives[me.pid] <= 0 ? "Du är ute. Titta på!" : "");
       return;
     }
-    $("ol-scAsk").textContent = (mineTurn ? "Din tur! " : (tp ? tp.name + "s tur. " : "")) + (bok ? "Skriv en spelare vars efternamn börjar på" : "Skriv någon som har spelat med");
+    $("ol-scAsk").textContent = (mineTurn && (!local || S.players.length === 1) ? "Din tur! " : (tp ? poss(tp.name) + " tur. " : "")) + (bok ? "Skriv en spelare vars efternamn börjar på" : "Skriv någon som har spelat med");
     $("ol-scLast").textContent = bok ? last.endL : last.name;
     var pb = $("ol-scPass"), canPass = mineTurn && sc.lives[me.pid] > 0;
     pb.hidden = !canPass; pb.disabled = bjBusy();
@@ -3361,7 +3408,7 @@ div.fq-opt.lose { opacity: .75; }
   }
   function vajCard(p, a, rv) {
     var li = el("li", "pick"), head = el("div", "pick-head");
-    head.appendChild(el("span", "pick-name", rv ? "Fråga: " + rv.name : p.name + (p.pid === me.pid ? " (du)" : "")));
+    head.appendChild(el("span", "pick-name", rv ? "Fråga: " + rv.name : p.name + (p.pid === me.pid ? duTag() : "")));
     head.appendChild(el("span", "pick-pts", poang(a.pts)));
     var chips = el("div", "chips");
     chips.appendChild(el("span", "chip" + (a.pts ? " hit" : ""), a.pts ? "Rätt på ledtråd " + (a.clue + 1) : "Ingen rätt"));
@@ -3437,7 +3484,7 @@ div.fq-opt.lose { opacity: .75; }
     $("ol-recLine").textContent = t;
   }
   function renderSwitch(parent, before) {
-    var box = $("ol-switch"), show = !solo && S.phase === "final" && (S.game !== MAR || S.stage === STAGES.length - 1);
+    var box = $("ol-switch"), show = !solo && !local && S.phase === "final" && (S.game !== MAR || S.stage === STAGES.length - 1);
     box.hidden = !show;
     if (!show) return;
     parent.insertBefore(box, before);
@@ -3482,13 +3529,14 @@ div.fq-opt.lose { opacity: .75; }
   }
   function waitText(base) {
     if (S.note) return S.note;
-    if (solo) return "";
+    if (solo || local) return "";
     var w = S.players.filter(function (p) { return p.on && !S.ready[p.pid]; }).map(function (p) { return p.name; });
     return w.length ? "Väntar på: " + w.join(", ") + "." : base;
   }
   function render() {
     if (!S) return;
-    $("ol-leave").textContent = solo ? "Avsluta" : "Lämna matchen";
+    lsync();
+    $("ol-leave").textContent = (solo || local) ? "Avsluta" : "Lämna matchen";
     var ph = S.phase;
     $("ol-lede").hidden = isSC() && (ph === "q" || ph === "final");
     $("view-online").classList.toggle("t10-play", isT10() && ph === "q");   // spara plats så att allt syns utan att skrolla
@@ -3499,15 +3547,15 @@ div.fq-opt.lose { opacity: .75; }
       var ul = $("ol-players"); clear(ul);
       S.players.forEach(function (p) {
         var li = el("li", "pick"), h = el("div", "pick-head");
-        h.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? " (du)" : "")));
-        h.appendChild(el("span", "tag" + (S.ready[p.pid] ? " ok" : ""), S.ready[p.pid] ? "Redo" : "Väntar"));
+        h.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? duTag() : "")));
+        if (!local) h.appendChild(el("span", "tag" + (S.ready[p.pid] ? " ok" : ""), S.ready[p.pid] ? "Redo" : "Väntar"));
         li.appendChild(h); ul.appendChild(li);
       });
       $("ol-count").textContent = S.players.length + " av " + MAXP + " spelare";
       var enough = S.players.length >= minPlayers();
-      $("ol-invite").hidden = solo; $("ol-count").hidden = solo;
-      $("ol-ready").disabled = myReady();
-      $("ol-ready").textContent = myReady() ? "Redo \u2713" : "Redo";
+      $("ol-invite").hidden = solo || local; $("ol-count").hidden = solo || local;
+      $("ol-ready").disabled = local ? !enough : myReady();
+      $("ol-ready").textContent = local ? "Starta" : (myReady() ? "Redo \u2713" : "Redo");
       $("ol-wait").textContent = !enough ? "Väntar på fler spelare. Minst " + minPlayers() + " behövs." : waitText("Spelet startar när alla är redo.");
       lastQ = -1; answeredQ = -1; pendingAns = null; selPid = null; vSent = null; vFb = null; bjSent = null; bjFb = null;
       renderMode($("ol-lobby"), $("ol-wait")); renderTimerOpt($("ol-lobby"), $("ol-wait")); renderLevel($("ol-lobby"), $("ol-wait")); renderQn($("ol-lobby"), $("ol-wait")); renderRec($("ol-lobby"), $("ol-wait"));
@@ -3651,7 +3699,7 @@ div.fq-opt.lose { opacity: .75; }
         S.players.forEach(function (p) {
           var a = (S.hist[p.pid] || [])[S.qi]; if (!a) return;
           var li = el("li", "pick"), hd = el("div", "pick-head");
-          hd.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? " (du)" : "")));
+          hd.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? duTag() : "")));
           hd.appendChild(el("span", "pick-pts", a.s < 0 ? "Svarade inte" : (a.ok ? "Rätt \u2713" : "Fel")));
           li.appendChild(hd);
           var chs = el("div", "chips"); chs.appendChild(el("span", "chip" + (a.ok ? " hit" : ""), a.s < 0 ? "Inget val" : "Valde " + fv.o[a.s]));
@@ -3665,12 +3713,12 @@ div.fq-opt.lose { opacity: .75; }
         al.appendChild(rl);
       } else if (isBJ()) {
         var bv = S.reveals[S.qi], bc = $("ol-revealClubs"); clear(bc); bc.appendChild(el("div", "t3-club", bv.w));
-        S.players.forEach(function (p) { var a = (S.hist[p.pid] || [])[S.qi]; if (a) al.appendChild(bjCard(p.name + (p.pid === me.pid ? " (du)" : ""), a)); });
+        S.players.forEach(function (p) { var a = (S.hist[p.pid] || [])[S.qi]; if (a) al.appendChild(bjCard(p.name + (p.pid === me.pid ? duTag() : ""), a)); });
         var bl2 = el("li", "pick"); bl2.appendChild(el("div", "eyebrow", "Spelaren")); bl2.appendChild(el("p", "note", bv.name + "."));
         al.appendChild(bl2);
       } else if (isLP()) {
         var lpv = S.reveals[S.qi], lpc = $("ol-revealClubs"); clear(lpc); lpc.appendChild(el("div", "t3-club", lpv.n));
-        S.players.forEach(function (p) { var a = (S.hist[p.pid] || [])[S.qi]; if (a) al.appendChild(lpCard(p.name + (p.pid === me.pid ? " (du)" : ""), a)); });
+        S.players.forEach(function (p) { var a = (S.hist[p.pid] || [])[S.qi]; if (a) al.appendChild(lpCard(p.name + (p.pid === me.pid ? duTag() : ""), a)); });
         var lpl = el("li", "pick"); lpl.appendChild(el("div", "eyebrow", "Skalan för " + lpv.n));
         lpl.appendChild(el("p", "note", "Mest känd: " + lpv.lo[0] + " (" + lpv.lo[1] + " p). Mest okänd: " + lpv.hi[0] + " (" + lpv.hi[1] + " p). Poängen jämför spelarna som har spelat för laget i datan (" + lpv.cnt + " st)."));
         al.appendChild(lpl);
@@ -3682,7 +3730,7 @@ div.fq-opt.lose { opacity: .75; }
         var rl2 = $("ol-readyList"); clear(rl2);
         S.players.forEach(function (p) {
           var li = el("li", "pick"), hd = el("div", "pick-head");
-          hd.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? " (du)" : "")));
+          hd.appendChild(el("span", "pick-name", p.name + (p.pid === me.pid ? duTag() : "")));
           hd.appendChild(el("span", "tag" + (S.ready[p.pid] ? " ok" : ""), S.ready[p.pid] ? "Redo \u2713" : "Väntar"));
           li.appendChild(hd); rl2.appendChild(li);
         });
@@ -3734,7 +3782,7 @@ div.fq-opt.lose { opacity: .75; }
       if (mar) {
         rows.forEach(function (r) {
           var li3 = el("li", "pick"), h3 = el("div", "pick-head");
-          h3.appendChild(el("span", "pick-name", r.p.name + (r.p.pid === me.pid ? " (du)" : "")));
+          h3.appendChild(el("span", "pick-name", r.p.name + (r.p.pid === me.pid ? duTag() : "")));
           h3.appendChild(el("span", "pick-pts", poang(r.t)));
           li3.appendChild(h3);
           var c3 = el("div", "chips");
@@ -3757,7 +3805,7 @@ div.fq-opt.lose { opacity: .75; }
     [hostGoneTimer, joinTimer].forEach(function (t) { if (t) clearTimeout(t); });
     hbTimer = hostTimer = tickTimer = hostGoneTimer = joinTimer = null;
     if (net) { try { net.leave(); } catch (e) { /* ignore */ } }
-    net = null; solo = false; S = null; roundG = null; isHost = false; joined = false; presence = []; cur = {}; mine = []; usedPrior = []; lastQ = -1; answeredQ = -1; pendingAns = null; helloSent = false; starting = false; localReady = ""; vSent = null; vFb = null; vg = {}; vajQs = []; hSent = null; hlQs = []; fqQs = [];
+    if (local && origPid) me.pid = origPid; local = false; origPid = null; net = null; solo = false; S = null; roundG = null; isHost = false; joined = false; presence = []; cur = {}; mine = []; usedPrior = []; lastQ = -1; answeredQ = -1; pendingAns = null; helloSent = false; starting = false; localReady = ""; vSent = null; vFb = null; vg = {}; vajQs = []; hSent = null; hlQs = []; fqQs = [];
     showMenu();
     if ($("view-online").classList.contains("join-only")) joinView();
   }
@@ -3781,6 +3829,7 @@ div.fq-opt.lose { opacity: .75; }
     var off = !AVAILABLE;
     $("ol-notice").hidden = !off;
     $("ol-notice").textContent = "Onlineläget är inte aktiverat här. Det kräver att sidan är publicerad med en Supabase-konfiguration (se README)." + " Du kan spela offline i stället.";
+    if (gameKey === SC || gameKey === T10) localInputs();
     $("ol-soloRow").hidden = ! (gameKey === VAJ || gameKey === HL || gameKey === MAR || gameKey === FQ || gameKey === LP || gameKey === BJ);
     $("ol-create").disabled = off; $("ol-join").disabled = off;
     try { if (!$("ol-name").value) $("ol-name").value = localStorage.getItem("fs-name") || ""; } catch (e) { /* ignore */ }
@@ -3788,6 +3837,8 @@ div.fq-opt.lose { opacity: .75; }
   }
 
   $("ol-solo").addEventListener("click", startSolo);
+  $("ol-local").addEventListener("click", startLocal);
+  $("ol-localAdd").addEventListener("click", function () { addLocalInput(""); });
   $("ol-create").addEventListener("click", createMatch);
   $("ol-join").addEventListener("click", joinMatch);
   $("ol-code").addEventListener("keydown", function (e) { if (e.key === "Enter") joinMatch(); });
@@ -3851,6 +3902,7 @@ div.fq-opt.lose { opacity: .75; }
     var back = join ? "#online" : (mode === "offline" || (m && m[1] === "offline") || name === "femmanalaget" || name === "tre-klubbar" ? "#offline" : (m ? "#online-skapa" : "#online"));
     Array.prototype.forEach.call(document.querySelectorAll(".topbar .back"), function (a) { if (a.parentNode.parentNode.id !== "gamesBox" && a.parentNode.parentNode.id !== "hub") a.setAttribute("href", back); });
     $("view-online").classList.toggle("solo-only", !!m && m[1] === "offline");
+    $("view-online").classList.toggle("local-only", !!m && m[1] === "offline" && (m[2] === "spelarkedjan" || m[2] === "topp10"));
     $("view-online").classList.toggle("join-only", join);
     $("view-online").classList.toggle("create-only", !!m && m[1] === "online" && !join);
     window.dispatchEvent(new CustomEvent("fs-route", { detail: { name: join ? "online-ga-med" : (m ? "online-" + m[2] : name) } }));
