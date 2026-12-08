@@ -170,6 +170,20 @@ a.game-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 #ol-q.t10 .timer-bar { height: 6px; }
 #ol-q.t10 .timer-num { font-size: 1.1rem; }
 #ol-q.t10 #ol-scNote { margin: 0; font-size: .8rem; }
+/* svarsfältet ligger direkt under frågan, så att sidan inte hoppar när tangentbordet öppnas */
+#ol-q.t10 #ol-sc { display: contents; }
+#ol-q.t10 #ol-roundLabel { order: 0; }
+#ol-q.t10 #ol-scPlayers { order: 1; }
+#ol-q.t10 #ol-scAsk { order: 2; }
+#ol-q.t10 #ol-scLast { order: 3; }
+#ol-q.t10 #ol-scTrail { order: 4; }
+#ol-q.t10 #ol-timer { order: 5; }
+#ol-q.t10 #ol-form { order: 6; }
+#ol-q.t10 #ol-msg { order: 7; }
+#ol-q.t10 #ol-t10 { order: 8; }
+#ol-q.t10 #ol-sc > .row { order: 9; }
+#ol-q.t10 #ol-scNote { order: 10; }
+#ol-q.t10 > .row, #ol-q.t10 #ol-who, #ol-q.t10 #ol-vcount, #ol-q.t10 #ol-lpHint { order: 11; }
 #ol-q.t10 #ol-scNote:empty, #ol-q.t10 #ol-msg:empty { display: none; }
 #ol-q.t10 #ol-msg { min-height: 0; margin: 0; }
 #ol-q.t10 #ol-scPass { padding: 4px 14px; font-size: .85rem; min-height: 0; }
@@ -3138,7 +3152,7 @@ div.fq-opt.lose { opacity: .75; }
         if (isHost) hostSCGuess(me.pid, bjSent.q, bjSent.c, bjSent.text);
         else net.send({ t: "guess", pid: me.pid, q: bjSent.q, c: bjSent.c, text: bjSent.text });
       }
-      if (!sl && document.activeElement !== $("ol-player")) { try { $("ol-player").focus(); } catch (e) { /* ignore */ } }
+      if (!sl && document.activeElement !== $("ol-player")) { try { $("ol-player").focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
       return;
     }
     $("ol-timerFill").style.width = (left / (vj ? CLUE_MS : QMS) * 100) + "%";
@@ -3152,7 +3166,7 @@ div.fq-opt.lose { opacity: .75; }
         if (isHost) hostBJGuess(me.pid, bjSent.q, bjSent.c, bjSent.text);
         else net.send({ t: "guess", pid: me.pid, q: bjSent.q, c: bjSent.c, text: bjSent.text });
       }
-      if (!bl && document.activeElement !== $("ol-player") && !$("ol-form").hidden && bjFb && !bjFb.ok) { try { $("ol-player").focus(); } catch (e) { /* ignore */ } }
+      if (!bl && document.activeElement !== $("ol-player") && !$("ol-form").hidden && bjFb && !bjFb.ok) { try { $("ol-player").focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
       return;
     }
     var locked = vj ? (left <= 0 || S.solved[me.pid] != null || !!S.guessed[me.pid] || !!(vSent && vSent.q === S.qi && vSent.c === S.ci))
@@ -3588,7 +3602,7 @@ div.fq-opt.lose { opacity: .75; }
         clubCards($("ol-clubs"), q);
         S.players.forEach(function (p) { who.appendChild(el("span", "chip" + (S.answered[p.pid] ? " hit" : ""), p.name + (S.answered[p.pid] ? " ✓" : (p.on ? " …" : " (frånkopplad)")))); });
       }
-      if (S.round + ":" + S.qi !== lastQ) { lastQ = S.round + ":" + S.qi; vSent = null; vFb = null; bjSent = null; bjFb = null; bjSeq = 0; $("ol-bjTiles").removeAttribute("data-m"); hSent = null; $("ol-hlCards").removeAttribute("data-k"); $("ol-fqOpts").removeAttribute("data-k"); answeredQ = -1; pendingAns = null; $("ol-player").value = ""; setMsg("", ""); $("ol-player").disabled = false; $("ol-go").disabled = false; if (!$("ol-room").hidden) $("ol-player").focus(); }
+      if (S.round + ":" + S.qi !== lastQ) { lastQ = S.round + ":" + S.qi; vSent = null; vFb = null; bjSent = null; bjFb = null; bjSeq = 0; $("ol-bjTiles").removeAttribute("data-m"); hSent = null; $("ol-hlCards").removeAttribute("data-k"); $("ol-fqOpts").removeAttribute("data-k"); answeredQ = -1; pendingAns = null; $("ol-player").value = ""; setMsg("", ""); $("ol-player").disabled = false; $("ol-go").disabled = false; if (!$("ol-room").hidden) $("ol-player").focus({ preventScroll: true }); }
       if (isVaj()) vajMsg();
       if (isBJ() || isSC()) bjMsg();
       var skb = $("ol-skipQ"); skb.hidden = !(isHost && tOff()); skb.textContent = skipArm && Date.now() - skipArm < 3000 ? "Tryck igen för att gå vidare" : (solo ? "Hoppa över frågan (0 poäng)" : "Gå vidare, visa svaren");
