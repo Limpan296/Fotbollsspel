@@ -191,6 +191,43 @@ a.game-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 #view-online.t10-play .topbar, #view-online.t10-play header { display: none; }
 #view-online.t10-play .wrap { padding-top: 12px; }
 #view-online.t10-play .panel { padding: 12px; gap: 8px; }
+/* Spelläge, gäller alla spel: rubrik och ingress göms medan en omgång pågår och svarsfältet ligger högt upp. Då syns fältet
+   ovanför tangentbordet och sidan hoppar inte när man börjar skriva. Nytt spel: lägg in dess "pågår"-behållare i listan nedan
+   och sätt svarsfältet direkt under frågan (se "order" längre ner). */
+#view-femmanalaget:has(#playBox:not([hidden])) header,
+#view-tre-klubbar:has(#t3-playBox:not([hidden])) header,
+#view-online:has(#ol-q:not([hidden]), #ol-reveal:not([hidden])) header { display: none; }
+#view-femmanalaget:has(#playBox:not([hidden])) .wrap,
+#view-tre-klubbar:has(#t3-playBox:not([hidden])) .wrap,
+#view-online:has(#ol-q:not([hidden]), #ol-reveal:not([hidden])) .wrap { padding-top: 12px; }
+#view-tre-klubbar:has(#t3-playBox:not([hidden])) .t3-club,
+#view-online:has(#ol-q:not([hidden])) #ol-clubs .t3-club { min-height: 0; padding: 9px 12px; }
+#view-tre-klubbar:has(#t3-playBox:not([hidden])) .t3-clubs,
+#view-online:has(#ol-q:not([hidden])) #ol-clubs { grid-template-columns: 1fr; gap: 6px; }
+/* Online-spelen med textfält: tiden och fältet direkt under frågan, förklaringar och ledtrådar under */
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-bj:not([hidden]) { display: contents; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-roundLabel { order: 0; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-clubs { order: 1; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-bjTiles { order: 2; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-bjPts { order: 3; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-timer { order: 4; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-form { order: 5; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-msg { order: 6; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-clues { order: 7; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-lpHint,
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-bj > .hint { order: 8; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-sc:not([hidden]) { display: contents; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-scPlayers { order: 1; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-scAsk { order: 2; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-scLast { order: 3; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-scLast { min-height: 0; padding: 9px 12px; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-scAsk { font-size: 1rem; margin: 0; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-scPlayers { margin: 0; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-sc > .row { order: 7; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-scTrail, #ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-scNote { order: 8; }
+#ol-q:not(.t10):has(#ol-form:not([hidden])) > .row,
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-vcount,
+#ol-q:not(.t10):has(#ol-form:not([hidden])) #ol-who { order: 9; }
 .sc-trail { text-align: center; color: var(--muted); margin: 0; font-size: .95rem; overflow-wrap: anywhere; }
 .bj-tiles { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 6px 0; }
 .bj-tile { width: clamp(34px, 11vw, 54px); height: clamp(46px, 14vw, 68px); display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1; background: var(--bg); }
@@ -872,7 +909,7 @@ div.fq-opt.lose { opacity: .75; }
 <script>
 // Tillfälligt gömda spel: de syns inte i spelväljaren, går inte att öppna via länk och ingår inte i Maraton.
 // Koden och datan ligger kvar. Släpp fram ett spel igen genom att ta bort dess namn ur listan.
-window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ","maraton"];
+window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ"];
 </script>
 <script>
 (function () {
@@ -1099,7 +1136,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ","maraton"];
     $("player").value = "";
     if (me.picks.length >= 5) finishTeam();
     show(); renderAll(); startTimer();
-    if (state.phase === "play") { setMsg(skipped ? "Hoppade över. Nästa klubb." : "Tiden gick ut. Nästa klubb.", "err"); $("player").focus(); } else setMsg("", "");
+    if (state.phase === "play") { setMsg(skipped ? "Hoppade över. Nästa klubb." : "Tiden gick ut. Nästa klubb.", "err"); $("player").focus({ preventScroll: true }); } else setMsg("", "");
   }
   $("skip").addEventListener("click", function () { if (state.timerOff && state.phase === "play") onTimeout(true); });
 
@@ -1124,7 +1161,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ","maraton"];
     state.cur = 0; state.sel = 0; state.phase = "play"; state.busy = false;
     $("player").value = ""; setMsg("", "");
     show(); renderAll(); startTimer();
-    $("player").focus();
+    $("player").focus({ preventScroll: true });
   }
 
   $("count").addEventListener("change", buildNames);
@@ -1139,7 +1176,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ","maraton"];
     state.cur += 1; state.phase = "play";
     $("player").value = ""; setMsg("", "");
     show(); renderAll(); startTimer();
-    $("player").focus();
+    $("player").focus({ preventScroll: true });
   });
 
   /* ---------- Uppslagning (data från github.com/salimt/football-datasets) ---------- */
@@ -1333,7 +1370,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ","maraton"];
     $("player").value = ""; setMsg("", "");
     if (me.picks.length >= 5) finishTeam();
     show(); renderAll(); startTimer();
-    if (state.phase === "play") $("player").focus();
+    if (state.phase === "play") $("player").focus({ preventScroll: true });
   });
 
   function finishTeam() {
@@ -1643,7 +1680,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ","maraton"];
     state.cur = 0; state.sel = 0; state.phase = "play";
     $("t3-player").value = ""; setMsg("", "");
     show(); renderAll(); startTimer();
-    $("t3-player").focus();
+    $("t3-player").focus({ preventScroll: true });
   }
 
   $("t3-count").addEventListener("change", buildNames);
@@ -1661,7 +1698,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ","maraton"];
     state.cur += 1; state.phase = "play";
     $("t3-player").value = ""; setMsg("", "");
     show(); renderAll(); startTimer();
-    $("t3-player").focus();
+    $("t3-player").focus({ preventScroll: true });
   });
 
   /* ---------- Timer ---------- */
@@ -1701,7 +1738,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ","maraton"];
     me.picks.push({ id: null, name: skipped ? "Hoppade över" : "Tiden gick ut", pts: 0, clubs: me.sets[me.picks.length], hits: [false, false, false] });
     $("t3-player").value = "";
     advance();
-    if (state.phase === "play") { setMsg(skipped ? "Hoppade över. Nästa fråga." : "Tiden gick ut. Nästa fråga.", "err"); $("t3-player").focus(); } else setMsg("", "");
+    if (state.phase === "play") { setMsg(skipped ? "Hoppade över. Nästa fråga." : "Tiden gick ut. Nästa fråga.", "err"); $("t3-player").focus({ preventScroll: true }); } else setMsg("", "");
   }
   $("t3-skip").addEventListener("click", function () { if (state.timerOff && state.phase === "play") onTimeout(true); });
 
@@ -1738,7 +1775,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ","maraton"];
     me.picks.push({ id: a.id, name: a.name, pts: a.pts, clubs: triple, hits: a.hits });
     $("t3-player").value = "";
     advance();
-    if (state.phase === "play") { setMsg(a.name + ": " + poang(a.pts) + ".", "ok"); $("t3-player").focus(); } else setMsg("", "");
+    if (state.phase === "play") { setMsg(a.name + ": " + poang(a.pts) + ".", "ok"); $("t3-player").focus({ preventScroll: true }); } else setMsg("", "");
   });
 
   /* ---------- Vyer ---------- */
