@@ -492,7 +492,7 @@ div.fq-opt.lose { opacity: .75; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 omgångar · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-spelarkedjan" data-off="#offline-spelarkedjan" data-on="#online-spelarkedjan" data-moff="1–8 spelare på en enhet · två liv" data-mon="2–8 spelare online · två liv · två lägen">
+    <a class="game-card" href="#online-spelarkedjan" data-off="#offline-spelarkedjan" data-on="#online-spelarkedjan" data-moff="1–8 spelare på en enhet · tre liv" data-mon="2–8 spelare online · tre liv · två lägen">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Spelare som är länkade i en kedja" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -504,9 +504,9 @@ div.fq-opt.lose { opacity: .75; }
         <h2>Spelarkedjan</h2>
         <p>Ett känt namn visas och ni turas om att skriva nästa spelare, antingen en lagkamrat eller en vars efternamn börjar på sista bokstaven. Två liv, sist kvar vinner.</p>
       </div>
-      <div class="game-meta"><span class="eyebrow">2–8 spelare online · två liv · två lägen</span><span class="game-go">Spela &rarr;</span></div>
+      <div class="game-meta"><span class="eyebrow">2–8 spelare online · tre liv · två lägen</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-topp10" data-off="#offline-topp10" data-on="#online-topp10" data-moff="1–8 spelare på en enhet · två liv" data-mon="2–8 spelare online · två liv · 40 listor">
+    <a class="game-card" href="#online-topp10" data-off="#offline-topp10" data-on="#online-topp10" data-moff="1–8 spelare på en enhet · tre liv" data-mon="2–8 spelare online · tre liv · 40 listor">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="En topp 10-lista" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -518,7 +518,7 @@ div.fq-opt.lose { opacity: .75; }
         <h2>Topp 10</h2>
         <p>En fråga och en dold topplista, till exempel spelare som har spelat med Manuel Neuer. Ni turas om att skriva en spelare som finns på listan. Fel svar kostar ett liv.</p>
       </div>
-      <div class="game-meta"><span class="eyebrow">2–8 spelare online · två liv · 40 listor</span><span class="game-go">Spela &rarr;</span></div>
+      <div class="game-meta"><span class="eyebrow">2–8 spelare online · tre liv · 40 listor</span><span class="game-go">Spela &rarr;</span></div>
     </a>
     <a class="game-card" href="#online-maraton" data-off="#offline-maraton" data-on="#online-maraton" data-moff="Spela själv · 4 spel · 1–5 frågor per spel" data-mon="2–8 spelare online · 4 spel · 1–5 frågor per spel">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fyra numrerade rutor på en rad" preserveAspectRatio="xMidYMid slice">
@@ -909,7 +909,7 @@ div.fq-opt.lose { opacity: .75; }
 <script>
 // Tillfälligt gömda spel: de syns inte i spelväljaren, går inte att öppna via länk och ingår inte i Maraton.
 // Koden och datan ligger kvar. Släpp fram ett spel igen genom att ta bort dess namn ur listan.
-window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ"];
+window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
 </script>
 <script>
 (function () {
@@ -1974,9 +1974,9 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ"];
     "bokstavsjakten": { title: "Bokstavsjakten", offline: null,
       lede: "Ett känt spelarnamn visas med gömda bokstäver, till exempel R**N**. Under 30 sekunder avslöjas fler och fler. Skriv spelaren så fort du kan: varje sekund som är kvar är en poäng, så svarar du efter 3 sekunder får du 27. Du kan gissa flera gånger. Alla som svarar rätt får poäng efter sin egen tid. Spela själv eller skapa en onlinematch med upp till 8 spelare." },
     "spelarkedjan": { title: "Spelarkedjan", offline: null,
-      lede: "Ett känt namn visas och ni turas om att skriva nästa spelare. Värden väljer läge: Lagkamrater (man ska ha spelat med föregående spelare i samma klubb samtidigt) eller Sista bokstaven (efternamnet ska börja på sista bokstaven i föregående namn). Ingen får användas två gånger. Alla har två liv och förlorar ett om tiden går ut eller om man passar. Värden kan välja bort timern. Sist kvar med liv vinner." },
+      lede: "Ett känt namn visas och ni turas om att skriva nästa spelare. Värden väljer läge: Lagkamrater (man ska ha spelat med föregående spelare i samma klubb samtidigt) eller Sista bokstaven (efternamnet ska börja på sista bokstaven i föregående namn). Ingen får användas två gånger. Alla har tre liv och förlorar ett om tiden går ut eller om man passar. Värden kan välja bort timern. Sist kvar med liv vinner." },
     "topp10": { title: "Topp 10", offline: null,
-      lede: "Ni får en fråga med en dold topp 10-lista, till exempel spelare som har spelat med Manuel Neuer eller flest mål i Champions League. Ni turas om att skriva en spelare. Finns spelaren på listan avslöjas platsen (1 är mest, 10 är tionde mest). Finns hen inte på listan, går tiden ut eller man passar förlorar man ett liv. Är listan full kommer en ny. Alla har två liv och sist kvar vinner." },
+      lede: "Ni får en fråga med en dold topp 10-lista, till exempel spelare som har spelat med Manuel Neuer eller flest mål i Champions League. Ni turas om att skriva en spelare. Finns spelaren på listan avslöjas platsen (1 är mest, 10 är tionde mest). Finns hen inte på listan, går tiden ut eller man passar förlorar man ett liv. Är listan full kommer en ny. Alla har tre liv och sist kvar vinner." },
     "vem-ar-jag": { title: "Vem är jag?", offline: null,
       lede: "Läs ledtrådarna och gissa vilken fotbollsspelare det är. Rätt svar på första ledtråden ger 10 poäng, sedan 8, 6, 4 och 2. Alla ser samma ledtråd samtidigt och en ny kommer var " + Math.round(CLUE_MS / 1000) + ":e sekund. Du kan svara en gång per ledtråd. Du kan spela själv eller skapa en onlinematch med upp till 8 spelare." }
   };
@@ -2690,7 +2690,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ"];
       start = { id: sid, name: FS.DB.players[piOf(sid)][1], by: null, club: null }; recent = [sid].concat(recent);
     }
     try { localStorage.setItem("spelarkedjan-recent-" + mode, JSON.stringify(recent.slice(0, 60))); } catch (e2) { /* ignore */ }
-    var lives = {}; on.forEach(function (p) { lives[p] = 2; });
+    var lives = {}; on.forEach(function (p) { lives[p] = 3; });
     var timer = S.timerOff !== true;
     S.sc = { mode: mode, timer: timer, chain: [start], order: on, turn: on[0], lives: lives, out: [], goals: {}, note: scName(on[0]) + " börjar!", winner: null, place: [] };
     scSeen = {}; S.qi = 0; S.phase = "q"; S.deadline = scDeadline(); S.solved = {}; S.ready = {};
@@ -2767,7 +2767,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ"];
     S.sc.usedQ = (S.sc.usedQ || []).concat([q.id]); S.sc.qno = (S.sc.qno || 0) + 1;
   }
   function t10Begin(on) {
-    var lives = {}; on.forEach(function (p) { lives[p] = 2; });
+    var lives = {}; on.forEach(function (p) { lives[p] = 3; });
     S.sc = { mode: "topp10", timer: S.timerOff !== true, chain: [], order: on, turn: on[0], lives: lives, out: [], goals: {}, note: scName(on[0]) + " börjar!", winner: null, place: [], usedQ: [], qno: 0, done: 0 };
     t10Load(t10Pick());
     scSeen = {}; S.qi = 0; S.phase = "q"; S.deadline = scDeadline(); S.solved = {}; S.ready = {};
@@ -3363,7 +3363,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ"];
   }
   function scFresh(sc) {   // inget har hänt än i matchen
     var any = sc.mode === "topp10" ? sc.chain.length > 0 : sc.chain.length > 1;
-    return !any && sc.order.every(function (p) { return sc.lives[p] === 2; });
+    return !any && sc.order.every(function (p) { return sc.lives[p] === 3; });
   }
   function scDrawing() {
     var sc = S && S.sc;
@@ -3415,7 +3415,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ"];
       var lv = sc.lives[pid] || 0, li = el("li", "sc-p" + (pid === sc.turn ? " turn" : "") + (lv <= 0 ? " out" : ""));
       li.appendChild(el("span", "n", p.name + (pid === me.pid ? duTag() : "")));
       var h = el("span", "sc-h"); h.setAttribute("aria-label", lv + " liv kvar");
-      for (var i = 0; i < 2; i++) h.appendChild(el("span", i < lv ? "on" : "off", "\u2665"));
+      for (var i = 0; i < 3; i++) h.appendChild(el("span", i < lv ? "on" : "off", "\u2665"));
       li.appendChild(h); ul.appendChild(li);
     });
     var tp = byp[sc.turn], mineTurn = sc.turn === me.pid, last = sc.chain[sc.chain.length - 1];
