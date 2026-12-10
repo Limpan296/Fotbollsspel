@@ -870,6 +870,11 @@ div.fq-opt.lose { opacity: .75; }
 </div>
 
 <script>
+// Tillfälligt gömda spel: de syns inte i spelväljaren, går inte att öppna via länk och ingår inte i Maraton.
+// Koden och datan ligger kvar. Släpp fram ett spel igen genom att ta bort dess namn ur listan.
+window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ"];
+</script>
+<script>
 (function () {
   var CLUBS = ["Manchester United","Manchester City","Liverpool","Chelsea","Arsenal","Tottenham Hotspur",
     "Newcastle United","Everton","West Ham United","Aston Villa","Leicester City","Leeds United",
@@ -1924,7 +1929,7 @@ div.fq-opt.lose { opacity: .75; }
     "hogre-lagre": { title: "Högre eller lägre?", offline: null,
       lede: "Två kända spelare och en statistikfråga. Klicka på den du tror har det högsta värdet. Du har 30 sekunder, ett rätt svar ger en poäng och efteråt ser ni de verkliga siffrorna. Spela själv eller skapa en onlinematch med upp till 8 spelare." },
     "maraton": { title: "Maraton", offline: null,
-      lede: "En omgång av varje spel i en följd: Femmanalaget, Tre klubbar, Vem är jag? och Högre eller lägre?. Värden väljer 1–5 frågor per spel. Samma regler som i de vanliga spelen och poängen räknas ihop till en totalställning. Alla klickar Redo mellan frågorna och mellan spelen. Spela själv eller skapa en onlinematch med upp till 8 spelare." },
+      lede: "En omgång av varje spel i en följd: Femmanalaget, Tre klubbar och Vem är jag?. Värden väljer 1–5 frågor per spel. Samma regler som i de vanliga spelen och poängen räknas ihop till en totalställning. Alla klickar Redo mellan frågorna och mellan spelen. Spela själv eller skapa en onlinematch med upp till 8 spelare." },
     "fyra-alternativ": { title: "Fyra alternativ", offline: null,
       lede: "Fem blandade frågor om fotbollens historia och fakta, med fyra svarsalternativ. Du har 30 sekunder per fråga och ett rätt svar ger en poäng. Alla frågor kommer från ett färdigt bibliotek, så ingen internetkälla behövs under spelet. Spela själv eller skapa en onlinematch med upp till 8 spelare." },
     "lagprocenten": { title: "Lågprocenten", offline: null,
@@ -1943,7 +1948,7 @@ div.fq-opt.lose { opacity: .75; }
   var mine = [], usedPrior = [], myRound = 0, answeredQ = -1, lastQ = -1, pendingAns = null, selPid = null;
   var starting = false, localReady = "", lastReadyResend = 0;
   var vajPool = null, vajQs = [], vg = {}, vSent = null, vFb = null, lastGuessSend = 0, idIndex = null;
-  var FQ = "fyra-alternativ", MAR = "maraton", FEM = "femmanalaget", TRE = "tre-klubbar", STAGES = [FEM, TRE, VAJ, HL], roundG = null;
+  var FQ = "fyra-alternativ", MAR = "maraton", FEM = "femmanalaget", TRE = "tre-klubbar", STAGES = [FEM, TRE, VAJ, HL].filter(function (g) { return (window.FS_HIDDEN || []).indexOf(g) < 0; }), roundG = null;
   function cg() { return (S && S.game === MAR) ? STAGES[S.stage] : gameKey; }   // spelet som pågår just nu (i Maraton byts det per omgång)
   function isMar() { return gameKey === MAR; }
   function isVaj() { return cg() === VAJ; }
@@ -2240,7 +2245,7 @@ div.fq-opt.lose { opacity: .75; }
   }
   // Byt spel men behåll lobbyn och spelarna. Allt nollställs som vid en ny match (poäng, omgång, nivå), spelarna får klicka Redo igen.
   function hostSwitchGame(g) {
-    if (!isHost || solo || !S || S.phase !== "final" || !GAMES[g] || g === S.game) return;
+    if (!isHost || solo || !S || S.phase !== "final" || !GAMES[g] || (window.FS_HIDDEN || []).indexOf(g) >= 0 || g === S.game) return;
     if (S.game === MAR && S.stage !== STAGES.length - 1) return;     // mitt i en Maraton byter man inte spel
     gameKey = g; S.game = g;
     S.level = g === FQ ? "blandad" : "latt";
@@ -3490,7 +3495,7 @@ div.fq-opt.lose { opacity: .75; }
     parent.insertBefore(box, before);
     var row = $("ol-switchBtns"); clear(row);
     Object.keys(GAMES).forEach(function (k) {
-      if (k === S.game) return;
+      if (k === S.game || (window.FS_HIDDEN || []).indexOf(k) >= 0) return;
       var b = el("button", "ghost", GAMES[k].title.replace(/ online$/, ""));
       b.type = "button"; b.disabled = !isHost;
       b.addEventListener("click", function () { hostSwitchGame(k); });
@@ -3858,7 +3863,7 @@ div.fq-opt.lose { opacity: .75; }
     if (n === "online-ga-med") {
       if (net) leave();
       joinView();
-    } else if (n.indexOf("online-") === 0 && GAMES[n.slice(7)]) {
+    } else if (n.indexOf("online-") === 0 && GAMES[n.slice(7)] && (window.FS_HIDDEN || []).indexOf(n.slice(7)) < 0) {
       var g = n.slice(7);
       if (net && gameKey !== g) leave();
       gameKey = g; configure();
@@ -3873,7 +3878,18 @@ div.fq-opt.lose { opacity: .75; }
   // Enkel hash-router: #femmanalaget visar spelet, allt annat visar startsidan.
   // Nytt spel: lägg till ett kort i #home och en vy med id "view-<namn>".
   var views = ["femmanalaget", "tre-klubbar", "online"];
-  var GAMEKEYS = "femmanalaget|tre-klubbar|vem-ar-jag|hogre-lagre|fyra-alternativ|lagprocenten|bokstavsjakten|spelarkedjan|topp10|maraton";
+  var HID = window.FS_HIDDEN || [];
+  var GAMEKEYS = "femmanalaget|tre-klubbar|vem-ar-jag|hogre-lagre|fyra-alternativ|lagprocenten|bokstavsjakten|spelarkedjan|topp10|maraton".split("|").filter(function (g) { return HID.indexOf(g) < 0; }).join("|");
+  // gömda spel: ta bort kortet och räkna om "4 spel" på Maraton-kortet
+  Array.prototype.slice.call(document.querySelectorAll("#games a.game-card")).forEach(function (a) {
+    var key = (a.getAttribute("data-on") || "").replace(/^#online-/, "");
+    if (HID.indexOf(key) >= 0) a.parentNode.removeChild(a);
+    else if (key === "maraton") {
+      var n = 4 - HID.filter(function (g) { return g === "hogre-lagre"; }).length;
+      ["data-moff", "data-mon"].forEach(function (at) { a.setAttribute(at, (a.getAttribute(at) || "").replace("4 spel", n + " spel")); });
+      var e = a.querySelector(".eyebrow"); if (e) e.textContent = e.textContent.replace("4 spel", n + " spel");
+    }
+  });
   var $ = function (id) { return document.getElementById(id); };
   // Adresser: #offline och #online visar spelvalet för respektive läge. #offline-<spel> öppnar ett spel som spelas själv på en enhet
   // (samma vy som #online-<spel>, men utan skapa/gå med). Spelen och onlinelogiken är oförändrade.
