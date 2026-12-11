@@ -520,7 +520,7 @@ div.fq-opt.lose { opacity: .75; }
       </div>
       <div class="game-meta"><span class="eyebrow">2–8 spelare online · tre liv · två lägen</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-topp10" data-off="#offline-topp10" data-on="#online-topp10" data-moff="1–8 spelare på en enhet · tre liv" data-mon="2–8 spelare online · tre liv · 40 listor">
+    <a class="game-card" href="#online-topp10" data-off="#offline-topp10" data-on="#online-topp10" data-moff="1–8 spelare på en enhet · tre liv" data-mon="2–8 spelare online · tre liv · 90+ listor">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="En topp 10-lista" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -532,7 +532,7 @@ div.fq-opt.lose { opacity: .75; }
         <h2>Topp 10</h2>
         <p>En fråga och en dold topplista, till exempel spelare som har spelat med Manuel Neuer. Ni turas om att skriva en spelare som finns på listan. Fel svar kostar ett liv.</p>
       </div>
-      <div class="game-meta"><span class="eyebrow">2–8 spelare online · tre liv · 40 listor</span><span class="game-go">Spela &rarr;</span></div>
+      <div class="game-meta"><span class="eyebrow">2–8 spelare online · tre liv · 90+ listor</span><span class="game-go">Spela &rarr;</span></div>
     </a>
     <a class="game-card" href="#online-maraton" data-off="#offline-maraton" data-on="#online-maraton" data-moff="Spela själv · 4 spel · 1–5 frågor per spel" data-mon="2–8 spelare online · 4 spel · 1–5 frågor per spel">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fyra numrerade rutor på en rad" preserveAspectRatio="xMidYMid slice">
@@ -2455,13 +2455,16 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     if (!q.idx) { q.idx = []; q.ids.forEach(function (id) { var pi = piOf(id); if (pi != null) q.idx.push(pi); }); }
     return q.idx;
   }
+  var UNSHARE = { "klubb": 0.35, "klubb-pos": 0.15, "land-liga": 0.15, "land-klubb": 0.10, "par": 0.10, "land-liga-pos": 0.06, "liga-pos": 0.04, "svar": 0.05 };   // hur ofta varje frågetyp dras
   function pickUN() {
     var rec = [];
     try { rec = JSON.parse(localStorage.getItem("unika-recent") || "[]"); if (!Array.isArray(rec)) rec = []; } catch (e) { rec = []; }
     var out = [], used = {}, kinds = {}, n = qn(), i;
     for (i = 0; i < n; i++) {
       var c = unPool.list.filter(function (q) { return !used[q.i]; });
-      var w = c.map(function (q) { var r = rec.indexOf(q.i); return (kinds[q.k] ? 0.25 : 1) * (r < 0 ? 1 : Math.max(0.03, Math.pow(Math.min(1, (r + 1) / 150), 1.5))); });
+      var cntK = {};
+      c.forEach(function (q) { cntK[q.k] = (cntK[q.k] || 0) + 1; });
+      var w = c.map(function (q) { var r = rec.indexOf(q.i); return (UNSHARE[q.k] || 0.05) / cntK[q.k] * (kinds[q.k] ? 0.25 : 1) * (r < 0 ? 1 : Math.max(0.03, Math.pow(Math.min(1, (r + 1) / 150), 1.5))); });
       var x = Math.random() * w.reduce(function (a, b) { return a + b; }, 0), j = 0;
       while (j < c.length - 1 && x >= w[j]) { x -= w[j]; j++; }
       var q2 = c[j]; used[q2.i] = 1; kinds[q2.k] = 1;
