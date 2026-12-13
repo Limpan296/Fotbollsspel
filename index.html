@@ -2515,7 +2515,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     var n = qn(), used = {}, out = [], i;
     for (i = 0; i < n; i++) {
       var c = lpsPool.list.filter(function (r) { return !used[r.id]; });
-      var w = c.map(function (r, k) { var rr = rec.indexOf(r.id); return (1 + Math.sqrt(c.length - k) / 6) * (rr < 0 ? 1 : Math.max(0.03, Math.pow(Math.min(1, (rr + 1) / 150), 1.5))); });   // lista sorterad efter kändhet
+      var w = c.map(function (r) { var rr = rec.indexOf(r.id); return (rr < 0 ? 1 : Math.max(0.03, Math.pow(Math.min(1, (rr + 1) / 150), 1.5))); });
       var x = Math.random() * w.reduce(function (a, b) { return a + b; }, 0), j = 0;
       while (j < c.length - 1 && x >= w[j]) { x -= w[j]; j++; }
       var r2 = c[j]; used[r2.id] = 1;
