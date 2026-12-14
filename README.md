@@ -8,12 +8,17 @@ Det är en helt statisk sida: inga servrar, inga konton och inga nycklar behövs
 
 | Fil | Vad |
 |---|---|
-| `index.html` | Hela sidan: startsida, Femmanalaget, Tre klubbar, Vem är jag?, Högre eller lägre?, Fyra alternativ och Lågprocenten |
+| `index.html` | Hela sidan: startsida, Femmanalaget, Tre klubbar, Vem är jag?, Högre eller lägre?, Fyra alternativ, Lågprocenten, Unika svaret, Bokstavsjakten, Spelarkedjan, Topp 10 och Maraton |
 | `config.js` | Inställningar för onlineläget (Supabase-adress och nyckel) |
 | `hogrelagre.json` | Statistik till Högre eller lägre? (34 kategorier för kända spelare) |
 | `vemarjag.json` | Ledtrådar till Vem är jag? (900 frågor, byggda ur samma data) |
 | `fyra-alternativ.json` | Frågebibliotek till Fyra alternativ (9 103 frågor i 11 kategorier) |
+| `langd.json` | Längd i cm per spelare till läget "Längd" i Femmanalaget. Byggs med `uppdatera-data/build_langd.py` |
+| `kanda.json` | Kända enordsnamn till Bokstavsjakten. Byggs med `uppdatera-data/build_kanda.py` |
+| `topp10.json` | 94 handplockade topplistor till Topp 10. Byggs med `uppdatera-data/build_topp10.py` (och `build_topp10_lib.py`) |
+| `kedja.json` | Vilka spelare som spelat i samma klubb samtidigt, till Spelarkedjan. Byggs med `uppdatera-data/build_kedja.py` |
 | `mal.json` | Antal mål per spelare (klubblag, från 2000/01) till läget "Antal mål" i Femmanalaget. Byggs med `uppdatera-data/build_mal.py` |
+| `unik.json` | Frågor till Unika svaret, byggs med `uppdatera-data/build_unik.py`. |
 | `lagprocenten.json` | Lag (54 klubbar, 45 länder) med spelare och kändhetspoäng 1–100 till Lågprocenten. Byggs med `uppdatera-data/build_lagprocenten.py` |
 | `fragor_wikidata.json` | Valfri. Extra frågor från Wikidata, byggs med `uppdatera-data/build_wikidata.py` |
 | `supabase/rekord.sql` | SQL som skapar rekordtabellen i Supabase (kör en gång, se Rekord) |
@@ -69,13 +74,32 @@ Bra att veta:
 
 Skriptet hämtar de CSV-filer som behövs från GitHub, räknar unika seniorklubbar per spelare och skriver en ny `players.json` i mappen. Kör sedan `python3 uppdatera-data/build_vemarjag.py players.json .` för att bygga om ledtrådarna (`vemarjag.json`) och `python3 uppdatera-data/build_hogrelagre.py players.json .` för statistiken (`hogrelagre.json`). Ladda sedan upp de nya filerna. Hela körningen tar några minuter (transferfilen är ca 80 MB). Bara Python 3 behövs, inga extra paket.
 
+## Uppdatera all data (ett kommando eller en knapp i GitHub)
+
+`uppdatera-data/uppdatera.py` bygger om alla JSON-filer i rätt ordning, kontrollerar dem (giltig JSON, inte tom, inte plötsligt mycket mindre än förra gången) och ersätter de gamla filerna först när allt är godkänt.
+
+**I GitHub (funkar från mobilen):** Actions > "Uppdatera spel-data" > Run workflow. Välj "alla" (eller några delar). Utan "publicera" blir det en provkörning och en zip att ladda ner under körningen (Artifacts). Med "publicera" sparas filerna direkt i repot. Den körs också automatiskt den 1:a varje månad och sparar då i repot. Tar ungefär 5–10 minuter.
+
+**På din dator:**
+
+    python3 uppdatera-data/uppdatera.py --data /sökväg/till/datalake/transfermarkt            (provkörning)
+    python3 uppdatera-data/uppdatera.py --data /sökväg/till/datalake/transfermarkt --skriv    (spara)
+
+Frågorna skapas av skripten ur datan. Nya Topp 10-listor lägger du till i `build_topp10.py`.
+
 ## Datakälla och villkor
 
 Spelardatan kommer från https://github.com/salimt/football-datasets, som i sin tur bygger på Transfermarkt. Repot har ingen licensfil. Det är fint att dela med kollegor, men kolla villkoren innan du publicerar det brett eller tjänar pengar på det.
 
 ## Ledtrådarna i Vem är jag?
 
-Alla uppgifter kommer ur datasetet: födelseland eller medborgarskap, antal unika seniorklubbar, position, fot, klubbar, klubbarnas länder, nuvarande eller senaste klubb, landskamper och födelseår. Titlar och utmärkelser finns inte i datasetet och används därför inte. Varje fråga kontrolleras mot hela datasetet så att bara en spelare passar på alla ledtrådar. Klubbland saknas för en del små klubbar, och då nämns bara de länder som är kända. Landskamper är avrundade nedåt, till exempel "minst 80".
+Ledtrådarna är blandade och byggs av `uppdatera-data/build_vemarjag2.py` (den gamla `build_vemarjag.py` finns kvar, och den nya använder delar av den). Allt kommer ur datasetet (Transfermarkt): födelseort och år, seniordebut (säsong), lagkamrater, utlåningar, ligor (Premier League, La Liga m.fl.), matcher i Champions League, mål, assist och nollor sedan 2000/01, bästa ligasäsong, röda kort, marknadsvärde, övergångssumma, landslagsdebut, när spelaren lade av, klubbar, klubbarnas länder, position, fot och längd.
+
+Ledtråd 1 (10 p) är en svårare uppgift som slumpas från ungefär ett dussin typer, ledtråd 2 och 3 är medelsvåra, ledtråd 4 listar kända klubbar, och ledtråd 5 (2 p) är nästan en gåva med land, nuvarande eller senaste klubb, landskamper och ibland kända lagkamrater. Varje spelare har två olika frågor, och varje fråga kontrolleras mot hela datasetet så att bara en spelare passar på alla fem ledtrådar. Siffror är avrundade nedåt ("minst 80 landskamper"). Titlar och utmärkelser finns inte i datasetet och används därför inte. Så bygger du om filen:
+
+```
+python3 uppdatera-data/build_vemarjag2.py players.json . --local <mapp med datalake/transfermarkt>
+```
 
 ## Statistiken i Högre eller lägre?
 
@@ -93,16 +117,44 @@ När en omgång är klar (och efter sista spelet i en Maraton) visar slutskärme
 ### Antal omgångar
 I lobbyn väljer värden **antal omgångar (1–5)** för Tre klubbar, Vem är jag?, Högre eller lägre? och Fyra alternativ, både online och när man spelar själv. De andra spelarna ser valet men kan inte ändra det. Standard är 5. Femmanalaget är alltid en omgång med fem lag. I Maraton gäller valet frågor per spel (som förut). Offline-läget för Tre klubbar och Femmanalaget (turas om på en enhet) har sina egna inställningar.
 
+## Namn och klubblottning
+
+- **Enordssvar:** man kan inte chansa på bara "José" eller "Gomez". Ett enda ord godkänns bara om det pekar ut en spelare tydligt: spelaren har ett enda namn (Neymar), ordet finns i högst två spelares namn (Zlatan, Mbappé), eller ordet inte är generellt (högst 70 spelare med det) och spelaren är tydligt mest känd av dem (Kane, Rooney, Salah). Annars svarar spelet "för vagt, skriv förnamn och efternamn". Stavfel och smeknamn ("Mo Salah") tolereras som förut. Konstanterna `NAME_COMMON_MAX`, `NAME_DOMINANCE` och `NAME_MIN_FAME` i `index.html` styr det. Gäller alla spel där man skriver en spelare, även Vem är jag?.
+- **Klubblottning:** varje klubb får en "färskhet" efter hur länge sedan den lottades (minnet sparas per webbläsare, 120 klubbar bakåt). Nyss lottade klubbar får mycket låg chans, äldre klubbar växer tillbaka gradvis. Mindre kända klubbar lottas sällan: Femmanalaget 45 % storklubbar, 40 % stora klubbar, 15 % övriga (Tre klubbar 45/45/10). Lågprocenten använder samma färskhetsprincip. Minnet ligger i värdens webbläsare, så byter ni värd får den nya värden en egen historik.
+
 ## Lägen i Femmanalaget
 
 När man öppnar Femmanalaget väljer man först läge. Varje läge har en beskrivning, och i startvyn finns knappen "Byt läge".
 
 - **Klubbar:** ett poäng för varje seniorklubb spelaren har representerat (som förut).
 - **Antal mål:** lika många poäng som spelaren har gjort mål, för alla klubbar tillsammans. Mål i klubblag räknas från säsongen 2000/01 (så långt Transfermarkt-datan går), landslagsmål ingår inte. Datan ligger i `mal.json`.
+- **Längd:** lika många poäng som spelaren är lång i centimeter (en 200 cm lång målvakt ger 200). Spelare utan registrerad längd ger 0, och längder under 150 eller över 215 cm bedöms som fel och tas bort. Cirka 83 % av spelarna har en längd. Datan ligger i `langd.json`.
 
 Online väljer värden läge i lobbyn (och igen efter en omgång), gästerna ser valet. Värdens webbläsare räknar om poängen ur sin egen data och kontrollerar att spelaren spelat i klubben, så ett påhittat poängvärde godtas inte. Rekorden sparas separat per läge. I Maraton är Femmanalaget alltid klubbläget.
 
 **Lägga till ett nytt läge:** i `index.html`, leta efter `FEM_MODES`. Lägg till ett objekt (namn, beskrivning, `pts(svar)` som räknar poängen, `unit` för enheten, valfri `load()` för extra data, `recGame` och `best`) och lägg dess id i `FEM_ORDER`. Lägesväljaren, beskrivningen, offline, online och rekord bygger på registret. Nytt rekordspel kräver också en rad i `submit_result` i `rekord.sql` (se raden för `femmanalaget-mal`) och en omkörning av filen.
+
+## Lågprocenten, läget Spelare
+
+Lågprocenten har två lägen som värden (eller du själv i ensamläget) väljer i lobbyn: **Klubb eller land** (som tidigare) och **Spelare**. I Spelare-läget visas en känd spelare och du skriver en klubb han har spelat i. Poängen (1–100) räknas ur tre saker: hur okänd klubben är (hur få kända spelare som har spelat där), hur få matcher spelaren gjorde där, och hur längesedan han lämnade klubben. Ett svar i storklubben där han spelade i tio år ger några få poäng, en kort utlåning till en liten klubb för många år sedan kan ge över 80. Fel eller saknad klubb ger 0.
+
+- **Data:** `lpspelare.json` (cirka 250 världsstjärnor: en handplockad lista `CURATED` överst i skriptet plus alla med mycket högt marknadsvärde, minst två klubbar) byggs av `uppdatera-data/build_lpspelare.py`. Lägg till fler spelare genom att skriva deras namn i `CURATED` (namn som saknas i datan skrivs ut när skriptet körs). Vikterna står överst i skriptet (`W_OBSC`, `W_FEW`, `W_OLD`, `STRETCH`). Ungdoms- och akademilag filtreras bort med `JUNK`.
+- **Klubbnamn:** Det går att skriva klubben utan lagtyp (FC, AC ...), med liten bokstav, med små stavfel och med några smeknamn (Man Utd, Barca, Juve, Spurs, Wolves). Är namnet för kort eller passar flera av spelarens klubbar ("Real") ber spelet om hela namnet.
+- **Rekord:** Spelare-läget har ingen rekordlista, eftersom databasens poänggräns (`rekord.sql`) är gjord för det andra läget.
+- Byggs med `uppdatera.py` (steget `lpspelare`, efter `players`).
+
+## Unika svaret (bara online, 2–8 spelare)
+
+Alla får samma fråga, till exempel "Nämn en spelare som har spelat i både Fiorentina och Juventus" eller "Nämn en spelare från Senegal som har spelat i Ligue 1". Alla skriver en spelare som passar, och sedan visas svaren tillsammans.
+
+- **Poäng:** unikt svar +3, svar som någon annan också skrivit −1 var, ogiltigt svar eller inget svar 0. Poängen kan alltså bli negativ.
+- **Omgångar och tid:** värden väljer 1–5 omgångar och "Med timer" (20 sekunder) eller "Utan timer" före start.
+- **Kontroll:** värden kontrollerar att spelaren finns bland dem som passar frågan i `unik.json`. Det är namnet som räknas, så "Ronaldo" och "Cristiano Ronaldo" blir samma svar.
+- **Frågorna:** `unik.json` (cirka 320 frågor) byggs av `uppdatera-data/build_unik.py` ur Transfermarkt-datan. De flesta frågor gäller bara stora klubbar, ligor och länder så att de blir enkla: en spelare i en storklubb (35 %), storklubb och position, land och liga, land och klubb, spelare i två storklubbar, och några med både land, liga och position. Cirka 5 % är svårare frågor med mindre klubbar. Varje fråga har många kända spelare och minst fem eller sex riktigt kända, så det finns ett uppenbart svar men också många andra att hitta på. Hur ofta varje typ dras styrs av `UNSHARE` i `index.html`, och vilka klubbar och länder som räknas som stora står överst i `build_unik.py` (`BIGC`, `BIGL`, `BIGN`). Byt `--seed` för en annan uppsättning.
+- **Ingen rekordlista** för det här spelet.
+- **Bara online:** Spelet går inte att spela ensamt, så kortet göms i Offline-läget. Det styrs av attributet `data-online-only="1"` på kortet och listan `ONLINE_ONLY` i routern i `index.html`. Nya spel som bara fungerar online gör du likadant.
+- **Fritext** ("nämn något man ser på en match") finns inte än. Det kräver en mänsklig bedömare eftersom spelet inte kan avgöra vad som är samma svar.
+- Bygg om frågorna med `uppdatera.py` (steget `unik`) eller kör `build_unik.py` själv. Det körs efter `lagprocenten`.
 
 ## Lågprocenten
 Du får en storklubb eller ett land. Skriv en spelare som har spelat för laget: ju mindre känd spelaren är, desto fler poäng (1–100). Zlatan på Sverige ger 1 poäng, en bortglömd reserv kan ge 90. Ett svar per omgång, 30 sekunder, fel lag ger 0. Spelas solo eller online (2–8 spelare), värden väljer antal omgångar (1–5), och rekord sparas som i övriga spel (kör om `supabase/rekord.sql` en gång). Spelet ingår inte i Maraton.
@@ -115,9 +167,45 @@ Alla svar kontrolleras mot Transfermarkt-datan: spelaren måste finnas bland dem
 2. landskamper och landslagsmål (bara A-landslag),
 3. matchminuter i Champions League, Europa League och de fem stora ligorna, vägda efter klubbens storlek,
 4. mål och assist på samma scener (väger lite för försvarare och inget för målvakter).
-Antal klubbar eller landskamper används alltså aldrig ensamt. Riktigt hög nivå på en enskild signal (en ung stjärna, en landslagsveteran) lyfter indexet. Poängen sätts sedan efter rang bland alla som har spelat för just det laget, blandat med spelarens absoluta kändhet: mest känd i laget = 1, minst känd = 100.
+Antal klubbar eller landskamper används alltså aldrig ensamt. Riktigt hög nivå på en enskild signal (en ung stjärna, en landslagsveteran) lyfter indexet. Indexet justeras sedan efter närhet i tiden: aktiva spelare, särskilt unga talanger som just kommit upp (Max Dowman på Arsenal), räknas som mer kända än deras tunna data säger, och spelare som slutade för länge sedan räknas som mindre kända (de ger mer poäng). Stjärnor påverkas knappt, så Henry och Saka ligger kvar nära 1. Justeringen styrs av `recency_adjust` i skriptet.
+Poängen sätts sedan efter rang bland alla som har spelat för just det laget, blandat med spelarens absoluta kändhet: mest känd i laget = 1, minst känd = 100.
 
 Det är en uppskattning, inte en sanning. Datan har inga uppgifter om tiden före år 2000 (minuter) eller 2004 (marknadsvärde), så äldre legender får något högre poäng än de borde, och spelare som saknas i Transfermarkt-datasetet (till exempel några svenska landslagsspelare) går inte att svara med. Köra om skriptet efter en datauppdatering: `python3 build_lagprocenten.py .. --players ../players.json` (eller `--local mapp`), och lägg `lagprocenten.json` bredvid `index.html`. `--explain "namn"` visar underlagen för en spelare.
+
+## Bokstavsjakten
+
+Ett känt spelarnamn visas med gömda bokstäver (till exempel `R**N**`). Första bokstaven syns alltid, och under 30 sekunder avslöjas fler. En bokstav är gömd tills tiden är slut. Varje sekund som är kvar vid rätt svar är en poäng (svar efter 3 sekunder ger 27, max 30). Man får gissa flera gånger, och efter ett fel är det en kort paus. Stavfel på längre namn går bra, och man kan skriva hela namnet ("Wayne Rooney"). Värdens enhet håller ordet hemligt och rättar, så ingen kan fuska. Orden ligger i `kanda.json` (cirka 160 välkända spelare med ett känt namn). Listan byggs med `uppdatera-data/build_kanda.py` och kan redigeras för hand: raderna är `[ORD, spelar-id, fullt namn, känd-index]`. Kör om SQL-filen så att rekord för spelet godkänns.
+
+## Timer av eller på
+
+Före matchen kan värden välja "Med timer" eller "Utan timer" i Femmanalaget, Tre klubbar, Högre eller lägre, Fyra alternativ, Lågprocenten, Spelarkedjan och Topp 10, och i offlineläget (samma enhet) i Femmanalaget och Tre klubbar. Utan timer finns ingen tidsgräns, och man kan hoppa över en fråga (0 poäng). Online är det värden som kan gå vidare om någon fastnar, och i sololäge är knappen "Hoppa över frågan". Utan timer sparas inga rekord. Spelen som bygger på tid (Bokstavsjakten och Vem är jag?) och Maraton har ingen timerinställning. I Spelarkedjan är tiden 20 sekunder per tur, och utan timer kan man passa i stället.
+
+## Spelarkedjan
+
+Bara online (2–8 spelare). Ett känt namn visas och spelarna turas om att skriva nästa spelare. Alla har tre liv, och ett liv förloras när tiden går ut eller när man passar (knappen "Passa" kräver två tryck så att man inte passar av misstag). Fel namn eller fel spelare ger ett meddelande och man får gissa igen. Ingen får användas två gånger. Sist kvar med liv vinner, och efter matchen kan man spela igen eller byta spel. Inga rekord och inget val av antal omgångar. Värden håller kedjan och rättar.
+
+**Lottning av vem som börjar.** I Spelarkedjan och Topp 10 lottar värden vem som börjar när matchen startar. Alla ser en tärning och en roulette som hoppar mellan spelarkorten, saktar in och stannar på en spelare, och sedan visas till exempel "Linus börjar!". Under lottningen (cirka 4 sekunder) går det inte att svara, och tiden för första turen startar när den är klar.
+
+Värden väljer före matchen:
+
+- **Läge.** *Lagkamrater*: man ska ha spelat med föregående spelare i samma seniorklubb minst 6 månader samtidigt (lån räknas, ungdoms-, B-lag och landslag räknas inte). *Sista bokstaven*: efternamnet ska börja på sista bokstaven i föregående spelares efternamn (Zlatan, Nedved, Dida, Anelka). Man kan skriva förnamn och efternamn eller bara efternamn. Efternamnet är sista ordet utan Jr/Junior, och för namn som "van Dijk" går både V och D. Å, ä, é och liknande räknas som vanliga bokstäver. I det läget räknas alla spelare i datan, och startnamnen kommer från `kanda.json`.
+- **Timer.** Med timer är det 20 sekunder per tur. Utan timer finns ingen tidsgräns, och den som inte kan svara kan passa. Om den som står på tur lämnar matchen utan timer förlorar den personen ett liv direkt.
+
+Lagkamratläget använder `kedja.json`. Datasetets egen lagkamratlista är för tunn (Zlatan har bara 6 lagkamrater där), så perioderna räknas ur övergångshistoriken. Spelarna där är de med marknadsvärde över 1 miljon euro eller minst 40 landskamper, ungefär 19 000 stycken. Bygg om filen med `python3 uppdatera-data/build_kedja.py players.json . --local <mapp med datalake/transfermarkt>`.
+
+## Topp 10
+
+Bara online (2–8 spelare). Spelet visar en fråga med en dold topp 10-lista, till exempel "Spelare som har spelat med Manuel Neuer" eller "Flest mål i Champions League". Spelarna turas om att skriva en spelare. Finns spelaren på listan avslöjas platsen med namn och siffra (1 är flest, 10 är tionde flest). Finns spelaren inte på listan, går tiden ut eller man passar förlorar man ett liv. Dubbletter och namn som inte matchar någon spelare kostar inget liv, man får bara gissa igen. Är alla tio platser hittade kommer en ny lista, och spelet fortsätter tills bara en har liv kvar. Efter matchen visas den sista listan med de platser som ingen hittade. Värden väljer timer av eller på som i Spelarkedjan (20 sekunder per tur). Inga rekord.
+
+Listorna ligger i `topp10.json` (94 stycken) och är handplockade så att bara kända spelare och storklubbar är med. Värden håller hela listan, och övriga spelare ser bara de platser som avslöjats. Namnen jämförs mot listans tio namn (stavfel, bara efternamn, utan accenter och namn som "Ole Gunnar Solskjær" går bra). Finns två med samma efternamn skriver man förnamn också. Skriver man en riktig spelare som inte finns på listan förlorar man ett liv.
+
+Frågorna är:
+
+- **Lagkamrater (10):** spelat med Neuer, Messi, Cristiano Ronaldo (i Real Madrid), Modrić, Rooney (i Manchester United), Beckham, Lampard (i Chelsea), Gerrard (i Liverpool), De Bruyne och Agüero (i Manchester City). Rankat efter antal gemensamma matchminuter i samma klubb.
+- **Ligor och Champions League (4):** flest mål, flest straffmål (Champions League), flest assist i Premier League och La Liga.
+- **Klubbar (26):** flest Champions League-mål eller -assist, ligamål, matcher och assist för Barcelona, Real Madrid, Manchester United, Manchester City, Liverpool, Chelsea, Arsenal, Bayern, Milan, PSG och Atlético.
+
+Siffrorna kommer från Transfermarkt-datan. Den innehåller bara spelare som varit aktiva efter år 2000, så äldre legender (till exempel Alan Shearer eller Bobby Charlton) saknas, och klubblistorna anges som "spelare som har spelat efter år 2000". Listorna kontrolleras vid bygget så att det inte blir delad tionde plats. Landslagslistor är utelämnade eftersom landskamper i datan inte är fullständiga. Bygg om med `python3 uppdatera-data/build_topp10.py -v` från mappen som innehåller `ds/tm/` (CSV-filerna från datalake/transfermarkt) och `fotbollsspelen/`.
 
 ## Maraton
 

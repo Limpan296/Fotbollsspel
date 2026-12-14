@@ -57,6 +57,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.8rem; line
 .grid > * { min-width: 0; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 16px; }
 .panel[hidden], .grid[hidden], div[hidden], form[hidden] { display: none; }
+a.game-card[hidden] { display: none; }
 .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .club { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 8vw, 3.2rem); line-height: 1; margin: 4px 0 0; text-wrap: balance; }
 .hint { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
@@ -479,7 +480,7 @@ div.fq-opt.lose { opacity: .75; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 omgångar · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-unika-svaret" data-off="#online-unika-svaret" data-on="#online-unika-svaret" data-moff="Bara online · 2–8 spelare · 5 omgångar" data-mon="2–8 spelare online · 5 omgångar · 20 sek">
+    <a class="game-card" href="#online-unika-svaret" data-online-only="1" data-off="#offline" data-on="#online-unika-svaret" data-moff="Bara online · 2–8 spelare · 5 omgångar" data-mon="2–8 spelare online · 5 omgångar · 20 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fyra lika bollar och en ensam boll i annan färg" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -4177,6 +4178,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
   // Nytt spel: lägg till ett kort i #home och en vy med id "view-<namn>".
   var views = ["femmanalaget", "tre-klubbar", "online"];
   var HID = window.FS_HIDDEN || [];
+  var ONLINE_ONLY = ["unika-svaret"];   // spel som inte går att spela ensam eller på en enhet: göms i offline-läget (kortet har attributet data-online-only)
   var GAMEKEYS = "femmanalaget|tre-klubbar|vem-ar-jag|hogre-lagre|fyra-alternativ|lagprocenten|unika-svaret|bokstavsjakten|spelarkedjan|topp10|maraton".split("|").filter(function (g) { return HID.indexOf(g) < 0; }).join("|");
   // gömda spel: ta bort kortet och räkna om "4 spel" på Maraton-kortet
   Array.prototype.slice.call(document.querySelectorAll("#games a.game-card")).forEach(function (a) {
@@ -4204,8 +4206,11 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     $("home").hidden = !!active;
     $("modes").hidden = !!(mode || hub); $("hub").hidden = !hub; $("gamesBox").hidden = !mode;
     $("home-lede").textContent = mode === "offline" ? "Offline: spela på en enhet. Svep och välj spel." : (mode === "online" ? "Skapa match: du är värd och väljer spel. Svep och välj." : (hub ? "Online: skapa en match eller gå med i en." : "Hur vill ni spela?"));
+    if (m && m[1] === "offline" && ONLINE_ONLY.indexOf(m[2]) >= 0) { location.replace("#offline"); return; }   // spel som bara finns online öppnas aldrig offline
     if (mode) {
+      carDots.textContent = ""; carBuilt = false;   // antalet kort skiljer sig mellan offline och online, så prickarna byggs om
       Array.prototype.forEach.call(document.querySelectorAll("#games a.game-card"), function (a) {
+        a.hidden = mode === "offline" && a.hasAttribute("data-online-only");
         a.setAttribute("href", a.getAttribute("data-" + (mode === "offline" ? "off" : "on")));
         var e = a.querySelector(".game-meta .eyebrow"); if (e) e.textContent = a.getAttribute("data-m" + (mode === "offline" ? "off" : "on"));
       });
@@ -4227,7 +4232,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
   }
   // ---- Svepbar spelväljare: scroll-snap i sidled, prickar, pilar (dator) och tangentbord
   var carDots = $("carDots"), carBuilt = false;
-  function cards() { return Array.prototype.slice.call($("games").children).filter(function (c) { return !c.classList.contains("soon"); }); }
+  function cards() { return Array.prototype.slice.call($("games").children).filter(function (c) { return !c.classList.contains("soon") && !c.hidden; }); }
   function carIndex() {
     var box = $("games"), c = box.scrollLeft + box.clientWidth / 2, best = 0, bd = 1e9;
     cards().forEach(function (el, i) { var d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } });
