@@ -331,6 +331,26 @@ div.fq-opt.lose { opacity: .75; }
 .dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: width .2s, background .2s; }
 .dots button[aria-current="true"]::before { width: 22px; border-radius: 4px; background: var(--accent); }
+.hs-list { display: grid; gap: 12px; margin-top: 4px; }
+.hs-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.hs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hs-head h2 { margin: 0; font-family: var(--font-head); font-size: 1.35rem; letter-spacing: .01em; }
+.hs-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.hs-tabs button { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+.hs-tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.hs-main { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.hs-pts { font-family: var(--font-head); font-size: 2.4rem; line-height: 1; font-weight: 700; color: var(--accent); }
+.hs-pts small { font-size: 1rem; font-weight: 600; margin-left: 3px; color: var(--muted); }
+.hs-who { min-width: 0; overflow-wrap: anywhere; }
+.hs-who b { display: block; font-weight: 600; }
+.hs-who span { color: var(--muted); font-size: .85rem; }
+.hs-empty { color: var(--muted); }
+.hs-more { appearance: none; border: 0; background: none; color: var(--accent); font: inherit; font-size: .9rem; padding: 2px 0; text-align: left; cursor: pointer; }
+.hs-rows { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
+.hs-row { display: flex; justify-content: space-between; gap: 10px; font-size: .92rem; }
+.hs-row span:first-child { color: var(--muted); flex: 0 0 auto; }
+.hs-row span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.hs-note { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
 .car-hint { text-align: center; color: var(--muted); font-size: .85rem; margin: 2px 0 0; }
 </style>
 <script src="config.js"></script>
@@ -350,7 +370,7 @@ div.fq-opt.lose { opacity: .75; }
       </svg>
       <div>
         <h2>Offline</h2>
-        <p>Spela på en enhet.</p>
+        <p>Spela på en enhet. Turas om i Femmanalaget och Tre klubbar, eller spela själv i de andra spelen.</p>
       </div>
       <div class="game-meta"><span class="eyebrow">En enhet</span><span class="game-go">Välj &rarr;</span></div>
     </a>
@@ -367,6 +387,24 @@ div.fq-opt.lose { opacity: .75; }
       </div>
       <div class="game-meta"><span class="eyebrow">Flera enheter</span><span class="game-go">Välj &rarr;</span></div>
     </a>
+    <a class="game-card" href="#highscore" id="hsCard">
+      <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Prispall" preserveAspectRatio="xMidYMid slice">
+        <rect width="360" height="150" fill="var(--pitch-a)"/>
+        <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
+        <g fill="#ffffff" fill-opacity=".92"><rect x="108" y="78" width="46" height="42" rx="5"/><rect x="157" y="52" width="46" height="68" rx="5"/><rect x="206" y="92" width="46" height="28" rx="5"/></g>
+        <g fill="var(--pitch-b)" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="30" text-anchor="middle"><text x="131" y="108">2</text><text x="180" y="100">1</text><text x="229" y="113">3</text></g>
+      </svg>
+      <div>
+        <h2>High score</h2>
+        <p>Bästa resultatet i varje spel. Se vem som har rekordet och slå det.</p>
+      </div>
+      <div class="game-meta"><span class="eyebrow">Rekord</span><span class="game-go">Visa &rarr;</span></div>
+    </a>
+  </div>
+  <div id="hs" hidden>
+    <div class="topbar"><a class="back" href="#start">&larr; Startsidan</a></div>
+    <div class="hs-list" id="hsList"></div>
+    <p class="hs-note" id="hsNote"></p>
   </div>
   <div id="hub" hidden>
   <div class="topbar"><a class="back" href="#start">&larr; Offline eller online</a></div>
@@ -4191,6 +4229,70 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     }
   });
   var $ = function (id) { return document.getElementById(id); };
+  // ---- High score: bästa resultat per spel, läst ur samma vy (records) som rekordraden i lobbyn. Inget skrivs härifrån.
+  var HS_LV = [["latt", "Lätt"], ["medel", "Medel"], ["svar", "Svår"], ["blandad", "Blandad"]];
+  var HS_GAMES = [
+    { key: "femmanalaget", name: "Femmanalaget", tabs: [{ g: "femmanalaget", l: "Klubbar", u: "p" }, { g: "femmanalaget-mal", l: "Antal mål", u: "mål" }, { g: "femmanalaget-langd", l: "Längd", u: "cm" }] },
+    { key: "tre-klubbar", name: "Tre klubbar", tabs: [{ g: "tre-klubbar", u: "p" }] },
+    { key: "vem-ar-jag", name: "Vem är jag?", tabs: HS_LV.map(function (x) { return { g: "vem-ar-jag", lv: x[0], l: x[1], u: "p" }; }) },
+    { key: "hogre-lagre", name: "Högre eller lägre?", tabs: [{ g: "hogre-lagre", u: "p" }] },
+    { key: "fyra-alternativ", name: "Fyra alternativ", tabs: HS_LV.map(function (x) { return { g: "fyra-alternativ", lv: x[0], l: x[1], u: "p" }; }) },
+    { key: "lagprocenten", name: "Lågprocenten", tabs: [{ g: "lagprocenten", u: "p" }] },
+    { key: "bokstavsjakten", name: "Bokstavsjakten", tabs: [{ g: "bokstavsjakten", u: "p" }] },
+    { key: "maraton", name: "Maraton", tabs: HS_LV.map(function (x) { return { g: "maraton", lv: x[0], l: x[1], u: "p" }; }) }
+  ].filter(function (g) { return (window.FS_HIDDEN || []).indexOf(g.key) < 0; });
+  var hsSel = {}, hsOpen = {}, hsLoadId = 0;
+  function hsEl(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function hsRec(t, qn) { return window.FSRec ? FSRec.get(t.g, qn, t.lv || null) : null; }
+  function hsDraw() {
+    var box = $("hsList"); box.textContent = "";
+    HS_GAMES.forEach(function (g) {
+      var ti = Math.min(hsSel[g.key] || 0, g.tabs.length - 1), t = g.tabs[ti], card = hsEl("section", "hs-card"), head = hsEl("div", "hs-head");
+      head.appendChild(hsEl("h2", null, g.name));
+      if (g.tabs.length > 1) {
+        var tabs = hsEl("div", "hs-tabs");
+        g.tabs.forEach(function (x, i) {
+          var b = hsEl("button", null, x.l); b.type = "button"; b.setAttribute("aria-pressed", i === ti ? "true" : "false");
+          b.addEventListener("click", function () { hsSel[g.key] = i; hsDraw(); });
+          tabs.appendChild(b);
+        });
+        head.appendChild(tabs);
+      }
+      card.appendChild(head);
+      var best = null, bq = 0, q;
+      for (q = 5; q >= 1; q--) { var r = hsRec(t, q); if (r) { best = r; bq = q; break; } }   // visar 5 omgångar om det finns, annars närmast lägre
+      if (best) {
+        var main = hsEl("div", "hs-main"), pts = hsEl("div", "hs-pts", String(best.points)); pts.appendChild(hsEl("small", null, t.u));
+        var who = hsEl("div", "hs-who"); who.appendChild(hsEl("b", null, best.names.join(" & "))); who.appendChild(hsEl("span", null, bq + (bq === 1 ? " omgång" : " omgångar") + (best.names.length > 1 ? " · delat rekord" : "")));
+        main.appendChild(pts); main.appendChild(who); card.appendChild(main);
+        var k = g.key + "|" + ti, more = hsEl("button", "hs-more", hsOpen[k] ? "Dölj omgångar" : "Visa alla omgångar"); more.type = "button";
+        more.addEventListener("click", function () { hsOpen[k] = !hsOpen[k]; hsDraw(); });
+        card.appendChild(more);
+        if (hsOpen[k]) {
+          var rows = hsEl("div", "hs-rows");
+          for (q = 5; q >= 1; q--) {
+            var rr = hsRec(t, q), row = hsEl("div", "hs-row");
+            row.appendChild(hsEl("span", null, q + (q === 1 ? " omgång" : " omgångar")));
+            row.appendChild(hsEl("span", null, rr ? rr.points + " " + t.u + " · " + rr.names.join(" & ") : "–"));
+            rows.appendChild(row);
+          }
+          card.appendChild(rows);
+        }
+      } else card.appendChild(hsEl("p", "hs-empty", "Inget rekord ännu. Sätt det första!"));
+      box.appendChild(card);
+    });
+  }
+  function renderHS() {
+    var note = $("hsNote"), id = ++hsLoadId;
+    if (!window.FSRec || !FSRec.enabled) { $("hsList").textContent = ""; note.textContent = "Rekord är inte påslagna eftersom Supabase saknas i config.js."; return; }
+    note.textContent = "Hämtar rekord …";
+    hsDraw();
+    FSRec.load(true).then(function () {
+      if (id !== hsLoadId) return;
+      note.textContent = FSRec.error() ? "Rekord kunde inte läsas från databasen: " + FSRec.error() + "." : "Spelarkedjan, Topp 10, Unika svaret och Lågprocentens spelarläge har inga rekord.";
+      hsDraw();
+    });
+  }
   // Adresser: #offline och #online visar spelvalet för respektive läge. #offline-<spel> öppnar ett spel som spelas själv på en enhet
   // (samma vy som #online-<spel>, men utan skapa/gå med). Spelen och onlinelogiken är oförändrade.
   function route() {
@@ -4200,12 +4302,14 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     try { joinLink = !!(m && m[1] === "online" && new URLSearchParams(location.search).get("join")); } catch (e) { /* ignore */ }
     var join = name === "online-ga-med" || joinLink;            // gamla delningslänkar (?join=KOD#online-<spel>) öppnar också "Gå med"
     var hub = name === "online";                                // Online: skapa match eller gå med
+    var hs = name === "highscore";                              // High score: bästa resultat per spel
     var mode = name === "offline" ? "offline" : (name === "online-skapa" ? "online" : null);   // spelväljaren (svep)
     var view = join ? "online" : (m ? "online" : (mode || hub ? null : name));
     var active = views.indexOf(view) >= 0 ? view : null;
     $("home").hidden = !!active;
-    $("modes").hidden = !!(mode || hub); $("hub").hidden = !hub; $("gamesBox").hidden = !mode;
-    $("home-lede").textContent = mode === "offline" ? "Offline: spela på en enhet. Svep och välj spel." : (mode === "online" ? "Skapa match: du är värd och väljer spel. Svep och välj." : (hub ? "Online: skapa en match eller gå med i en." : "Hur vill ni spela?"));
+    $("modes").hidden = !!(mode || hub || hs); $("hub").hidden = !hub; $("gamesBox").hidden = !mode; $("hs").hidden = !hs;
+    if (hs) renderHS();
+    $("home-lede").textContent = mode === "offline" ? "Offline: spela på en enhet. Svep och välj spel." : (mode === "online" ? "Skapa match: du är värd och väljer spel. Svep och välj." : (hs ? "High score: bästa resultatet i varje spel." : hub ? "Online: skapa en match eller gå med i en." : "Hur vill ni spela?"));
     if (m && m[1] === "offline" && ONLINE_ONLY.indexOf(m[2]) >= 0) { location.replace("#offline"); return; }   // spel som bara finns online öppnas aldrig offline
     if (mode) {
       carDots.textContent = ""; carBuilt = false;   // antalet kort skiljer sig mellan offline och online, så prickarna byggs om
@@ -4219,7 +4323,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     }
     views.forEach(function (v) { $("view-" + v).hidden = v !== active; });
     var back = join ? "#online" : (mode === "offline" || (m && m[1] === "offline") || name === "femmanalaget" || name === "tre-klubbar" ? "#offline" : (m ? "#online-skapa" : "#online"));
-    Array.prototype.forEach.call(document.querySelectorAll(".topbar .back"), function (a) { if (a.parentNode.parentNode.id !== "gamesBox" && a.parentNode.parentNode.id !== "hub") a.setAttribute("href", back); });
+    Array.prototype.forEach.call(document.querySelectorAll(".topbar .back"), function (a) { if (a.parentNode.parentNode.id !== "gamesBox" && a.parentNode.parentNode.id !== "hub" && a.parentNode.parentNode.id !== "hs") a.setAttribute("href", back); });
     $("view-online").classList.toggle("solo-only", !!m && m[1] === "offline");
     $("view-online").classList.toggle("local-only", !!m && m[1] === "offline" && (m[2] === "spelarkedjan" || m[2] === "topp10"));
     $("view-online").classList.toggle("join-only", join);
