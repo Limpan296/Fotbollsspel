@@ -300,6 +300,11 @@ div.fq-opt.lose { opacity: .75; }
 #view-online.solo-only #ol-notice { display: none; }
 #gamesBox .topbar { margin-bottom: 16px; }
 .rec-banner { margin: 0; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 600; }
+.rec-banner.new { background: var(--accent); color: #fff; font-size: 1.15rem; font-weight: 800; text-align: center; padding: 14px 12px; border-radius: 12px; box-shadow: 0 6px 22px rgba(0,0,0,.18); }
+.rec-banner.new::before { content: "\1F3C6  "; }
+@media (prefers-reduced-motion: no-preference) { .rec-banner.new { animation: recpop .7s cubic-bezier(.2,1.5,.4,1) both; } }
+@keyframes recpop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.fx-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
 #view-online.solo-only #ol-menu > :not(#ol-soloRow):not(.name-part):not(#ol-localBox) { display: none; }
 #ol-localBox { display: none; }
 #view-online.local-only #ol-localBox { display: flex; flex-direction: column; gap: 10px; }
@@ -1981,6 +1986,39 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     var t = (i.st === "new" ? "Nytt rekord! " : "Delar rekordet! ") + i.names.join(" & ") + ", " + i.points + " p";
     return t + (i.st === "new" && i.prev ? " (förra rekordet: " + describe(i.prev) + ")" : "") + ".";
   }
+  // Nytt rekord: tydligare banner och konfettiregn, en gång per rekord (online kan rita om slutvyn flera gånger).
+  var lastFx = "";
+  function confetti() {
+    try {
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var old = document.querySelector(".fx-confetti"); if (old) old.remove();
+      var c = document.createElement("canvas"); c.className = "fx-confetti"; c.setAttribute("aria-hidden", "true");
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
+      c.width = W * dpr; c.height = H * dpr; document.body.appendChild(c);
+      var x = c.getContext("2d"); x.scale(dpr, dpr);
+      var cols = ["#f5c518", "#e63946", "#2a9d8f", "#4cc9f0", "#f72585", "#ffffff", "#7bd389"], P = [], i;
+      for (i = 0; i < 170; i++) P.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.7, w: 6 + Math.random() * 6, h: 9 + Math.random() * 7, vy: 2.2 + Math.random() * 3.2, vx: -1.2 + Math.random() * 2.4, r: Math.random() * 6.28, vr: -0.2 + Math.random() * 0.4, ph: Math.random() * 6.28, col: cols[i % cols.length] });
+      var t0 = Date.now(), DUR = 4200;
+      (function frame() {
+        var el = Date.now() - t0; x.clearRect(0, 0, W, H);
+        P.forEach(function (q) {
+          q.x += q.vx + Math.sin(q.ph + el / 400) * 0.7; q.y += q.vy; q.r += q.vr;
+          x.save(); x.translate(q.x, q.y); x.rotate(q.r); x.globalAlpha = Math.max(0, Math.min(1, (DUR - el) / 900));
+          x.fillStyle = q.col; x.fillRect(-q.w / 2, -q.h / 2, q.w, q.h * (0.5 + 0.5 * Math.abs(Math.sin(q.ph + el / 150)))); x.restore();
+        });
+        if (el < DUR) requestAnimationFrame(frame); else c.remove();
+      })();
+      if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    } catch (e) {}
+  }
+  function celebrate(i, el) {
+    var isNew = !!(i && i.st === "new" && !i.err);
+    if (el) el.classList.toggle("new", isNew);
+    if (!isNew) return;
+    var k = [i.points, (i.names || []).join(",")].join("|");
+    if (k === lastFx) return;
+    lastFx = k; confetti();
+  }
   // Offline (en enhet): skicka och visa i elementet elId. Görs en gång per spelomgång (holder.players byts vid nytt spel).
   function offline(holder, g, qn, names, pts, elId) {
     if (!enabled || holder.recFor === holder.players) return;
@@ -1988,11 +2026,11 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     report(g, qn, null, names, pts).then(function (i) {
       var e = document.getElementById(elId); if (!e) return;
       var t = banner(i) || (i.rec ? "Rekord: " + describe(i.rec) : "");
-      e.textContent = t; e.hidden = !t;
+      e.textContent = t; e.hidden = !t; celebrate(i, e);
     });
   }
   function ensure(cb) { if (enabled && Date.now() - lastLoad > 20000) { lastLoad = Date.now(); load().then(function () { if (cb) cb(); }); } }
-  window.FSRec = { error: function () { return loadErr; }, enabled: enabled, key: key, load: load, get: get, report: report, banner: banner, describe: describe, offline: offline, skip: skip, ensure: ensure };
+  window.FSRec = { celebrate: celebrate, error: function () { return loadErr; }, enabled: enabled, key: key, load: load, get: get, report: report, banner: banner, describe: describe, offline: offline, skip: skip, ensure: ensure };
 })();
 </script>
 
@@ -4137,7 +4175,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
       $("ol-finalWait").textContent = waitText(mar ? (lastStage ? "Ny Maraton startar när alla är redo." : "Nästa spel startar när alla är redo.") : "Ny omgång startar när alla är redo.");
       if (isSC()) $("ol-finalWait").textContent = waitText("Ny match startar när alla är redo.");
       renderSwitch($("ol-final"), $("ol-finalWait")); renderMode($("ol-final"), $("ol-finalWait")); renderTimerOpt($("ol-final"), $("ol-finalWait")); renderLevel($("ol-final"), $("ol-finalWait")); renderQn($("ol-final"), $("ol-finalWait")); renderRec($("ol-final"), $("ol-finalWait"));
-      var rb = $("ol-recBanner"), rbt = window.FSRec ? FSRec.banner(S.rec) : ""; rb.textContent = rbt; rb.hidden = !rbt;
+      var rb = $("ol-recBanner"), rbt = window.FSRec ? FSRec.banner(S.rec) : ""; rb.textContent = rbt; rb.hidden = !rbt; if (window.FSRec) FSRec.celebrate(S.rec, rb);
     }
   }
 
