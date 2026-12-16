@@ -523,7 +523,7 @@ div.fq-opt.lose { opacity: .75; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 omgångar · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-unika-svaret" data-online-only="1" data-off="#offline" data-on="#online-unika-svaret" data-moff="Bara online · 2–8 spelare · 5 omgångar" data-mon="2–8 spelare online · 5 omgångar · 20 sek">
+    <a class="game-card" href="#online-unika-svaret" data-online-only="1" data-off="#offline" data-on="#online-unika-svaret" data-moff="Bara online · 2–8 spelare · 5 omgångar" data-mon="2–8 spelare online · 5 omgångar · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fyra lika bollar och en ensam boll i annan färg" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -534,7 +534,7 @@ div.fq-opt.lose { opacity: .75; }
         <h2>Unika svaret</h2>
         <p>Alla får samma fråga. Svara med en spelare som ingen annan hittar på och få 3 poäng. Delar du svar tappar du ett.</p>
       </div>
-      <div class="game-meta"><span class="eyebrow">2–8 spelare online · 5 omgångar · 20 sek</span><span class="game-go">Spela &rarr;</span></div>
+      <div class="game-meta"><span class="eyebrow">2–8 spelare online · 5 omgångar · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
     <a class="game-card" href="#online-bokstavsjakten" data-off="#offline-bokstavsjakten" data-on="#online-bokstavsjakten" data-moff="Spela själv · 5 omgångar · 30 sek" data-mon="2–8 spelare online · 5 omgångar · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Ett namn där bara några bokstäver syns" preserveAspectRatio="xMidYMid slice">
@@ -2061,7 +2061,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     "fyra-alternativ": { title: "Fyra alternativ", offline: null,
       lede: "Fem blandade frågor om fotbollens historia och fakta, med fyra svarsalternativ. Du har 30 sekunder per fråga och ett rätt svar ger en poäng. Alla frågor kommer från ett färdigt bibliotek, så ingen internetkälla behövs under spelet. Spela själv eller skapa en onlinematch med upp till 8 spelare." },
     "unika-svaret": { title: "Unika svaret", offline: null,
-      lede: "Alla får samma fråga, till exempel \"Nämn en målvakt som har spelat i Manchester United\". Skriv en spelare som passar. Svarar ingen annan på samma spelare får du 3 poäng. Delar du svar med någon får ni -1 poäng var, och ett svar som inte passar ger 0. Det gäller alltså att hitta på något som de andra inte tänker på. Värden väljer 1–5 omgångar och om det ska vara 20 sekunder per fråga. Alla svar kontrolleras mot Transfermarkt-datan." },
+      lede: "Alla får samma fråga, till exempel \"Nämn en målvakt som har spelat i Manchester United\". Skriv en spelare som passar. Svarar ingen annan på samma spelare får du 3 poäng. Delar du svar med någon får ni -2 poäng var. Svarar du inte alls får du -1, och ett svar som inte passar ger 0. Det gäller alltså att hitta på något som de andra inte tänker på. Värden väljer 1–5 omgångar och om det ska vara 30 sekunder per fråga. Alla svar kontrolleras mot Transfermarkt-datan." },
     "lagprocenten": { title: "Lågprocenten", offline: null,
       lede: "Två lägen. Klubb eller land: du får en storklubb eller ett land och skriver en spelare som har spelat för laget. Ju mindre känd spelaren är, desto fler poäng får du (1–100): Zlatan på Sverige ger 1 poäng, en bortglömd reserv kan ge 90. Spelare: du får en känd spelare och skriver en klubb han har spelat i. Ju mer okänd klubben är, ju färre matcher han gjorde där och ju längre sedan, desto fler poäng. Fel svar ger 0 poäng. Alla svar kontrolleras mot Transfermarkt-datan. Du har 30 sekunder och ett svar per omgång. Spela själv eller skapa en onlinematch med upp till 8 spelare." },
     "bokstavsjakten": { title: "Bokstavsjakten", offline: null,
@@ -2115,8 +2115,8 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
   function tOff() { return !!S && S.timerOff === true && timerGame() && S.game !== SC && S.game !== T10; }   // spelarkedjan har egen hantering (S.sc.timer)
   if (CFG.mock || CFG.testHook) window.__sc = function () { return { S: S, data: scData, t10: t10Cur, tools: { match: t10Match, prep: t10Prepare } }; };   // bara för automatiska tester
   if (CFG.mock || CFG.testHook) window.__bj = function () { return { S: S, qs: bjQs }; };   // bara för automatiska tester
-  var UN = "unika-svaret", unPool = null, UN_MS = CFG.unMs || 20000;
-  var UNHINT = "Skriv en spelare som passar frågan. Svarar ingen annan samma spelare får du 3 poäng, delar du får ni -1 var. Du får ett svar.";
+  var UN = "unika-svaret", unPool = null, UN_MS = CFG.unMs || 30000;
+  var UNHINT = "Skriv en spelare som passar frågan. Svarar ingen annan samma spelare får du 3 poäng, delar du får ni -2 var. Svarar du inte alls blir det -1. Du får ett svar.";
   function isUN() { return cg() === UN; }
   function qms() { return isUN() ? UN_MS : QMS; }
   var LP = "lagprocenten", lpPool = null;
@@ -2696,9 +2696,9 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     });
     S.players.forEach(function (p) {
       var a = cur[p.pid], r;
-      if (!a || a.id == null) r = { id: null, name: a ? a.name : (p.on ? "Svarade inte" : "Frånkopplad"), pts: 0, st: a ? "ogiltigt" : "inget", w: [] };
+      if (!a || a.id == null) r = { id: null, name: a ? a.name : (p.on ? "Svarade inte" : "Frånkopplad"), pts: a ? 0 : (p.on ? -1 : 0), st: a ? "ogiltigt" : "inget", w: [] };   // inget svar alls: -1 (frånkopplad: 0)
       else if (cnt[a.id] === 1) r = { id: a.id, name: a.name, pts: 3, st: "unik", w: [] };
-      else r = { id: a.id, name: a.name, pts: -1, st: "delad", w: who[a.id].filter(function (n) { return n !== p.name; }) };
+      else r = { id: a.id, name: a.name, pts: -2, st: "delad", w: who[a.id].filter(function (n) { return n !== p.name; }) };
       (S.hist[p.pid] = S.hist[p.pid] || []).push(r);
       S.totals[p.pid] = (S.totals[p.pid] || 0) + r.pts;
     });
