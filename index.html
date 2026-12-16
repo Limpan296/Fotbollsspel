@@ -2654,7 +2654,7 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     if (!q.idx) { q.idx = []; q.ids.forEach(function (id) { var pi = piOf(id); if (pi != null) q.idx.push(pi); }); }
     return q.idx;
   }
-  var UNSHARE = { "klubb": 0.35, "klubb-pos": 0.15, "land-liga": 0.15, "land-klubb": 0.10, "par": 0.10, "land-liga-pos": 0.06, "liga-pos": 0.04, "svar": 0.05 };   // hur ofta varje frågetyp dras
+  var UNSHARE = { "land-klubb": 0.35, "land-pos-klubb": 0.20, "par": 0.28, "lista": 0.17 };   // hur ofta varje frågetyp dras
   function pickUN() {
     var rec = [];
     try { rec = JSON.parse(localStorage.getItem("unika-recent") || "[]"); if (!Array.isArray(rec)) rec = []; } catch (e) { rec = []; }
