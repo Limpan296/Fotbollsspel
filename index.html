@@ -23,6 +23,7 @@ img { max-width: 100%; }
   --accent: #0e7a3c;
   --accent-fg: #ffffff;
   --warn: #a84a14;
+  --good: #0e7a3c; --bad: #c0261c;
   --pitch-a: #1d7a3e;
   --pitch-b: #1a6e38;
   --font-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
@@ -31,14 +32,14 @@ img { max-width: 100%; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0d1410; --fg: #e7efe8; --muted: #93a699; --card: #151f19; --line: #25342a;
-    --accent: #43d27d; --accent-fg: #07140c; --warn: #f0a368;
+    --accent: #43d27d; --accent-fg: #07140c; --warn: #f0a368; --good: #43d27d; --bad: #ff7b6e;
     --pitch-a: #1b6d39; --pitch-b: #175f31;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0d1410; --fg: #e7efe8; --muted: #93a699; --card: #151f19; --line: #25342a;
-  --accent: #43d27d; --accent-fg: #07140c; --warn: #f0a368;
+  --accent: #43d27d; --accent-fg: #07140c; --warn: #f0a368; --good: #43d27d; --bad: #ff7b6e;
   --pitch-a: #1b6d39; --pitch-b: #175f31;
   color-scheme: dark;
 }
@@ -179,6 +180,11 @@ a.game-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 #ol-q.t10 #ol-scAsk { order: 2; }
 #ol-q.t10 #ol-scLast { order: 3; }
 #ol-q.t10 #ol-scTrail { order: 4; }
+#ol-q.t10 #ol-t10Ev { order: 3; }
+.t10-ev { margin: 0; text-align: center; font-weight: 700; font-size: 1rem; line-height: 1.25; }
+.t10-ev.ok { color: var(--good); }
+.t10-ev.bad { color: var(--bad); }
+.t10-ev[hidden] { display: none; }
 #ol-q.t10 #ol-timer { order: 5; }
 #ol-q.t10 #ol-form { order: 6; }
 #ol-q.t10 #ol-msg { order: 7; }
@@ -924,6 +930,7 @@ div.fq-opt.lose { opacity: .75; }
         <p class="sc-ask" id="ol-scAsk"></p>
         <div class="t3-club" id="ol-scLast"></div>
         <p class="sc-trail" id="ol-scTrail"></p>
+        <p class="t10-ev" id="ol-t10Ev" role="status" hidden></p>
         <ol class="t10-list" id="ol-t10" hidden></ol>
         <p class="hint" id="ol-scNote" style="text-align:center"></p>
         <div class="row" style="justify-content:center"><button type="button" class="ghost" id="ol-scPass" hidden>Passa (tappar ett liv)</button></div>
@@ -3289,11 +3296,12 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     if (h.pi < 0) return { msg: FS.nfMsg(text, h.vague) };
     var id = FS.DB.players[h.pi][0], j;
     for (j = 0; j < t10Cur.l.length; j++) if (t10Cur.l[j][0] === id) { if (sc.slots[j]) return { msg: t10Cur.l[j][1] + " är redan hittad. Välj någon annan." }; return { ok: true, i: j }; }
-    return { lose: true, msg: FS.DB.players[h.pi][1] + " finns inte på listan. Du förlorar ett liv." };
+    return { lose: true, g: FS.DB.players[h.pi][1], msg: FS.DB.players[h.pi][1] + " finns inte på listan. Du förlorar ett liv." };
   }
   function t10Accept(pid, i) {
     var sc = S.sc, e = t10Cur.l[i];
     sc.slots[i] = { name: e[1], val: e[2], by: scName(pid) };
+    sc.ev = { ok: true, by: scName(pid), g: e[1], n: ((sc.ev && sc.ev.n) || 0) + 1 };
     sc.chain.push({ id: e[0], name: e[1], by: scName(pid), club: null, rk: i + 1, qt: sc.title });
     sc.goals[pid] = (sc.goals[pid] || 0) + 1;
     sc.note = "";
@@ -3354,7 +3362,10 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
       broadcast();
       return;
     }
-    if (r.lose) { sendFb(pid, q, c, false, 0, r.msg); scLose(pid, "fel"); return; }
+    if (r.lose) {
+      if (S.sc.mode === "topp10" && r.g) S.sc.ev = { ok: false, by: scName(pid), g: r.g, n: ((S.sc.ev && S.sc.ev.n) || 0) + 1 };
+      sendFb(pid, q, c, false, 0, r.msg); scLose(pid, "fel"); return;
+    }
     if (r.ok) {
       S.sc.chain.push({ id: r.id, name: r.name, by: scName(pid), club: r.club, endL: r.endL || null });
       S.sc.goals[pid] = (S.sc.goals[pid] || 0) + 1;
@@ -3978,6 +3989,9 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
       $("ol-scLast").textContent = sc.title;
       $("ol-scTrail").textContent = sc.qnote || "";
       t10Rows($("ol-t10"), sc);
+      var ev = sc.ev, evEl = $("ol-t10Ev");
+      evEl.hidden = !ev; evEl.className = "t10-ev" + (ev ? (ev.ok ? " ok" : " bad") : "");
+      evEl.textContent = ev ? ev.by + (ev.ok ? " skrev " : " gissade på ") + ev.g + "." : "";
       var pb0 = $("ol-scPass"), canPass0 = mineTurn && sc.lives[me.pid] > 0;
       pb0.hidden = !canPass0; pb0.disabled = bjBusy();
       pb0.textContent = scArm && Date.now() - scArm < 3000 ? "Tryck igen för att passa" : "Passa (tappar ett liv)";
@@ -4128,7 +4142,21 @@ window.FS_HIDDEN = ["hogre-lagre", "fyra-alternativ", "maraton"];
     var w = S.players.filter(function (p) { return p.on && !S.ready[p.pid]; }).map(function (p) { return p.name; });
     return w.length ? "Väntar på: " + w.join(", ") + "." : base;
   }
-  function render() {
+  // Vibrera när det blir din tur (Android/Chrome m.fl. Safari på iPhone saknar stöd för webbvibration). Inte vid spel på en enhet.
+  var buzzPrev = null;
+  function turnBuzz() {
+    var mineTurn = !!(S && S.phase === "q" && isSC() && S.sc && !solo && !local && S.players.length > 1 && S.sc.lives[me.pid] > 0 && S.sc.turn === me.pid);
+    var inPlay = !!(S && S.phase === "q" && isSC() && S.sc && !solo && !local);
+    if (!inPlay) { buzzPrev = null; return; }
+    if (scDrawing()) return;   // vänta tills lottningen är klar
+    if (mineTurn && !buzzPrev) {
+      try { if (navigator.vibrate) navigator.vibrate([220, 90, 220]); } catch (e) { /* ingen vibration */ }
+      window.__buzzCount = (window.__buzzCount || 0) + 1;
+    }
+    buzzPrev = mineTurn;
+  }
+  function render() { render1(); try { turnBuzz(); } catch (e) { /* vibration är bara en extra */ } }
+  function render1() {
     if (!S) return;
     lsync();
     $("ol-leave").textContent = (solo || local) ? "Avsluta" : "Lämna matchen";
