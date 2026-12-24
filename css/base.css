@@ -1,0 +1,79 @@
+/* Grundstilar: layout, paneler, knappar, formulär, poängkort. */
+/* Layout: en kontrollkolumn (inställningar, tur, ställning) bredvid en stående plan. Stackas på mobil. */
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 6vw, 3rem); line-height: 1; margin: 0; letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.8rem; line-height: 1.05; margin: 0; text-wrap: balance; }
+.lede { margin: 6px 0 0; color: var(--muted); max-width: 60ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+.grid > * { min-width: 0; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 16px; }
+.panel[hidden], .grid[hidden], div[hidden], form[hidden] { display: none; }
+a.game-card[hidden] { display: none; }
+.eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.club { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 8vw, 3.2rem); line-height: 1; margin: 4px 0 0; text-wrap: balance; }
+.hint { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+form { display: grid; gap: 10px; }
+label { font-weight: 600; font-size: .9rem; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+input[type=text], select {
+  flex: 1 1 180px; min-width: 0; font: inherit; padding: 12px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+}
+select { flex: 0 0 auto; min-width: 5.5rem; }
+input[type=text]:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button {
+  font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 8px; border: 0; cursor: pointer;
+  background: var(--accent); color: var(--accent-fg);
+}
+button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+button:disabled { opacity: .55; cursor: progress; }
+.names { display: grid; gap: 10px; }
+.name-field { display: grid; gap: 4px; }
+.timer { display: flex; align-items: center; gap: 12px; }
+.timer-bar { flex: 1; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.timer-bar span { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 999px; }
+.timer-num { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; line-height: 1; min-width: 2.2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.timer.low .timer-bar span { background: var(--warn); }
+.timer.low .timer-num { color: var(--warn); }
+.msg { min-height: 1.5em; margin: 0; font-size: .95rem; }
+.msg.err { color: var(--warn); }
+.msg.busy { color: var(--muted); }
+.picks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pick { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
+.pick-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.pick-name { font-weight: 600; }
+.pick-pts.neg { color: var(--warn); }
+.pick-pts { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; font-variant-numeric: tabular-nums; color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: .75rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.hit { color: var(--fg); border-color: var(--accent); }
+.total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.total b { font-family: var(--font-display); font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.pitch-box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.pitch-box svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; border-radius: 6px; }
+.pitch-owner { text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; line-height: 1.1; overflow-wrap: anywhere; }
+.board { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rowbtn {
+  width: 100%; display: grid; grid-template-columns: 2rem 1fr auto; gap: 12px; align-items: center; text-align: left;
+  background: transparent; color: var(--fg); border: 1px solid var(--line); padding: 10px 12px; border-radius: 8px;
+}
+.rowbtn[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.rank { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rowbtn.top .rank { color: var(--accent); }
+.rname { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.rscore { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.big { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1; color: var(--accent); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 12px; }
+.note { font-size: .8rem; color: var(--muted); margin: 0; }
+.notice { margin: 0; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 8px; color: var(--warn); font-size: .9rem; }
+.topbar { max-width: 980px; margin: 0 auto 16px; }
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: .9rem; padding: 6px 0; }
+.back:hover { color: var(--fg); }
+.back:focus-visible, .game-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
