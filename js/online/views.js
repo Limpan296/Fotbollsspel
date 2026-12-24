@@ -501,20 +501,28 @@ export function renderRec(parent, before) {
   $("ol-recLine").textContent = t;
 }
 
+var switchOpen = false;   // lobbyn: listan med spel är hopfälld tills värden trycker "Byt spel"
+export function toggleSwitch() { switchOpen = !switchOpen; render(); }
 export function renderSwitch(parent, before) {
-  var box = $("ol-switch"), show = !solo && !local && S.phase === "final" && (S.game !== MAR || S.stage === STAGES.length - 1);
+  var lobby = S.phase === "lobby";
+  var box = $("ol-switch"), show = !solo && !local && ((S.phase === "final" && (S.game !== MAR || S.stage === STAGES.length - 1)) || (lobby && isHost && S.game !== MAR));
   box.hidden = !show;
-  if (!show) return;
+  if (!show) { switchOpen = false; return; }
   parent.insertBefore(box, before);
-  var row = $("ol-switchBtns"); clear(row);
-  Object.keys(GAMES).forEach(function (k) {
+  var open = !lobby || switchOpen;
+  $("ol-switchHead").hidden = lobby;
+  $("ol-switchToggleRow").hidden = !lobby;
+  var tg = $("ol-switchToggle"); tg.textContent = switchOpen ? "Dölj spel" : "Byt spel"; tg.setAttribute("aria-expanded", switchOpen ? "true" : "false");
+  var row = $("ol-switchBtns"); clear(row); row.hidden = !open;
+  if (open) Object.keys(GAMES).forEach(function (k) {
     if (k === S.game || (window.FS_HIDDEN || []).indexOf(k) >= 0) return;
     var b = el("button", "ghost", GAMES[k].title.replace(/ online$/, ""));
     b.type = "button"; b.disabled = !isHost;
-    b.addEventListener("click", function () { hostSwitchGame(k); });
+    b.addEventListener("click", function () { switchOpen = false; hostSwitchGame(k); });
     row.appendChild(b);
   });
-  $("ol-switchHint").textContent = isHost ? "Du behåller lobbyn och spelarna. Alla klickar Redo igen när spelet är valt." : "Värden kan byta spel.";
+  $("ol-switchHint").hidden = !open;
+  $("ol-switchHint").textContent = isHost ? (lobby ? "Spelarna ligger kvar i lobbyn. Alla får klicka Redo igen när spelet är valt." : "Du behåller lobbyn och spelarna. Alla klickar Redo igen när spelet är valt.") : "Värden kan byta spel.";
 }
 
 export function renderQn(parent, before) {
@@ -597,7 +605,7 @@ export function render1() {
     $("ol-ready").textContent = local ? "Starta" : (myReady() ? "Redo \u2713" : "Redo");
     $("ol-wait").textContent = !enough ? "Väntar på fler spelare. Minst " + minPlayers() + " behövs." : waitText("Spelet startar när alla är redo.");
     set_lastQ(-1); set_answeredQ(-1); set_pendingAns(null); set_selPid(null); set_vSent(null); set_vFb(null); set_bjSent(null); set_bjFb(null);
-    renderMode($("ol-lobby"), $("ol-wait")); renderTimerOpt($("ol-lobby"), $("ol-wait")); renderLevel($("ol-lobby"), $("ol-wait")); renderQn($("ol-lobby"), $("ol-wait")); renderRec($("ol-lobby"), $("ol-wait"));
+    renderSwitch($("ol-lobby"), $("ol-wait")); renderMode($("ol-lobby"), $("ol-wait")); renderTimerOpt($("ol-lobby"), $("ol-wait")); renderLevel($("ol-lobby"), $("ol-wait")); renderQn($("ol-lobby"), $("ol-wait")); renderRec($("ol-lobby"), $("ol-wait"));
   }
 
   if (ph === "intro") {

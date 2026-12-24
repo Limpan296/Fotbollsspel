@@ -46,7 +46,7 @@ import {
   set_vg,
   tickTimer,
 } from './state.js';
-import { render, sendReady, showMenu } from './views.js';
+import { render, sendReady, showMenu, toggleSwitch } from './views.js';
 
 /* ---------- Lämna, kopiera, uppstart ---------- */
 export function leave() {
@@ -111,6 +111,7 @@ $("ol-leave").addEventListener("click", leave);
 
 $("ol-form").addEventListener("submit", function (e) { e.preventDefault(); submit($("ol-player").value.trim()); });
 
+$("ol-switchToggle").addEventListener("click", function () { toggleSwitch(); });
 $("ol-copyCode").addEventListener("click", function () { if (S) copy(S.code, "Kod"); });
 
 $("ol-copyLink").addEventListener("click", function () {

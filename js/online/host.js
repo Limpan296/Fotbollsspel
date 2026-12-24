@@ -160,10 +160,10 @@ export function recordResult() {
   });
 }
 
-// Byt spel men behåll lobbyn och spelarna. Allt nollställs som vid en ny match (poäng, omgång, nivå), spelarna får klicka Redo igen.
+// Byt spel (i lobbyn före start eller efter en match) men behåll lobbyn och spelarna. Allt nollställs som vid en ny match (poäng, omgång, nivå), spelarna får klicka Redo igen.
 export function hostSwitchGame(g) {
-  if (!isHost || solo || !S || S.phase !== "final" || !GAMES[g] || (window.FS_HIDDEN || []).indexOf(g) >= 0 || g === S.game) return;
-  if (S.game === MAR && S.stage !== STAGES.length - 1) return;     // mitt i en Maraton byter man inte spel
+  if (!isHost || solo || !S || (S.phase !== "final" && S.phase !== "lobby") || !GAMES[g] || (window.FS_HIDDEN || []).indexOf(g) >= 0 || g === S.game) return;
+  if (S.phase === "final" && S.game === MAR && S.stage !== STAGES.length - 1) return;     // mitt i en Maraton byter man inte spel
   set_gameKey(g); S.game = g;
   S.level = (g === FQ || g === KK) ? "blandad" : "latt";
   S.phase = "lobby"; S.round += 1; S.stage = 0; S.cum = {}; S.stageRes = []; S.qi = 0; S.questions = []; S.deadline = 0;
