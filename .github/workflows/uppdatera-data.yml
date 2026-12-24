@@ -1,0 +1,64 @@
+name: Uppdatera spel-data
+
+# Körs för hand (Actions > Uppdatera spel-data > Run workflow, fungerar i GitHub-appen) och automatiskt den 1:a varje månad.
+on:
+  workflow_dispatch:
+    inputs:
+      spel:
+        description: "Vilka delar? 'alla' eller kommaseparerat: players,langd,mal,lagprocenten,lpspelare,unik,hogrelagre,kedja,kanda,vemarjag,fyra,topp10"
+        default: "alla"
+        required: true
+      publicera:
+        description: "Spara de nya filerna direkt i repot (annars bara provkörning och nedladdningsbar zip)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 5 1 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  bygg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Hämta Transfermarkt-datan (salimt/football-datasets)
+        run: |
+          git lfs install
+          git clone --depth 1 https://github.com/salimt/football-datasets.git ../football-datasets
+          cd ../football-datasets && git lfs pull
+          test -f datalake/transfermarkt/player_profiles/player_profiles.csv
+
+      - name: Bygg och kontrollera
+        id: bygg
+        run: |
+          SCRIPT=$(find . -path '*uppdatera-data/uppdatera.py' | head -1)
+          echo "Skript: $SCRIPT"
+          SPEL="${{ github.event.inputs.spel || 'alla' }}"
+          python3 "$SCRIPT" --data ../football-datasets/datalake/transfermarkt --spel "$SPEL" --skriv
+          echo "site=$(dirname $(dirname $SCRIPT))" >> "$GITHUB_OUTPUT"
+
+      - name: Spara som zip
+        run: cd "${{ steps.bygg.outputs.site }}" && zip -q /tmp/spel-data.zip data/*.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spel-data
+          path: /tmp/spel-data.zip
+
+      - name: Spara i repot
+        if: github.event_name == 'schedule' || github.event.inputs.publicera == 'true'
+        run: |
+          git config user.name "Uppdatera spel-data"
+          git config user.email "actions@users.noreply.github.com"
+          git add "${{ steps.bygg.outputs.site }}"/data/*.json
+          git diff --cached --quiet && echo "Inga ändringar" && exit 0
+          git commit -m "Uppdatera spel-data ($(date +%F))"
+          git push
