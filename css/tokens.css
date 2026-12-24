@@ -1,0 +1,30 @@
+/* Färg- och typografivariabler, ljust och mörkt läge. */
+:root {
+  --bg: #f2f5f0;
+  --fg: #13201a;
+  --muted: #55675b;
+  --card: #ffffff;
+  --line: #d6ded5;
+  --accent: #0e7a3c;
+  --accent-fg: #ffffff;
+  --warn: #a84a14;
+  --good: #0e7a3c; --bad: #c0261c;
+  --pitch-a: #1d7a3e;
+  --pitch-b: #1a6e38;
+  --font-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1410; --fg: #e7efe8; --muted: #93a699; --card: #151f19; --line: #25342a;
+    --accent: #43d27d; --accent-fg: #07140c; --warn: #f0a368; --good: #43d27d; --bad: #ff7b6e;
+    --pitch-a: #1b6d39; --pitch-b: #175f31;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1410; --fg: #e7efe8; --muted: #93a699; --card: #151f19; --line: #25342a;
+  --accent: #43d27d; --accent-fg: #07140c; --warn: #f0a368; --good: #43d27d; --bad: #ff7b6e;
+  --pitch-a: #1b6d39; --pitch-b: #175f31;
+  color-scheme: dark;
+}

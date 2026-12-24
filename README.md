@@ -4,32 +4,69 @@ Två fotbollsspel på en startsida. **Femmanalaget:** bygg ett lag med fem spela
 
 Det är en helt statisk sida: inga servrar, inga konton och inga nycklar behövs.
 
-## Filer
+## Struktur
+
+Sidan är vanlig statisk HTML, CSS och JavaScript (ES-moduler). Ingen byggprocess behövs: publicera mappen som den är.
+
+    index.html            Bara markup: startsida och vyerna för alla spel
+    config.js             Din Supabase-adress och nyckel (ändra bara den här filen för din egen uppsättning)
+    css/                  Stilar, uppdelade efter ansvar (tokens, base, cards, turn-games, play-layout, games, records-account, hub)
+    js/
+      main.js             Startpunkt. Importerar allt i rätt ordning
+      settings.js         Inställningar du kan ändra, till exempel vilka spel som är gömda (FS_HIDDEN)
+      core/
+        fs.js             Femmanalaget, klubblistor, datainläsning och den toleranta namnsökningen (window.FS)
+        records.js        Rekord mot Supabase (window.FSRec)
+        auth.js           Inloggning med Google (window.FSAuth)
+        router.js         Hash-routern och High score-sidan
+      games/
+        tre-klubbar.js    Tre klubbar (en enhet)
+      online/             Onlinemotorn. Värden äger spelets tillstånd och skickar det till övriga
+        state.js          Delat föränderligt tillstånd (läs variabeln direkt, ändra med set_<namn>(värde))
+        constants.js      Konstanter och nycklar
+        helpers.js        Små hjälpfunktioner
+        transport.js      Supabase Realtime, eller testtransport
+        session.js        Skapa och gå med
+        host.js           Värdens gemensamma logik
+        events.js         Nätverkshändelser
+        answer.js         Svar från spelarna
+        views.js          Alla vyer (render)
+        boot.js           Lämna, kopiera och uppstart
+        testhooks.js      Hooks för automatiska tester (bara med mock eller testHook i config)
+        games/            En fil per onlinespel: lagprocenten, lagprocenten-spelare, fyll-i-luckan, unika-svaret,
+                          fyra-alternativ (och Klubbkoll), hogre-lagre, bokstavsjakten, spelarkedjan, topp10, vem-ar-jag
+    data/                 Alla JSON-filer med frågor och spelardata (se nedan)
+    supabase/             SQL för Supabase (rekord.sql, konton.sql)
+    uppdatera-data/       Python-skript som bygger om data/ ur Transfermarkt-datan, plus uppdatera.py som kör alla
+    .github/workflows/    GitHub-knappen "Uppdatera spel-data"
+
+**Nytt spel:** lägg ett kort i `#home` och en vy med id `view-<namn>` i `index.html`, och lägg spelets logik i en egen fil. Onlinespel läggs i `js/online/games/` och registreras i `GAMES` i `online/constants.js`. Fristående sidor (till exempel High score) kan vara en egen fil i `js/` som importeras i `main.js`.
+
+**Cache:** GitHub Pages låter webbläsaren spara filer i upp till tio minuter. Efter en uppdatering kan en spelare alltså få en blandning av gamla och nya filer en kort stund. Uppdatera inte mitt i en pågående onlinematch.
+
+### Data (`data/`)
 
 | Fil | Vad |
 |---|---|
-| `index.html` | Hela sidan: startsida, Femmanalaget, Tre klubbar, Vem är jag?, Högre eller lägre?, Fyra alternativ, Lågprocenten, Unika svaret, Bokstavsjakten, Spelarkedjan, Topp 10 och Maraton |
-| `config.js` | Inställningar för onlineläget (Supabase-adress och nyckel) |
+| `players.json` | Spelardata (5,4 MB), byggd från github.com/salimt/football-datasets. Byggs med `uppdatera-data/build_players_data.py` |
 | `hogrelagre.json` | Statistik till Högre eller lägre? (34 kategorier för kända spelare) |
 | `vemarjag.json` | Ledtrådar till Vem är jag? (900 frågor, byggda ur samma data) |
 | `fyra-alternativ.json` | Frågebibliotek till Fyra alternativ (9 103 frågor i 11 kategorier) |
-| `langd.json` | Längd i cm per spelare till läget "Längd" i Femmanalaget. Byggs med `uppdatera-data/build_langd.py` |
-| `kanda.json` | Kända enordsnamn till Bokstavsjakten. Byggs med `uppdatera-data/build_kanda.py` |
-| `topp10.json` | 94 handplockade topplistor till Topp 10. Byggs med `uppdatera-data/build_topp10.py` (och `build_topp10_lib.py`) |
-| `kedja.json` | Vilka spelare som spelat i samma klubb samtidigt, till Spelarkedjan. Byggs med `uppdatera-data/build_kedja.py` |
-| `mal.json` | Antal mål per spelare (klubblag, från 2000/01) till läget "Antal mål" i Femmanalaget. Byggs med `uppdatera-data/build_mal.py` |
-| `unik.json` | Frågor till Unika svaret, byggs med `uppdatera-data/build_unik.py`. |
-| `lagprocenten.json` | Lag (54 klubbar, 45 länder) med spelare och kändhetspoäng 1–100 till Lågprocenten. Byggs med `uppdatera-data/build_lagprocenten.py` |
-| `fragor_wikidata.json` | Valfri. Extra frågor från Wikidata, byggs med `uppdatera-data/build_wikidata.py` |
-| `supabase/rekord.sql` | SQL som skapar rekordtabellen i Supabase (kör en gång, se Rekord) |
-| `players.json` | Spelardata (5,4 MB), byggd från github.com/salimt/football-datasets |
-| `uppdatera-data/build_players_data.py` | Skriptet som bygger om `players.json` med färsk data |
-
-Filerna `index.html`, `config.js`, `players.json`, `vemarjag.json`, `hogrelagre.json` och `fyra-alternativ.json` måste ligga i samma mapp.
+| `langd.json` | Längd i cm per spelare till läget "Längd" i Femmanalaget. Byggs med `build_langd.py` |
+| `kanda.json` | Kända enordsnamn till Bokstavsjakten. Byggs med `build_kanda.py` |
+| `topp10.json` | Handplockade topplistor till Topp 10. Byggs med `build_topp10.py` (och `build_topp10_lib.py`) |
+| `kedja.json` | Vilka spelare som spelat i samma klubb samtidigt, till Spelarkedjan. Byggs med `build_kedja.py` |
+| `mal.json` | Antal mål per spelare (klubblag, från 2000/01) till läget "Antal mål" i Femmanalaget. Byggs med `build_mal.py` |
+| `unik.json` | Frågor till Unika svaret. Byggs med `build_unik.py` |
+| `lagprocenten.json` | Lag med spelare och kändhetspoäng 1–100 till Lågprocenten. Byggs med `build_lagprocenten.py` |
+| `lpspelare.json` | Världsstjärnor med klubbar och poäng till Lågprocenten, läget Spelare. Byggs med `build_lpspelare.py` |
+| `klubbkoll.json` | Frågor till Klubbkoll (arenor och smeknamn). Byggs med `build_klubbkoll.py` ur den handskrivna `klubbar_data.py` |
+| `psyk.json` | Frågor till Fyll i luckan (en lista med strängar som innehåller `______`) |
+| `fragor_wikidata.json` | Valfri. Extra frågor från Wikidata, byggs med `build_wikidata.py` |
 
 ## Köra lokalt
 
-Öppna inte `index.html` direkt med dubbelklick. Webbläsaren blockerar då inläsningen av `players.json`. Starta en liten server i mappen:
+Öppna inte `index.html` direkt med dubbelklick. Webbläsaren blockerar då både modulerna och inläsningen av `data/players.json`. Starta en liten server i mappen:
 
     python3 -m http.server 8000
 
@@ -37,9 +74,9 @@ och öppna http://localhost:8000
 
 ## Publicera (gratis, välj ett)
 
-**Netlify Drop** (enklast, tar en minut): gå till https://app.netlify.com/drop och dra hela mappen `fotbollsspelen` till rutan. Du får en riktig länk direkt. Skapa gratis konto om du vill behålla den.
+**Netlify Drop** (enklast, tar en minut): gå till https://app.netlify.com/drop och dra hela mappen till rutan. Du får en riktig länk direkt. Skapa gratis konto om du vill behålla den.
 
-**GitHub Pages:** skapa ett repo, ladda upp `index.html` och `players.json`, gå till Settings > Pages och välj branchen `main` och mappen `/ (root)`. Länken blir `https://DITTNAMN.github.io/REPONAMN/`.
+**GitHub Pages:** skapa ett repo, ladda upp hela mappen (`index.html`, `config.js`, `css/`, `js/` och `data/`), gå till Settings > Pages och välj branchen `main` och mappen `/ (root)`. Länken blir `https://DITTNAMN.github.io/REPONAMN/`.
 
 **Cloudflare Pages / Vercel:** koppla ett repo med filerna ovan. Ingen byggkommando behövs, publicera mappen som den är.
 
@@ -72,7 +109,7 @@ Bra att veta:
 
     python3 uppdatera-data/build_players_data.py .
 
-Skriptet hämtar de CSV-filer som behövs från GitHub, räknar unika seniorklubbar per spelare och skriver en ny `players.json` i mappen. Kör sedan `python3 uppdatera-data/build_vemarjag.py players.json .` för att bygga om ledtrådarna (`vemarjag.json`) och `python3 uppdatera-data/build_hogrelagre.py players.json .` för statistiken (`hogrelagre.json`). Ladda sedan upp de nya filerna. Hela körningen tar några minuter (transferfilen är ca 80 MB). Bara Python 3 behövs, inga extra paket.
+Skriptet hämtar de CSV-filer som behövs från GitHub, räknar unika seniorklubbar per spelare och skriver en ny `players.json` (flytta den till `data/`). Kör sedan `python3 uppdatera-data/build_vemarjag.py players.json .` för att bygga om ledtrådarna (`vemarjag.json`) och `python3 uppdatera-data/build_hogrelagre.py players.json .` för statistiken (`hogrelagre.json`). Ladda sedan upp de nya filerna. Hela körningen tar några minuter (transferfilen är ca 80 MB). Bara Python 3 behövs, inga extra paket.
 
 ## Uppdatera all data (ett kommando eller en knapp i GitHub)
 
@@ -98,7 +135,7 @@ Ledtrådarna är blandade och byggs av `uppdatera-data/build_vemarjag2.py` (den 
 Ledtråd 1 (10 p) är en svårare uppgift som slumpas från ungefär ett dussin typer, ledtråd 2 och 3 är medelsvåra, ledtråd 4 listar kända klubbar, och ledtråd 5 (2 p) är nästan en gåva med land, nuvarande eller senaste klubb, landskamper och ibland kända lagkamrater. Varje spelare har två olika frågor, och varje fråga kontrolleras mot hela datasetet så att bara en spelare passar på alla fem ledtrådar. Siffror är avrundade nedåt ("minst 80 landskamper"). Titlar och utmärkelser finns inte i datasetet och används därför inte. Så bygger du om filen:
 
 ```
-python3 uppdatera-data/build_vemarjag2.py players.json . --local <mapp med datalake/transfermarkt>
+python3 uppdatera-data/build_vemarjag2.py data/players.json data --local <mapp med datalake/transfermarkt>
 ```
 
 ## Statistiken i Högre eller lägre?
@@ -132,7 +169,7 @@ När man öppnar Femmanalaget väljer man först läge. Varje läge har en beskr
 
 Online väljer värden läge i lobbyn (och igen efter en omgång), gästerna ser valet. Värdens webbläsare räknar om poängen ur sin egen data och kontrollerar att spelaren spelat i klubben, så ett påhittat poängvärde godtas inte. Rekorden sparas separat per läge. I Maraton är Femmanalaget alltid klubbläget.
 
-**Lägga till ett nytt läge:** i `index.html`, leta efter `FEM_MODES`. Lägg till ett objekt (namn, beskrivning, `pts(svar)` som räknar poängen, `unit` för enheten, valfri `load()` för extra data, `recGame` och `best`) och lägg dess id i `FEM_ORDER`. Lägesväljaren, beskrivningen, offline, online och rekord bygger på registret. Nytt rekordspel kräver också en rad i `submit_result` i `rekord.sql` (se raden för `femmanalaget-mal`) och en omkörning av filen.
+**Lägga till ett nytt läge:** i `js/core/fs.js`, leta efter `FEM_MODES`. Lägg till ett objekt (namn, beskrivning, `pts(svar)` som räknar poängen, `unit` för enheten, valfri `load()` för extra data, `recGame` och `best`) och lägg dess id i `FEM_ORDER`. Lägesväljaren, beskrivningen, offline, online och rekord bygger på registret. Nytt rekordspel kräver också en rad i `submit_result` i `rekord.sql` (se raden för `femmanalaget-mal`) och en omkörning av filen.
 
 ## Lågprocenten, läget Spelare
 
@@ -147,12 +184,12 @@ Lågprocenten har två lägen som värden (eller du själv i ensamläget) välje
 
 Alla får samma fråga, till exempel "Nämn en spelare som har spelat i både Fiorentina och Juventus" eller "Nämn en spelare från Senegal som har spelat i Ligue 1". Alla skriver en spelare som passar, och sedan visas svaren tillsammans.
 
-- **Poäng:** unikt svar +3, svar som någon annan också skrivit −1 var, ogiltigt svar eller inget svar 0. Poängen kan alltså bli negativ.
-- **Omgångar och tid:** värden väljer 1–5 omgångar och "Med timer" (20 sekunder) eller "Utan timer" före start.
+- **Poäng:** unikt svar +3, svar som någon annan också skrivit −2 var, inget svar alls −1 (frånkopplad spelare 0) och ett svar som inte passar frågan 0. Poängen kan alltså bli negativ.
+- **Omgångar och tid:** värden väljer 1–5 omgångar och "Med timer" (30 sekunder) eller "Utan timer" före start.
 - **Kontroll:** värden kontrollerar att spelaren finns bland dem som passar frågan i `unik.json`. Det är namnet som räknas, så "Ronaldo" och "Cristiano Ronaldo" blir samma svar.
-- **Frågorna:** `unik.json` (cirka 320 frågor) byggs av `uppdatera-data/build_unik.py` ur Transfermarkt-datan. De flesta frågor gäller bara stora klubbar, ligor och länder så att de blir enkla: en spelare i en storklubb (35 %), storklubb och position, land och liga, land och klubb, spelare i två storklubbar, och några med både land, liga och position. Cirka 5 % är svårare frågor med mindre klubbar. Varje fråga har många kända spelare och minst fem eller sex riktigt kända, så det finns ett uppenbart svar men också många andra att hitta på. Hur ofta varje typ dras styrs av `UNSHARE` i `index.html`, och vilka klubbar och länder som räknas som stora står överst i `build_unik.py` (`BIGC`, `BIGL`, `BIGN`). Byt `--seed` för en annan uppsättning.
+- **Frågorna:** `unik.json` (cirka 170 frågor) byggs av `uppdatera-data/build_unik.py`. Varje fråga är smal: 8–60 giltiga spelare varav 3–9 riktigt kända, så alla tänker på samma uppenbara svar men det finns fler att hitta på. Typer: land + storklubb ("en norrman i Manchester United"), land + position + storklubb, två storklubbar ihop, och handplockade listor (Ballon d'Or, VM-vinnare med sju landslag). Listorna ligger överst i `LISTS` i skriptet och kan utökas med fler lag eller vinnare. Hur ofta varje typ dras styrs av `UNSHARE` i `index.html`.
 - **Ingen rekordlista** för det här spelet.
-- **Bara online:** Spelet går inte att spela ensamt, så kortet göms i Offline-läget. Det styrs av attributet `data-online-only="1"` på kortet och listan `ONLINE_ONLY` i routern i `index.html`. Nya spel som bara fungerar online gör du likadant.
+- **Bara online:** Spelet går inte att spela ensamt, så kortet göms i Offline-läget. Det styrs av attributet `data-online-only="1"` på kortet och listan `ONLINE_ONLY` i `js/core/router.js`. Nya spel som bara fungerar online gör du likadant.
 - **Fritext** ("nämn något man ser på en match") finns inte än. Det kräver en mänsklig bedömare eftersom spelet inte kan avgöra vad som är samma svar.
 - Bygg om frågorna med `uppdatera.py` (steget `unik`) eller kör `build_unik.py` själv. Det körs efter `lagprocenten`.
 
@@ -170,7 +207,7 @@ Alla svar kontrolleras mot Transfermarkt-datan: spelaren måste finnas bland dem
 Antal klubbar eller landskamper används alltså aldrig ensamt. Riktigt hög nivå på en enskild signal (en ung stjärna, en landslagsveteran) lyfter indexet. Indexet justeras sedan efter närhet i tiden: aktiva spelare, särskilt unga talanger som just kommit upp (Max Dowman på Arsenal), räknas som mer kända än deras tunna data säger, och spelare som slutade för länge sedan räknas som mindre kända (de ger mer poäng). Stjärnor påverkas knappt, så Henry och Saka ligger kvar nära 1. Justeringen styrs av `recency_adjust` i skriptet.
 Poängen sätts sedan efter rang bland alla som har spelat för just det laget, blandat med spelarens absoluta kändhet: mest känd i laget = 1, minst känd = 100.
 
-Det är en uppskattning, inte en sanning. Datan har inga uppgifter om tiden före år 2000 (minuter) eller 2004 (marknadsvärde), så äldre legender får något högre poäng än de borde, och spelare som saknas i Transfermarkt-datasetet (till exempel några svenska landslagsspelare) går inte att svara med. Köra om skriptet efter en datauppdatering: `python3 build_lagprocenten.py .. --players ../players.json` (eller `--local mapp`), och lägg `lagprocenten.json` bredvid `index.html`. `--explain "namn"` visar underlagen för en spelare.
+Det är en uppskattning, inte en sanning. Datan har inga uppgifter om tiden före år 2000 (minuter) eller 2004 (marknadsvärde), så äldre legender får något högre poäng än de borde, och spelare som saknas i Transfermarkt-datasetet (till exempel några svenska landslagsspelare) går inte att svara med. Köra om skriptet efter en datauppdatering: `python3 build_lagprocenten.py .. --players ../data/players.json` (eller `--local mapp`), och lägg `lagprocenten.json` bredvid `index.html`. `--explain "namn"` visar underlagen för en spelare.
 
 ## Bokstavsjakten
 
@@ -229,14 +266,14 @@ Fem blandade frågor per omgång, fyra svarsalternativ, ett rätt, 30 sekunder p
 
 ### Svårighetsgrad
 Lobbyn har samma nivåväljare som Vem är jag?: Lätt, Medel, Svår och Blandad (standard). Varje fråga har ett fält `l` (1–3) i `fyra-alternativ.json`. Det är en **uppskattning**, inte uppmätt: poängen bygger på frågetyp, spelarens berömdhet, hur gammal säsongen är, klubbens storlek och hur nära siffriga alternativ ligger. Nivåerna har lika många frågor var och alla kategorier finns på alla nivåer (utom där typen avgör, till exempel är poängfrågor bara Medel/Svår). Om en nivå tar slut släpps nivåkravet. Extra frågor från Wikidata utan `l` får en fast nivå (smeknamn svår, grundår och arenor medel).
-Sätt nivåer på ett färdigt bibliotek utan att lotta om frågorna: `python3 -I build_fragor.py --rate ../fyra-alternativ.json --players ../players.json`
+Sätt nivåer på ett färdigt bibliotek utan att lotta om frågorna: `python3 -I build_fragor.py --rate ../data/fyra-alternativ.json --players ../data/players.json`
 
 ### Vad biblioteket innehåller
 Byggt ur samma Transfermarkt-data som resten av spelen (`uppdatera-data/build_fragor.py`):
 tabeller (vinnare, tvåa, sist, poäng, flest mål, minst insläppta i sju ligor 1992–2024, bara kompletta säsonger), tränare (tränare när laget vann ligan), titlar, födelseland, nationalitet, födelseår, födelsestad, äldst/yngst, klubbar (har/har aldrig spelat i), övergångar (från klubb, år, dyraste) och statistik (vem har flest).
 Alla svar är direkt hämtade eller räknade ur datan, och förklaringen efter varje fråga säger hur. Tränaren är den som Transfermarkt anger vid säsongens slut, och övergångssummor är Transfermarkts euro-värden. Fakta som inte finns i datan (smeknamn, grundår, arenor, rekord) finns inte i det lokala biblioteket.
 
-Uppdatera: `python3 -I build_fragor.py --local <mapp med CSV-filerna> --players ../players.json --hl ../hogrelagre.json --out ../fyra-alternativ.json`
+Uppdatera: `python3 -I build_fragor.py --local <mapp med CSV-filerna> --players ../data/players.json --hl ../data/hogrelagre.json --out ../data/fyra-alternativ.json`
 
 ### Wikidata (valfritt, otestat)
 `uppdatera-data/build_wikidata.py` hämtar smeknamn, grundår och hemmaarenor för klubbar i åtta ligor via SPARQL och skriver `fragor_wikidata.json`. Det skrevs utan tillgång till Wikidata och har bara testats mot en påhittad testfil, aldrig mot riktiga Wikidata. Kör det själv (`python3 build_wikidata.py --out ../fragor_wikidata.json`), kontrollera liglistan (QID) i utskriften och titta igenom några frågor innan du lägger filen bredvid `index.html`. Saknas filen fungerar spelet ändå.
@@ -265,3 +302,42 @@ delete from public.results where id = 123;            -- ta bort en rad du inte 
 delete from public.results where game = 'tre-klubbar'; -- rensa ett spel
 ```
 Poängen i Högre eller lägre? och Fyra alternativ är högst lika med antal omgångar, så ett full poäng kan inte slås. Då visas alla som nått det som delat rekord.
+
+## High score
+
+Tredje kortet på startsidan (Offline, Online, High score) öppnar `#highscore`: ett kort per spel med bästa resultatet för 5 omgångar, och "Visa alla omgångar" för 1–4. Femmanalaget (Klubbar, Antal mål, Längd), Vem är jag?, Fyra alternativ och Maraton har flikar. Datan läses ur samma `records`-vy som rekordraden i lobbyn, så ingen SQL behövs. Spelarkedjan, Topp 10, Unika svaret och Lågprocentens spelarläge har inga rekord. Spel i `FS_HIDDEN` visas inte.
+
+## Klubbkoll
+
+Flervalsspel (fyra alternativ, 5 frågor, 30 sekunder, nivåer Lätt/Medel/Svår/Blandad) om arenor och smeknamn: "Vilken klubb spelar på Anfield?", "Vilken klubb kallas The Red Devils?", "Vilken arena spelar Borussia Dortmund på?" och "Vilket smeknamn har Juventus?". Det kör samma motor som Fyra alternativ men har en egen frågefil, `klubbkoll.json`. Det finns online och för en spelare. Inga rekord, så ingen SQL behövs.
+
+Datan är handskriven i `uppdatera-data/klubbar_data.py` (cirka 100 klubbar med arena, stad och smeknamn) och är alltså inte hämtad från något API, så den ingår inte i uppdateringsknappen. Lägg till eller rätta en klubb genom att ändra en rad där och köra `python3 uppdatera-data/build_klubbkoll.py .` i spelmappen. Skriptet skriver också `klubbar.csv` med alla klubbar för granskning. Smeknamn som flera klubbar delar ("The Blues") och arenor som flera klubbar delar (San Siro, Stadio Olimpico) används inte som svar på "vilken klubb"-frågor. Nivån följer klubbens nivå (1 världsstjärna, 2 känd, 3 svårare).
+
+## Inloggning med Google
+
+Av som standard. Knappen "Logga in med Google" visas bara när `login: true` står i `config.js`. Gäster kan alltid spela som vanligt. Inloggningen fyller i namnet automatiskt och sparar en profil med plan (`free` eller `paid`) i Supabase, redo för en framtida betalversion. Rekord, onlinematcher och alla spel fungerar som förut och använder inte kontot än.
+
+**1. Google Cloud (gratis)**
+1. Gå till https://console.cloud.google.com och skapa ett projekt, till exempel "Fotbollsspelen".
+2. Öppna Google Auth platform (eller APIs & Services, OAuth consent screen) och välj Get started. Fyll i appnamn (Fotbollsspelen) och din e-post, välj Audience: External.
+3. Under Branding lägger du till `<ditt-projekt>.supabase.co` som Authorized domain (projektet ser du i Supabase under Project Settings, API, Project URL).
+4. Under Audience trycker du Publish app, så att alla kan logga in och inte bara testanvändare. Standardbehörigheterna (e-post, profil) kräver ingen granskning.
+5. Under Clients väljer du Create client, typ Web application.
+   - Authorized JavaScript origins: din sidas adress, till exempel `https://limpan296.github.io`.
+   - Authorized redirect URIs: `https://<ditt-projekt>.supabase.co/auth/v1/callback`.
+6. Kopiera Client ID och Client secret.
+
+**2. Supabase**
+1. Authentication, Sign In / Providers, Google: slå på, klistra in Client ID och Client secret, Save.
+2. Authentication, URL Configuration: sätt Site URL till din sidas adress (`https://limpan296.github.io/` eller sidans riktiga adress inklusive undermapp) och lägg samma adress med `**` sist (till exempel `https://limpan296.github.io/**`) under Redirect URLs.
+3. SQL Editor, New query: klistra in hela `supabase/konton.sql` och tryck Run (går bra att köra igen).
+
+**3. Webben**
+1. Byt ut `index.html`.
+2. Sätt `login: true` i `config.js`.
+3. Öppna sidan, tryck "Logga in med Google" och logga in. Namnet ska synas överst. Under Authentication, Users i Supabase ser du kontot, och under Table Editor, profiles finns en rad med plan `free`.
+
+**Betalande användare (tills betalning finns):** kör i SQL Editor `update public.profiles set plan = 'paid' where id = '<användarens id>';`. Då visas märket Premium bredvid namnet. Användare kan inte ändra sin egen plan.
+
+## Fyll i luckan (online, 3–8 spelare)
+Alla fyller i samma lucka ("Den mest överskattade spelaren är ______"). Sedan visas svaren anonymt och alla röstar på det bästa (inte sitt eget). Varje röst är en poäng, och först efteråt visas vem som skrev vad. Identiska svar slås ihop och författarna delar rösterna. Frågorna ligger i `psyk.json` (en lista med strängar som innehåller `______`). Ingen SQL och inga rekord.

@@ -1,0 +1,121 @@
+# -*- coding: utf-8 -*-
+"""
+Handskriven klubbdata till Klubbkoll (arenor och smeknamn). Skriven från kunskap, inte hämtad från något API,
+så kontrollera gärna uppgifterna. Datan ändras sällan, men nya stadion och namnbyten efter 2025 kan saknas.
+
+Format: (klubb, land, nivå, stad, [arenor], [smeknamn])
+  nivå 1 = världsstjärna (lätta frågor), 2 = känd, 3 = svårare. Första arenan är den som frågas efter.
+  Smeknamn som flera klubbar delar ("The Blues", "The Reds") ska inte stå med; skriptet tar också bort dubbletter.
+Lägg till en klubb genom att lägga till en rad här och köra build_klubbkoll.py.
+"""
+CLUBS = [
+ # ---- England
+ ("Manchester United", "England", 1, "Manchester", ["Old Trafford"], ["The Red Devils", "Röda djävlarna"]),
+ ("Manchester City", "England", 1, "Manchester", ["Etihad Stadium"], ["The Citizens", "The Cityzens", "Sky Blues"]),
+ ("Liverpool", "England", 1, "Liverpool", ["Anfield"], []),
+ ("Arsenal", "England", 1, "London", ["Emirates Stadium"], ["The Gunners", "Gunners"]),
+ ("Chelsea", "England", 1, "London", ["Stamford Bridge"], ["The Pensioners"]),
+ ("Tottenham Hotspur", "England", 1, "London", ["Tottenham Hotspur Stadium"], ["Spurs", "The Lilywhites"]),
+ ("Newcastle United", "England", 2, "Newcastle", ["St James' Park"], ["The Magpies", "Toon"]),
+ ("West Ham United", "England", 2, "London", ["London Stadium"], ["The Hammers", "The Irons"]),
+ ("Everton", "England", 2, "Liverpool", ["Hill Dickinson Stadium"], ["The Toffees"]),
+ ("Aston Villa", "England", 2, "Birmingham", ["Villa Park"], ["The Villans"]),
+ ("Leicester City", "England", 2, "Leicester", ["King Power Stadium"], ["The Foxes"]),
+ ("Wolverhampton Wanderers", "England", 2, "Wolverhampton", ["Molineux"], ["Wolves"]),
+ ("Brighton & Hove Albion", "England", 3, "Brighton", ["Amex Stadium"], ["The Seagulls"]),
+ ("Crystal Palace", "England", 3, "London", ["Selhurst Park"], ["The Eagles"]),
+ ("Brentford", "England", 3, "London", ["Gtech Community Stadium"], ["The Bees"]),
+ ("Fulham", "England", 3, "London", ["Craven Cottage"], ["The Cottagers"]),
+ ("Southampton", "England", 3, "Southampton", ["St Mary's Stadium"], ["The Saints"]),
+ ("Burnley", "England", 3, "Burnley", ["Turf Moor"], ["The Clarets"]),
+ ("AFC Bournemouth", "England", 3, "Bournemouth", ["Vitality Stadium"], ["The Cherries"]),
+ ("Leeds United", "England", 3, "Leeds", ["Elland Road"], ["The Peacocks"]),
+ ("Sunderland", "England", 3, "Sunderland", ["Stadium of Light"], ["The Black Cats"]),
+ ("Sheffield United", "England", 3, "Sheffield", ["Bramall Lane"], ["The Blades"]),
+ ("Norwich City", "England", 3, "Norwich", ["Carrow Road"], ["The Canaries"]),
+ ("Ipswich Town", "England", 3, "Ipswich", ["Portman Road"], ["Tractor Boys"]),
+ ("Stoke City", "England", 3, "Stoke-on-Trent", ["bet365 Stadium"], ["The Potters"]),
+ # ---- Skottland
+ ("Celtic", "Skottland", 2, "Glasgow", ["Celtic Park"], ["The Bhoys"]),
+ ("Rangers", "Skottland", 2, "Glasgow", ["Ibrox Stadium"], ["The Gers"]),
+ # ---- Spanien
+ ("Real Madrid", "Spanien", 1, "Madrid", ["Santiago Bernabéu"], ["Los Blancos", "Los Merengues"]),
+ ("FC Barcelona", "Spanien", 1, "Barcelona", ["Camp Nou"], ["Blaugrana", "Barça", "Culés"]),
+ ("Atlético Madrid", "Spanien", 1, "Madrid", ["Metropolitano"], ["Los Colchoneros", "Rojiblancos"]),
+ ("Sevilla", "Spanien", 2, "Sevilla", ["Ramón Sánchez-Pizjuán"], []),
+ ("Valencia", "Spanien", 2, "Valencia", ["Mestalla"], ["Los Che"]),
+ ("Athletic Club", "Spanien", 2, "Bilbao", ["San Mamés"], ["Los Leones"]),
+ ("Real Betis", "Spanien", 2, "Sevilla", ["Benito Villamarín"], ["Los Verdiblancos"]),
+ ("Villarreal", "Spanien", 2, "Villarreal", ["Estadio de la Cerámica"], ["El Submarino Amarillo"]),
+ ("Real Sociedad", "Spanien", 3, "San Sebastián", ["Reale Arena"], ["La Real"]),
+ ("Celta Vigo", "Spanien", 3, "Vigo", ["Balaídos"], []),
+ ("Getafe", "Spanien", 3, "Getafe", ["Coliseum"], []),
+ ("Osasuna", "Spanien", 3, "Pamplona", ["El Sadar"], []),
+ ("Rayo Vallecano", "Spanien", 3, "Madrid", ["Estadio de Vallecas"], []),
+ ("Girona", "Spanien", 3, "Girona", ["Montilivi"], []),
+ ("Espanyol", "Spanien", 3, "Barcelona", ["RCDE Stadium"], []),
+ ("Real Mallorca", "Spanien", 3, "Palma", ["Son Moix"], []),
+ # ---- Italien
+ ("Juventus", "Italien", 1, "Turin", ["Allianz Stadium"], ["La Vecchia Signora", "Den gamla damen", "Bianconeri"]),
+ ("AC Milan", "Italien", 1, "Milano", ["San Siro"], ["Rossoneri", "Il Diavolo"]),
+ ("Inter", "Italien", 1, "Milano", ["San Siro"], ["Nerazzurri", "Il Biscione"]),
+ ("Napoli", "Italien", 1, "Neapel", ["Stadio Diego Armando Maradona"], ["Partenopei"]),
+ ("AS Roma", "Italien", 1, "Rom", ["Stadio Olimpico"], ["Giallorossi", "I Lupi"]),
+ ("Lazio", "Italien", 2, "Rom", ["Stadio Olimpico"], ["Biancocelesti", "Le Aquile"]),
+ ("Atalanta", "Italien", 2, "Bergamo", ["Gewiss Stadium"], ["La Dea", "Orobici"]),
+ ("Fiorentina", "Italien", 2, "Florens", ["Stadio Artemio Franchi"], ["La Viola"]),
+ ("Torino", "Italien", 3, "Turin", ["Stadio Olimpico Grande Torino"], ["Il Toro", "Granata"]),
+ ("Genoa", "Italien", 3, "Genua", ["Stadio Luigi Ferraris"], ["Il Grifone"]),
+ ("Bologna", "Italien", 3, "Bologna", ["Stadio Renato Dall'Ara"], []),
+ ("Udinese", "Italien", 3, "Udine", ["Stadio Friuli"], []),
+ # ---- Tyskland
+ ("Bayern München", "Tyskland", 1, "München", ["Allianz Arena"], ["Die Roten", "FC Hollywood"]),
+ ("Borussia Dortmund", "Tyskland", 1, "Dortmund", ["Signal Iduna Park"], ["BVB", "Die Schwarzgelben"]),
+ ("Bayer Leverkusen", "Tyskland", 2, "Leverkusen", ["BayArena"], ["Die Werkself"]),
+ ("RB Leipzig", "Tyskland", 2, "Leipzig", ["Red Bull Arena"], ["Die Roten Bullen"]),
+ ("Schalke 04", "Tyskland", 2, "Gelsenkirchen", ["Veltins-Arena"], ["Die Knappen", "Königsblauen"]),
+ ("Borussia Mönchengladbach", "Tyskland", 2, "Mönchengladbach", ["Borussia-Park"], ["Die Fohlen"]),
+ ("Eintracht Frankfurt", "Tyskland", 3, "Frankfurt", ["Deutsche Bank Park"], ["Die Adler"]),
+ ("VfL Wolfsburg", "Tyskland", 3, "Wolfsburg", ["Volkswagen Arena"], ["Die Wölfe"]),
+ ("Werder Bremen", "Tyskland", 3, "Bremen", ["Weserstadion"], []),
+ ("Union Berlin", "Tyskland", 3, "Berlin", ["An der Alten Försterei"], ["Die Eisernen"]),
+ ("Hamburger SV", "Tyskland", 3, "Hamburg", ["Volksparkstadion"], ["Der Dino"]),
+ ("FC St. Pauli", "Tyskland", 3, "Hamburg", ["Millerntor-Stadion"], []),
+ ("1. FC Köln", "Tyskland", 3, "Köln", ["RheinEnergieStadion"], ["Die Geißböcke"]),
+ # ---- Frankrike
+ ("Paris Saint-Germain", "Frankrike", 1, "Paris", ["Parc des Princes"], ["Les Parisiens"]),
+ ("Olympique de Marseille", "Frankrike", 2, "Marseille", ["Stade Vélodrome"], ["L'OM", "Les Phocéens"]),
+ ("Olympique Lyonnais", "Frankrike", 2, "Lyon", ["Groupama Stadium"], ["Les Gones"]),
+ ("AS Monaco", "Frankrike", 2, "Monaco", ["Stade Louis II"], ["Les Monégasques"]),
+ ("Lille", "Frankrike", 3, "Lille", ["Stade Pierre-Mauroy"], ["Les Dogues"]),
+ ("OGC Nice", "Frankrike", 3, "Nice", ["Allianz Riviera"], ["Les Aiglons"]),
+ ("RC Lens", "Frankrike", 3, "Lens", ["Stade Bollaert-Delelis"], ["Les Sang et Or"]),
+ ("Stade Rennais", "Frankrike", 3, "Rennes", ["Roazhon Park"], []),
+ # ---- Nederländerna
+ ("Ajax", "Nederländerna", 1, "Amsterdam", ["Johan Cruyff Arena"], ["De Godenzonen"]),
+ ("Feyenoord", "Nederländerna", 2, "Rotterdam", ["De Kuip"], []),
+ ("PSV Eindhoven", "Nederländerna", 2, "Eindhoven", ["Philips Stadion"], []),
+ ("AZ Alkmaar", "Nederländerna", 3, "Alkmaar", ["AFAS Stadion"], []),
+ # ---- Portugal
+ ("Benfica", "Portugal", 1, "Lissabon", ["Estádio da Luz"], ["As Águias", "Os Encarnados"]),
+ ("FC Porto", "Portugal", 1, "Porto", ["Estádio do Dragão"], ["Os Dragões"]),
+ ("Sporting CP", "Portugal", 2, "Lissabon", ["Estádio José Alvalade"], ["Os Leões"]),
+ # ---- Turkiet
+ ("Galatasaray", "Turkiet", 2, "Istanbul", ["Rams Park"], ["Cim Bom"]),
+ ("Fenerbahçe", "Turkiet", 2, "Istanbul", ["Şükrü Saracoğlu"], ["Sarı Kanaryalar"]),
+ ("Beşiktaş", "Turkiet", 2, "Istanbul", ["Beşiktaş Park"], ["Kara Kartallar"]),
+ # ---- Sydamerika
+ ("Boca Juniors", "Argentina", 2, "Buenos Aires", ["La Bombonera"], ["Los Xeneizes"]),
+ ("River Plate", "Argentina", 2, "Buenos Aires", ["Estadio Monumental"], ["Los Millonarios"]),
+ # ---- Sverige
+ ("Malmö FF", "Sverige", 2, "Malmö", ["Eleda Stadion"], ["Di blåe", "Himmelsblått"]),
+ ("AIK", "Sverige", 2, "Solna", ["Strawberry Arena"], ["Gnaget"]),
+ ("Djurgårdens IF", "Sverige", 2, "Stockholm", ["Tele2 Arena"], ["Järnkaminerna"]),
+ ("Hammarby IF", "Sverige", 2, "Stockholm", ["Tele2 Arena"], ["Bajen"]),
+ ("IFK Göteborg", "Sverige", 2, "Göteborg", ["Gamla Ullevi"], ["Blåvitt"]),
+ # ---- Övrigt
+ ("Anderlecht", "Belgien", 3, "Bryssel", ["Lotto Park"], []),
+ ("FC Köpenhamn", "Danmark", 3, "Köpenhamn", ["Parken"], []),
+ ("Red Bull Salzburg", "Österrike", 3, "Salzburg", ["Red Bull Arena"], []),
+ ("Dinamo Zagreb", "Kroatien", 3, "Zagreb", ["Stadion Maksimir"], []),
+]

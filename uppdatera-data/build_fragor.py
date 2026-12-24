@@ -10,6 +10,7 @@ klubb/spelare/siffra ur samma data.
 Användning:
   python3 build_fragor.py --local DIR [--players players.json] [--hl hogrelagre.json] [--out fyra-alternativ.json]
 där DIR är datalake/transfermarkt (samma som build_players_data.py --local).
+  python3 build_fragor.py --rate fyra-alternativ.json --players players.json   (sätter bara svårighet "l" 1-3 på ett färdigt bibliotek)
 """
 import csv, json, os, random, re, sys, collections, datetime
 
@@ -364,10 +365,74 @@ def player_questions(local, players_json, hl):
                 made += 1
 
 
+# ---------- Svårighetsgrad (uppskattning, inte uppmätt) ----------
+# Poäng 0..1 (högre = svårare) av: frågetyp, spelarens berömdhet, hur gammal säsongen är, klubbens storlek och hur nära
+# siffriga alternativ ligger. Nivåerna 1/2/3 (lätt/medel/svår) delas sedan så att varje nivå får lika många frågor och
+# så att alla kategorier finns på alla nivåer. Det är en grov bedömning, ingen mätning av hur folk faktiskt svarar.
+BASE = {"vinnare": .25, "tvaa": .45, "sist": .5, "poang": .65, "flestmal": .45, "minstinslappta": .6, "mastartranare": .6,
+        "flesttitlar": .35, "antaltitlar": .5, "foddland": .3, "nationalitet": .3, "fodelsear": .55, "fodelsestad": .6,
+        "aldst": .5, "yngst": .5, "harspelat": .35, "aldrigspelat": .5, "franklubb": .4, "overgangsar": .6, "dyrast": .55}
+
+
+def _num(x):
+    d = re.sub(r"[^0-9]", "", x)
+    return int(d) if d else None
+
+
+def rate(questions, players_json):
+    fame = {}
+    for p in json.load(open(players_json, encoding="utf-8"))["players"]:
+        if len(p) > 3:
+            fame[p[0]] = p[3]
+    names = sorted(CLUBS, key=len, reverse=True)
+    raw = {}
+    for i, q in enumerate(questions):
+        sc = BASE.get(q["k"], .5)
+        if q.get("p") in fame:
+            sc -= .12 * max(-1, min(1, (fame[q["p"]] - 69) / 30.0))        # mindre känd spelare = svårare
+        m = re.search(r"((?:19|20)\d\d)/\d\d", q["q"])
+        if m and q["g"] in ("tabeller", "tränare"):
+            sc += .15 * (2024 - int(m.group(1))) / 30.0                    # äldre säsong = svårare
+        if q["g"] in ("tabeller", "tränare"):
+            club = q["c"] if q["c"] in CLUBS else next((n for n in names if n in q["q"]), None)
+            if club:
+                sc += {1: -.08, 2: 0, 3: .08}.get(CLUBS[club]["t"], 0)     # stor klubb = lättare
+        c = _num(q["c"]); ds = [_num(d) for d in q["d"]]
+        if c is not None and all(d is not None for d in ds) and q["k"] in ("fodelsear", "overgangsar", "poang"):
+            if 1900 <= c <= 2030:
+                gap = min(abs(c - d) for d in ds)
+                sc += .15 if gap <= 1 else (.08 if gap == 2 else (-.05 if gap >= 4 else 0))   # nära årtal = svårare
+            else:
+                rel = min(abs(c - d) for d in ds) / max(c, 1.0)
+                sc += .1 if rel < .05 else (.05 if rel < .15 else 0)
+        raw[i] = sc
+    # Blanda absolut poäng med placering inom kategorin, så att nivåerna blir jämna men ändå speglar frågetypen.
+    bygrp = collections.defaultdict(list)
+    for i, q in enumerate(questions):
+        bygrp[q["g"]].append(i)
+    final = {}
+    rr = random.Random(7)
+    for g, idx in bygrp.items():
+        order = sorted(idx, key=lambda i: (raw[i], rr.random()))
+        for rank, i in enumerate(order):
+            final[i] = .5 * raw[i] + .3 * (rank / max(1, len(order) - 1))
+    order = sorted(final, key=lambda i: final[i])
+    n = len(order)
+    for pos, i in enumerate(order):
+        questions[i]["l"] = 1 if pos < n / 3 else (2 if pos < 2 * n / 3 else 3)
+    return questions
+
+
 def main():
     a = sys.argv[1:]
     def opt(k, d=None):
         return a[a.index(k) + 1] if k in a else d
+    if "--rate" in a:      # sätt svårighetsgrad på ett färdigt bibliotek utan att lotta om frågorna
+        src = opt("--rate"); out = opt("--out", src)
+        d = json.load(open(src, encoding="utf-8"))
+        rate(d["questions"], opt("--players", os.path.join(HERE, "players.json")))
+        json.dump(d, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print("Svårighet satt på", len(d["questions"]), "frågor ->", out); return
     local = opt("--local")
     if not local:
         sys.exit("Ange --local DIR (datalake/transfermarkt)")
@@ -377,6 +442,7 @@ def main():
     league_questions(local)
     player_questions(local, players, json.load(open(hlp, encoding="utf-8")))
     R.shuffle(OUT)
+    rate(OUT, players)
     for i, q in enumerate(OUT):
         q["id"] = i + 1
     json.dump({"source": "https://github.com/salimt/football-datasets (Transfermarkt)", "built": datetime.date.today().isoformat(), "questions": OUT},

@@ -1,0 +1,16 @@
+/* Spelkort på startsidan och små delade komponenter. */
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.games > * { min-width: 0; }
+.game-card { display: grid; gap: 14px; align-content: start; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; color: var(--fg); text-decoration: none; transition: border-color .15s, transform .15s; }
+a.game-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.game-art { display: block; width: 100%; height: auto; max-height: 150px; border-radius: 6px; }
+.game-card p { margin: 0; color: var(--muted); font-size: .95rem; }
+.game-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.game-go { font-weight: 600; color: var(--accent); }
+.game-card.soon { border-style: dashed; background: transparent; align-content: center; justify-items: start; min-height: 120px; }
+.game-card.soon h2 { color: var(--muted); }
+.msg.ok { color: var(--accent); font-weight: 600; }
+.narrow { max-width: 720px; margin: 0 auto; width: 100%; }
+.lp-meter { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 6px 0 2px; }
+.lp-meter > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.lp-hint { text-align: center; margin: 0; }

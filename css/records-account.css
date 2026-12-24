@@ -1,0 +1,12 @@
+/* Rekordbanner, konfetti och kontofält. */
+.rec-banner { margin: 0; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 600; }
+.rec-banner.new { background: var(--accent); color: #fff; font-size: 1.15rem; font-weight: 800; text-align: center; padding: 14px 12px; border-radius: 12px; box-shadow: 0 6px 22px rgba(0,0,0,.18); }
+.rec-banner.new::before { content: "\1F3C6  "; }
+@media (prefers-reduced-motion: no-preference) { .rec-banner.new { animation: recpop .7s cubic-bezier(.2,1.5,.4,1) both; } }
+@keyframes recpop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.acct { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-height: 36px; margin: 0 0 6px; font-size: .85rem; }
+.acct .acct-name { color: var(--muted); max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct .acct-badge { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-fg); background: var(--accent); padding: 2px 7px; border-radius: 99px; }
+.acct button { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 600; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); cursor: pointer; }
+.acct button svg { width: 16px; height: 16px; flex: none; }
+.fx-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }

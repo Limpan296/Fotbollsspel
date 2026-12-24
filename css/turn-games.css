@@ -1,0 +1,65 @@
+/* Spel med tur och liv: Spelarkedjan och Topp 10. */
+.sc-players { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sc-p { border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; display: grid; justify-items: center; gap: 2px; min-width: 84px; background: var(--bg); }
+.sc-p.turn { border-color: var(--accent); }
+.sc-p.out { opacity: .45; }
+.sc-p.spin { border-color: var(--accent); background: var(--card, var(--bg)); transform: scale(1.08); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.sc-p { transition: transform .08s; }
+.sc-dice { display: inline-block; animation: sc-dice .5s linear infinite; }
+@keyframes sc-dice { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.25); } 100% { transform: rotate(360deg) scale(1); } }
+.sc-ask.winner { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .sc-dice { animation: none; } }
+.sc-p .n { font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; text-align: center; }
+.sc-h { font-size: 1.25rem; letter-spacing: 2px; }
+.sc-h .on { color: #e5484d; }
+.sc-h .off { color: var(--muted); opacity: .45; }
+.sc-ask { text-align: center; margin: 0; font-weight: 600; }
+.t10-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.t10-row { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; background: var(--bg); min-height: 0; font-size: .86rem; line-height: 1.3; }
+.t10-row .rk { font-weight: 800; flex: 0 0 1.9em; font-size: .8rem; color: var(--muted); }
+.t10-row .nm { flex: 1 1 0; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t10-row .by { flex: 0 1 auto; max-width: 5.6em; font-size: .72rem; color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t10-row .val { flex: 0 0 auto; font-size: .8rem; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.t10-row.hit { border-color: var(--accent); }
+.t10-row.hit .rk { color: var(--accent); }
+.t10-row.missed .nm { color: var(--muted); font-weight: 500; }
+.t10-row.empty .nm { color: var(--muted); letter-spacing: 3px; }
+#ol-q.t10 { gap: 6px; }
+#ol-q.t10 .sc-players { gap: 6px; }
+#ol-q.t10 .sc-p { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 1px 7px; border-width: 1.5px; }
+#ol-q.t10 .sc-p .n { font-size: .8rem; }
+#ol-q.t10 .sc-h { font-size: 1rem; letter-spacing: 1px; }
+#ol-q.t10 #ol-sc { gap: 6px; }
+#ol-q.t10 #ol-scLast { padding: 0; min-height: 0; border: 0; background: none; font-size: 1rem; font-weight: 700; line-height: 1.2; }
+#ol-q.t10 .sc-trail { font-size: .72rem; line-height: 1.25; }
+#ol-q.t10 .sc-ask { font-size: .9rem; }
+#ol-q.t10 #ol-form label { display: none; }
+#ol-q.t10 .timer-bar { height: 6px; }
+#ol-q.t10 .timer-num { font-size: 1.1rem; }
+#ol-q.t10 #ol-scNote { margin: 0; font-size: .8rem; }
+/* svarsfältet ligger direkt under frågan, så att sidan inte hoppar när tangentbordet öppnas */
+#ol-q.t10 #ol-sc { display: contents; }
+#ol-q.t10 #ol-roundLabel { order: 0; }
+#ol-q.t10 #ol-scPlayers { order: 1; }
+#ol-q.t10 #ol-scAsk { order: 2; }
+#ol-q.t10 #ol-scLast { order: 3; }
+#ol-q.t10 #ol-scTrail { order: 4; }
+#ol-q.t10 #ol-t10Ev { order: 3; }
+.t10-ev { margin: 0; text-align: center; font-weight: 700; font-size: 1rem; line-height: 1.25; }
+.t10-ev.ok { color: var(--good); }
+.t10-ev.bad { color: var(--bad); }
+.t10-ev[hidden] { display: none; }
+#ol-q.t10 #ol-timer { order: 5; }
+#ol-q.t10 #ol-form { order: 6; }
+#ol-q.t10 #ol-msg { order: 7; }
+#ol-q.t10 #ol-t10 { order: 8; }
+#ol-q.t10 #ol-sc > .row { order: 9; }
+#ol-q.t10 #ol-scNote { order: 10; }
+#ol-q.t10 > .row, #ol-q.t10 #ol-who, #ol-q.t10 #ol-vcount, #ol-q.t10 #ol-lpHint { order: 11; }
+#ol-q.t10 #ol-scNote:empty, #ol-q.t10 #ol-msg:empty { display: none; }
+#ol-q.t10 #ol-msg { min-height: 0; margin: 0; }
+#ol-q.t10 #ol-scPass { padding: 4px 14px; font-size: .85rem; min-height: 0; }
+#ol-q.t10 #ol-form .row { gap: 8px; }
+#view-online.t10-play .topbar, #view-online.t10-play header { display: none; }
+#view-online.t10-play .wrap { padding-top: 12px; }
+#view-online.t10-play .panel { padding: 12px; gap: 8px; }

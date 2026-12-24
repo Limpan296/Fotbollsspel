@@ -1,0 +1,53 @@
+/* Onlinemenyn, spelväljaren (karusellen) och High score-sidan. */
+#view-online.solo-only #ol-menu > :not(#ol-soloRow):not(.name-part):not(#ol-localBox) { display: none; }
+#ol-localBox { display: none; }
+#view-online.local-only #ol-localBox { display: flex; flex-direction: column; gap: 10px; }
+#view-online.local-only #ol-menu > :not(#ol-localBox) { display: none; }
+/* Online: skapa eller gå med */
+#view-online.create-only .join-part, #view-online.create-only #ol-soloRow, #view-online.create-only .offline-part { display: none; }
+#view-online.join-only .create-part, #view-online.join-only #ol-soloRow, #view-online.join-only .offline-part, #view-online.join-only #ol-notice.hide-join { display: none; }
+#home > * { min-width: 0; }
+#hub .games { max-width: 760px; margin: 0 auto; }
+/* Svepbar spelväljare (offline och online-skapa) */
+.carousel { position: relative; max-width: 980px; margin: 0 auto; }
+#games { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: 10px 0 14px; }
+#games::before, #games::after { content: ""; flex: 0 0 calc((100% - min(80%, 400px)) / 2 - 16px); }
+#games::-webkit-scrollbar { display: none; }
+#games:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+#games > .game-card { flex: 0 0 min(80%, 400px); scroll-snap-align: center; scroll-snap-stop: always; grid-template-rows: auto 1fr auto; padding: 18px; border-radius: 16px; }
+#games > .game-card h2 { font-size: 1.7rem; }
+#games > .game-card .game-art { max-height: none; aspect-ratio: 360 / 150; border-radius: 10px; }
+#games > .game-card.soon { display: none; }
+#games > .game-card:not(.is-active) { opacity: .6; transform: scale(.95); }
+@media (prefers-reduced-motion: no-preference) { #games > .game-card { transition: opacity .25s ease, transform .25s ease, border-color .15s; } #games { scroll-behavior: smooth; } }
+.car-btn { position: absolute; top: 42%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 1.5rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; z-index: 2; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.car-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.car-btn:disabled { opacity: .35; cursor: default; }
+.car-btn.prev { left: 4px; } .car-btn.next { right: 4px; }
+@media (hover: none) { .car-btn { display: none; } }
+.dots { display: flex; justify-content: center; gap: 4px; margin: 6px 0 4px; }
+.dots button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: width .2s, background .2s; }
+.dots button[aria-current="true"]::before { width: 22px; border-radius: 4px; background: var(--accent); }
+.hs-list { display: grid; gap: 12px; margin-top: 4px; }
+.hs-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.hs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hs-head h2 { margin: 0; font-family: var(--font-head); font-size: 1.35rem; letter-spacing: .01em; }
+.hs-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.hs-tabs button { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+.hs-tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.hs-main { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.hs-pts { font-family: var(--font-head); font-size: 2.4rem; line-height: 1; font-weight: 700; color: var(--accent); }
+.hs-pts small { font-size: 1rem; font-weight: 600; margin-left: 3px; color: var(--muted); }
+.hs-who { min-width: 0; overflow-wrap: anywhere; }
+.hs-who b { display: block; font-weight: 600; }
+.hs-who span { color: var(--muted); font-size: .85rem; }
+.hs-empty { color: var(--muted); }
+.hs-more { appearance: none; border: 0; background: none; color: var(--accent); font: inherit; font-size: .9rem; padding: 2px 0; text-align: left; cursor: pointer; }
+.hs-rows { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
+.hs-row { display: flex; justify-content: space-between; gap: 10px; font-size: .92rem; }
+.hs-row span:first-child { color: var(--muted); flex: 0 0 auto; }
+.hs-row span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.hs-note { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+.car-hint { text-align: center; color: var(--muted); font-size: .85rem; margin: 2px 0 0; }
