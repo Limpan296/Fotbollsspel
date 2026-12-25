@@ -501,6 +501,35 @@ export function renderRec(parent, before) {
   $("ol-recLine").textContent = t;
 }
 
+var h2hId = "", h2hRows = null;   // inbördes möten: svaret hämtas en gång per avslutad match
+function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+export function renderH2H() {
+  var box = $("ol-h2h"), mine = null, others = [];
+  if (S && S.phase === "final" && S.h2h && S.h2hFor === S.round && !solo && !local && window.FSH2H) {
+    S.players.forEach(function (p) { if (p.pid === me.pid) mine = p; });
+    if (mine && mine.key) others = S.players.filter(function (p) { return p.key && p.pid !== me.pid && p.key !== mine.key; });
+  }
+  if (!others.length) { box.hidden = true; return; }
+  if (h2hId !== S.h2h) {
+    h2hId = S.h2h; h2hRows = null;
+    var want = S.h2h;
+    FSH2H.fetch(mine.key, others.map(function (p) { return p.key; })).then(function (rows) { if (h2hId === want) { h2hRows = rows || []; render(); } });
+  }
+  if (!h2hRows) { box.hidden = true; return; }
+  var ul = $("ol-h2hList"); clear(ul);
+  others.forEach(function (o) {
+    var w = 0, d = 0, l = 0;
+    h2hRows.forEach(function (r) { if (r.opp === o.key) { w += r.w; d += r.d; l += r.l; } });
+    if (w + d + l === 0) return;
+    var li = el("li", "h2h-row");
+    li.appendChild(el("span", "h2h-side" + (w > l ? " lead" : ""), mine.name + ": " + plural(w, "vinst", "vinster")));
+    li.appendChild(el("span", "h2h-mid", plural(d, "oavgjord", "oavgjorda")));
+    li.appendChild(el("span", "h2h-side" + (l > w ? " lead" : ""), o.name + ": " + plural(l, "vinst", "vinster")));
+    ul.appendChild(li);
+  });
+  box.hidden = !ul.children.length;
+}
+
 var switchOpen = false;   // lobbyn: listan med spel är hopfälld tills värden trycker "Byt spel"
 export function toggleSwitch() { switchOpen = !switchOpen; render(); }
 export function renderSwitch(parent, before) {
@@ -894,7 +923,7 @@ export function render1() {
     $("ol-again").textContent = myReady() ? "Redo \u2713" : (isSC() ? "Spela igen" : mar ? (lastStage ? "Redo för ny Maraton" : "REDO FÖR NÄSTA SPEL") : "Redo för ny omgång");
     $("ol-finalWait").textContent = waitText(mar ? (lastStage ? "Ny Maraton startar när alla är redo." : "Nästa spel startar när alla är redo.") : "Ny omgång startar när alla är redo.");
     if (isSC()) $("ol-finalWait").textContent = waitText("Ny match startar när alla är redo.");
-    renderSwitch($("ol-final"), $("ol-finalWait")); renderMode($("ol-final"), $("ol-finalWait")); renderTimerOpt($("ol-final"), $("ol-finalWait")); renderLevel($("ol-final"), $("ol-finalWait")); renderQn($("ol-final"), $("ol-finalWait")); renderRec($("ol-final"), $("ol-finalWait"));
+    renderSwitch($("ol-final"), $("ol-finalWait")); renderMode($("ol-final"), $("ol-finalWait")); renderTimerOpt($("ol-final"), $("ol-finalWait")); renderLevel($("ol-final"), $("ol-finalWait")); renderQn($("ol-final"), $("ol-finalWait")); renderRec($("ol-final"), $("ol-finalWait")); renderH2H();
     var rb = $("ol-recBanner"), rbt = window.FSRec ? FSRec.banner(S.rec) : ""; rb.textContent = rbt; rb.hidden = !rbt; if (window.FSRec) FSRec.celebrate(S.rec, rb);
   }
 }

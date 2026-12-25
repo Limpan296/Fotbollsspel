@@ -110,4 +110,5 @@ function offline(holder, g, qn, names, pts, elId) {
   });
 }
 function ensure(cb) { if (enabled && Date.now() - lastLoad > 20000) { lastLoad = Date.now(); load().then(function () { if (cb) cb(); }); } }
-window.FSRec = { celebrate: celebrate, error: function () { return loadErr; }, enabled: enabled, key: key, load: load, get: get, report: report, banner: banner, describe: describe, offline: offline, skip: skip, ensure: ensure };
+window.FSRec = { celebrate: celebrate, error: function () { return loadErr; }, enabled: enabled, key: key, load: load, get: get, report: report, banner: banner, describe: describe, offline: offline, skip: skip, ensure: ensure,
+  rpc: function (fn, args) { return client_().then(function (c) { return c.rpc(fn, args); }); } };

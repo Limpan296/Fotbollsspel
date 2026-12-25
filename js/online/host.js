@@ -51,6 +51,7 @@ import {
   gameKey,
   hlQs,
   isHost,
+  local,
   mine,
   net,
   presence,
@@ -87,14 +88,14 @@ export function hostSync() {
   var by = {}; presence.forEach(function (m) { by[m.pid] = m; });
   if (S.phase === "lobby") {
     var list = presence.slice();
-    if (!by[me.pid]) list.push({ pid: me.pid, name: readName() || "Värd", isHost: true, joinedAt: 0 });
+    if (!by[me.pid]) list.push({ pid: me.pid, name: readName() || "Värd", isHost: true, joinedAt: 0, key: window.FSH2H ? FSH2H.key() : "" });
     list.sort(function (a, b) { return (a.joinedAt || 0) - (b.joinedAt || 0); });
     var seen = {};
     S.players = list.slice(0, MAXP).map(function (m) {
       var nm = String(m.name || "Spelare").slice(0, 20), base = nm, i = 2;
       while (seen[nm.toLowerCase()]) nm = base + " " + (i++);
       seen[nm.toLowerCase()] = 1;
-      return { pid: m.pid, name: nm, host: !!m.isHost, on: true };
+      return { pid: m.pid, name: nm, host: !!m.isHost, on: true, key: /^[ud]:[A-Za-z0-9_-]{8,64}$/.test(m.key || "") ? m.key : "" };
     });
   } else {
     S.players.forEach(function (p) { p.on = p.pid === me.pid || !!by[p.pid]; });
@@ -139,7 +140,7 @@ export function maybeAdvance() {
         S.stageRes.forEach(function (r) { Object.keys(r.t).forEach(function (k) { S.cum[k] = (S.cum[k] || 0) + r.t[k]; }); });
       }
       S.phase = "final"; S.ready = {};
-      recordResult();
+      recordResult(); recordMatch();
     }
   }
 }
@@ -157,6 +158,28 @@ export function recordResult() {
     if (!S || S.round !== round || S.game !== g) return;
     S.rec = { st: i.st, names: i.names, points: i.points, prev: i.prev, rec: i.rec, err: i.err };
     broadcast(); render();
+  });
+}
+
+// Inbördes möten: värden skickar matchens placeringar (1 = vinnare, lika plats = oavgjort) när matchen är klar. Namn och id kommer från spelarna i matchen.
+export function recordMatch() {
+  if (!isHost || solo || local || !S || S.h2hFor === S.round || !window.FSH2H || !FSH2H.enabled()) return;
+  if (S.game === MAR && S.stage !== STAGES.length - 1) return;
+  S.h2hFor = S.round;
+  var ps = S.players.filter(function (p) { return p.key; }), seen = {}, place = {};
+  ps.forEach(function (p) { seen[p.key] = 1; });
+  if (Object.keys(seen).length < 2 || Object.keys(seen).length !== ps.length) return;
+  if (S.sc && S.sc.place && S.sc.place.length && (S.game === SC || S.game === T10)) {   // sist kvar vinner: ingen delad placering
+    S.sc.place.forEach(function (pid, i) { place[pid] = i + 1; });
+    ps.forEach(function (p) { if (!place[p.pid]) place[p.pid] = ps.length; });
+  } else {
+    var src = S.game === MAR ? S.cum : S.totals;
+    ps.forEach(function (p) { var a = 1; ps.forEach(function (q) { if ((src[q.pid] || 0) > (src[p.pid] || 0)) a++; }); place[p.pid] = Math.min(a, 8); });
+  }
+  var round = S.round, g = S.game, id = FSH2H.newId();
+  FSH2H.submit(id, g, qn(), ps.map(function (p) { return { key: p.key, name: p.name, place: place[p.pid] }; })).then(function (r) {
+    if (!S || S.round !== round || S.game !== g || (r !== "ok" && r !== "dup")) return;
+    S.h2h = id; broadcast(); render();
   });
 }
 

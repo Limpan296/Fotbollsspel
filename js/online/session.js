@@ -42,7 +42,7 @@ export function createMatch() {
   var tries = 0;
   (function attempt() {
     var code = rnd(5);
-    var meta = { pid: me.pid, name: name, isHost: true, joinedAt: Date.now() };
+    var meta = { pid: me.pid, name: name, isHost: true, joinedAt: Date.now(), key: h2hKey() };
     set_presence([]);
     openChannel(code, meta, handlers()).then(function (conn) {
       set_net(conn);
@@ -63,7 +63,7 @@ export function joinMatch() {
   if (code.length !== 5) { menuMsg("Koden har 5 tecken.", "err"); return; }
   saveName(name); menuMsg("Ansluter…", "busy"); lockMenu(true);
   set_presence([]); set_helloSent(false); set_joined(false); set_isHost(false); set_S(null);
-  var meta = { pid: me.pid, name: name, isHost: false, joinedAt: Date.now() };
+  var meta = { pid: me.pid, name: name, isHost: false, joinedAt: Date.now(), key: h2hKey() };
   openChannel(code, meta, handlers()).then(function (conn) {
     set_net(conn);
     set_joinTimer(setTimeout(function () { if (!joined) fail("Hittade ingen match med koden " + code + "."); }, 5000));
@@ -132,3 +132,5 @@ export function initHost(code) {
   showRoom(); hostSync();
   startTick();
 }
+
+function h2hKey() { try { return window.FSH2H ? FSH2H.key() : ""; } catch (e) { return ""; } }

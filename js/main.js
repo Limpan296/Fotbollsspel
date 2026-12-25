@@ -5,6 +5,7 @@ import './core/fs.js';
 import './games/tre-klubbar.js';
 import './core/auth.js';
 import './core/records.js';
+import './core/h2h.js';
 import './online/boot.js';
 import './online/testhooks.js';   // window.__sc m.fl. (bara när mock eller testHook är påslagen i config)
 import './core/router.js';

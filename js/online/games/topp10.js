@@ -3,7 +3,7 @@ import { FS } from '../constants.js';
 import { scDeadline, scDrawStart, scIdxList, scName, scNext, scPair } from './spelarkedjan.js';
 import { sendFb } from './vem-ar-jag.js';
 import { isSC, scSur } from '../helpers.js';
-import { broadcast } from '../host.js';
+import { broadcast, recordMatch } from '../host.js';
 import {
   S,
   isHost,
@@ -229,5 +229,6 @@ export function scFinish(w) {
   sc.winner = w; sc.place = [w].concat(rest, sc.out.slice().reverse().filter(function (p) { return p !== w; }));
   S.players.forEach(function (p) { S.totals[p.pid] = sc.goals[p.pid] || 0; });
   S.phase = "final"; S.ready = {}; S.deadline = 0;
+  recordMatch();
   broadcast();
 }

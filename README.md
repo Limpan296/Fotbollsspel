@@ -36,7 +36,7 @@ Sidan är vanlig statisk HTML, CSS och JavaScript (ES-moduler). Ingen byggproces
         games/            En fil per onlinespel: lagprocenten, lagprocenten-spelare, fyll-i-luckan, unika-svaret,
                           fyra-alternativ (och Klubbkoll), hogre-lagre, bokstavsjakten, spelarkedjan, topp10, vem-ar-jag
     data/                 Alla JSON-filer med frågor och spelardata (se nedan)
-    supabase/             SQL för Supabase (rekord.sql, konton.sql)
+    supabase/             SQL för Supabase (rekord.sql, konton.sql, inbordes.sql)
     uppdatera-data/       Python-skript som bygger om data/ ur Transfermarkt-datan, plus uppdatera.py som kör alla
     .github/workflows/    GitHub-knappen "Uppdatera spel-data"
 
@@ -341,3 +341,14 @@ Av som standard. Knappen "Logga in med Google" visas bara när `login: true` st�
 
 ## Fyll i luckan (online, 3–8 spelare)
 Alla fyller i samma lucka ("Den mest överskattade spelaren är ______"). Sedan visas svaren anonymt och alla röstar på det bästa (inte sitt eget). Varje röst är en poäng, och först efteråt visas vem som skrev vad. Identiska svar slås ihop och författarna delar rösterna. Frågorna ligger i `psyk.json` (en lista med strängar som innehåller `______`). Ingen SQL och inga rekord.
+
+## Inbördes möten (head to head)
+
+Efter en onlinematch visas "Linus: 12 vinster · 3 oavgjorda · Anna: 10 vinster" för varje motspelare, summerat över alla matcher ni spelat mot varandra.
+
+- **Uppsättning:** Kör `supabase/inbordes.sql` en gång i Supabase (SQL Editor, Run). Den går att köra om. Utan den visas ingen rad och inget annat påverkas.
+- **Vem är vem:** Ett slumpat id som skapas i webbläsaren (`d:...`, i `localStorage` som `fs-did`), eller kontots id (`u:...`) när man är inloggad. Inte IP-adress och inte namn. Namnet visas som det skrevs in i matchen.
+- **Vad som räknas:** Alla onlinematcher med minst två olika spelare. Vinst är högst poäng, lika poäng är oavgjort. I Topp 10 och Spelarkedjan vinner den som står kvar.
+- **Spelare som byter enhet:** Ett gästid hör till en webbläsare. Spelar man som gäst på mobilen och som inloggad på datorn blir det två olika spelare i statistiken.
+- **Integritet:** Tabellerna `matches` och `match_players` är låsta för webbläsaren. Man kan bara skicka in en match och fråga om sina egna möten mot spelarna i den pågående matchen. Texten om vad som sparas bör nämna detta.
+- **Fusk:** Värden skickar in resultatet, så en värd som vill kan skicka in ett påhittat resultat.
