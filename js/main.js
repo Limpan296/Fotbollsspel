@@ -1,6 +1,7 @@
 // Startpunkt. Ordningen spelar roll: delad kod först, sedan onlinemotorn, och routern sist så att alla vyer
 // hunnit registrera sig innan första adressen läses.
 import './settings.js';
+import './version.js';
 import './core/fs.js';
 import './games/tre-klubbar.js';
 import './core/auth.js';

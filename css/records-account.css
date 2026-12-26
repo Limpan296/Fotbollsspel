@@ -19,3 +19,6 @@
 .h2h-side.lead { font-weight: 700; color: var(--accent); }
 .h2h-mid { color: var(--muted); font-size: .8rem; text-align: center; }
 @media (max-width: 380px) { .h2h-row { grid-template-columns: 1fr 1fr; } .h2h-mid { grid-column: 1 / -1; grid-row: 2; } }
+
+/* Versionsnummer längst ned på sidan */
+.app-version { text-align: center; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); font-size: .75rem; color: var(--muted); letter-spacing: .04em; }

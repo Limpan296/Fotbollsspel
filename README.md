@@ -352,3 +352,7 @@ Efter en onlinematch visas "Linus: 12 vinster · 3 oavgjorda · Anna: 10 vinster
 - **Spelare som byter enhet:** Ett gästid hör till en webbläsare. Spelar man som gäst på mobilen och som inloggad på datorn blir det två olika spelare i statistiken.
 - **Integritet:** Tabellerna `matches` och `match_players` är låsta för webbläsaren. Man kan bara skicka in en match och fråga om sina egna möten mot spelarna i den pågående matchen. Texten om vad som sparas bör nämna detta.
 - **Fusk:** Värden skickar in resultatet, så en värd som vill kan skicka in ett påhittat resultat.
+
+## Versionsnummer
+
+Versionen visas längst ned på sidan ("V 1.0.0") och styrs av en enda rad i `js/version.js`. Höj den vid varje uppdatering: tredje siffran för rättningar, mittersta för nya funktioner eller spel, första för stora ändringar.
