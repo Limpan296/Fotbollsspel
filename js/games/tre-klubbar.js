@@ -109,8 +109,8 @@ function startGame(names) {
   state.timerOff = $("t3-timerMode").value === "off";
   state.cur = 0; state.sel = 0; state.phase = "play";
   $("t3-player").value = ""; setMsg("", "");
-  show(); renderAll(); startTimer();
-  $("t3-player").focus({ preventScroll: true });
+  var begin = function () { show(); renderAll(); startTimer(); $("t3-player").focus({ preventScroll: true }); };
+  if (window.FSKick) FSKick.play(begin); else begin();   // avspark, sedan första frågan (timern startar när den visas)
 }
 
 $("t3-count").addEventListener("change", buildNames);

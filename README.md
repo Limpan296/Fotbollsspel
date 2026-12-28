@@ -360,3 +360,14 @@ Versionen visas längst ned på sidan ("V 1.0.0") och styrs av en enda rad i `js
 ## Solo
 
 Solo är alltid en spelare. Det finns inget val av antal spelare och inga namnfält för flera. Namnet du skrivit en gång (eller loggat in med) fylls i automatiskt och delas med onlinespelen. Spelarkedjan och Topp 10 går på samma spelmotor som online, men lokalt med en spelare. Flera spelare på en enhet finns inte längre, så vill man spela tillsammans kör man online.
+
+## Avspark före matchstart
+
+Före första frågan i varje match visas en ungefär en sekund lång avsparkssekvens: en boll på mittpunkten, texten "AVSPARK!", en visselpipa och bollen som sparkas iväg mot ett hörn. Ett tryck på skärmen (eller Enter, mellanslag och Esc) stänger den direkt.
+
+- **Var:** `js/core/kickoff.js` (`window.FSKick`) och `css/kickoff.css`. Animationen är ren CSS. Ljudet syntetiseras med Web Audio (en oscillator på 2200 Hz med vibrato, cirka 0,4 s) och använder ingen ljudfil.
+- **Online och Solo i onlinemotorn:** Sekvensen läggs över det befintliga introt ("Gör dig redo") när en ny match börjar. Värden öppnar första frågan som förut efter 2,5 sekunder, så timers, poäng och synkronisering påverkas inte. Ett tryck stänger bara animationen.
+- **Femmanalaget och Tre klubbar (Solo):** Första frågan och timern startar när animationen är klar eller avbruten.
+- **Ljud:** "Ljud: på/av" i sidfoten. Valet sparas i webbläsaren (`fs-sound`). Webbläsare släpper bara fram ljud efter ett tryck på sidan.
+- **Minska rörelse:** Med inställningen "minska rörelse" hoppas animationen och ljudet över helt.
+- **Testa/ändra:** Längden kan sättas med `kickMs` i `config.js` (millisekunder, standard 1000).

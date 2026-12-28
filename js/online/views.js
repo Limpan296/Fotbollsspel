@@ -76,6 +76,7 @@ import { broadcast, hostReady, hostSwitchGame, phaseKey } from './host.js';
 import { duTag, lockMenu, lsync, poss } from './session.js';
 import {
   S,
+  offset,
   answeredQ,
   bjFb,
   bjSent,
@@ -609,9 +610,18 @@ export function turnBuzz() {
 
 export function render() { render1(); try { turnBuzz(); } catch (e) { /* vibration är bara en extra */ } }
 
+var kickKey = "";   // en avspark per matchstart (introUntil är unik för varje start)
+function kickCheck() {
+  if (!window.FSKick || S.phase !== "intro" || S.qi !== 0 || (S.game === MAR && S.stage !== 0)) return;
+  var k = S.code + ":" + S.round + ":" + S.stage + ":" + S.introUntil;
+  if (k === kickKey) return; kickKey = k;
+  if (S.introUntil - (Date.now() + offset) > 900) FSKick.play();   // hoppa över om introt nästan är slut (sen anslutning)
+}
+
 export function render1() {
   if (!S) return;
   lsync();
+  kickCheck();
   $("ol-leave").textContent = (solo || local) ? "Avsluta" : "Lämna matchen";
   var ph = S.phase;
   $("ol-lede").hidden = isSC() && (ph === "q" || ph === "final");
