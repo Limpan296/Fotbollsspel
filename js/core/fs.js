@@ -124,10 +124,12 @@ function shuffle(a) {
 }
 
 /* ---------- Inställningar ---------- */
+function storedName() { try { return localStorage.getItem("fs-name") || ""; } catch (e) { return ""; } }   // samma namn som i onlinespelen
+function rememberName(n) { if (n && n !== "Du") { try { localStorage.setItem("fs-name", n); } catch (e) { /* ignore */ } } }
+// Solo: alltid en spelare (valet av antal spelare är dolt i sidan).
 function buildCount() {
-  var s = $("count");
-  for (var i = 1; i <= 8; i++) { var o = document.createElement("option"); o.value = i; o.textContent = i; s.appendChild(o); }
-  s.value = "2";
+  var s = $("count"), o = document.createElement("option"); o.value = 1; o.textContent = 1; s.appendChild(o);
+  s.value = "1";
 }
 function buildNames() {
   var n = parseInt($("count").value, 10) || 1;
@@ -142,8 +144,8 @@ function buildNames() {
     lab.setAttribute("for", "name" + i);
     var inp = document.createElement("input");
     inp.type = "text"; inp.id = "name" + i; inp.maxLength = 24; inp.autocomplete = "off";
-    inp.placeholder = "Spelare " + (i + 1);
-    inp.value = old[i] != null ? old[i] : (savedNames[i] || "");
+    inp.placeholder = "Ditt namn";
+    inp.value = old[i] ? old[i] : (savedNames[i] || storedName());
     wrap.appendChild(lab); wrap.appendChild(inp); box.appendChild(wrap);
   }
 }
@@ -152,7 +154,7 @@ function readNames() {
   var n = parseInt($("count").value, 10) || 1;
   for (var i = 0; i < n; i++) {
     var v = ($("name" + i).value || "").trim();
-    out.push(v || "Spelare " + (i + 1));
+    out.push(v || "Du");
   }
   return out;
 }
@@ -233,6 +235,7 @@ function usedKey(name) { return String(name).trim().toLowerCase(); }
 
 function startGame(names, keepHistory) {
   if (!keepHistory) usedBy = {};
+  rememberName(names[0]);
   savedNames = names.slice();
   var recent = readRecent(), use = {}, dealt = [];
   var own = names.length > 1 && $("clubmode").value === "own";
@@ -251,11 +254,12 @@ function startGame(names, keepHistory) {
 }
 
 $("count").addEventListener("change", buildNames);
+window.addEventListener("fs-route", function (e) { if (e.detail && e.detail.name === "femmanalaget") buildNames(); });   // fyller i sparat namn, till exempel efter inloggning
 $("start").addEventListener("click", function () { startGame(readNames()); });
 $("again").addEventListener("click", function () { startGame(state.players.map(function (p) { return p.name; }), true); });
 $("fresh").addEventListener("click", function () {
   state.phase = "setup"; applyMode(); show();
-  $("count").value = String(state.players.length || 2);
+  $("count").value = "1";
   buildNames();
 });
 $("next").addEventListener("click", function () {

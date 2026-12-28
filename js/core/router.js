@@ -3,7 +3,11 @@
 // Nytt spel: lägg till ett kort i #home och en vy med id "view-<namn>".
 var views = ["femmanalaget", "tre-klubbar", "online"];
 var HID = window.FS_HIDDEN || [];
-var ONLINE_ONLY = ["unika-svaret", "fyll-i-luckan"];   // spel som inte går att spela ensam eller på en enhet: göms i offline-läget (kortet har attributet data-online-only)
+var SOLO_LEDE = {   // spel som annars beskrivs för flera spelare
+  spelarkedjan: "Ett känt namn visas. Skriv nästa spelare: antingen en lagkamrat från samma klubb samtidigt, eller en vars efternamn börjar på sista bokstaven. Du väljer läge innan du startar och har tre liv.",
+  topp10: "En fråga med en dold topp 10-lista, till exempel spelare som har spelat med Manuel Neuer. Skriv spelare som finns på listan. Fel svar kostar ett liv och du har tre liv."
+};
+var ONLINE_ONLY = ["unika-svaret", "fyll-i-luckan"];   // spel som inte går att spela ensam eller på en enhet: göms i Solo-läget (kortet har attributet data-online-only)
 var GAMEKEYS = "femmanalaget|tre-klubbar|vem-ar-jag|hogre-lagre|fyra-alternativ|klubbkoll|lagprocenten|unika-svaret|fyll-i-luckan|bokstavsjakten|spelarkedjan|topp10|maraton".split("|").filter(function (g) { return HID.indexOf(g) < 0; }).join("|");
 // gömda spel: ta bort kortet och räkna om "4 spel" på Maraton-kortet
 Array.prototype.slice.call(document.querySelectorAll("#games a.game-card")).forEach(function (a) {
@@ -80,43 +84,45 @@ function renderHS() {
     hsDraw();
   });
 }
-// Adresser: #offline och #online visar spelvalet för respektive läge. #offline-<spel> öppnar ett spel som spelas själv på en enhet
+// Adresser: #solo och #online visar spelvalet för respektive läge. #solo-<spel> öppnar ett spel som spelas själv (gamla #offline-länkar skickas hit)
 // (samma vy som #online-<spel>, men utan skapa/gå med). Spelen och onlinelogiken är oförändrade.
 function route() {
   var name = location.hash.replace(/^#/, "");
-  var m = new RegExp("^(online|offline)-(" + GAMEKEYS + ")$").exec(name);
+  if (/^offline(-|$)/.test(name)) { location.replace("#solo" + name.slice(7)); return; }   // gamla länkar
+  var m = new RegExp("^(online|solo)-(" + GAMEKEYS + ")$").exec(name);
   var joinLink = false;
   try { joinLink = !!(m && m[1] === "online" && new URLSearchParams(location.search).get("join")); } catch (e) { /* ignore */ }
   var join = name === "online-ga-med" || joinLink;            // gamla delningslänkar (?join=KOD#online-<spel>) öppnar också "Gå med"
   var hub = name === "online";                                // Online: skapa match eller gå med
   var hs = name === "highscore";                              // High score: bästa resultat per spel
-  var mode = name === "offline" ? "offline" : (name === "online-skapa" ? "online" : null);   // spelväljaren (svep)
+  var mode = name === "solo" ? "solo" : (name === "online-skapa" ? "online" : null);   // spelväljaren (svep)
   var view = join ? "online" : (m ? "online" : (mode || hub ? null : name));
   var active = views.indexOf(view) >= 0 ? view : null;
   $("home").hidden = !!active;
   $("modes").hidden = !!(mode || hub || hs); $("hub").hidden = !hub; $("gamesBox").hidden = !mode; $("hs").hidden = !hs;
   if (hs) renderHS();
-  $("home-lede").textContent = mode === "offline" ? "Offline: spela på en enhet. Svep och välj spel." : (mode === "online" ? "Skapa match: du är värd och väljer spel. Svep och välj." : (hs ? "High score: bästa resultatet i varje spel." : hub ? "Online: skapa en match eller gå med i en." : "Hur vill ni spela?"));
-  if (m && m[1] === "offline" && ONLINE_ONLY.indexOf(m[2]) >= 0) { location.replace("#offline"); return; }   // spel som bara finns online öppnas aldrig offline
+  $("home-lede").textContent = mode === "solo" ? "Solo: spela själv. Svep och välj spel." : (mode === "online" ? "Skapa match: du är värd och väljer spel. Svep och välj." : (hs ? "High score: bästa resultatet i varje spel." : hub ? "Online: skapa en match eller gå med i en." : "Hur vill ni spela?"));
+  if (m && m[1] === "solo" && ONLINE_ONLY.indexOf(m[2]) >= 0) { location.replace("#solo"); return; }   // spel som bara finns online öppnas aldrig i Solo
   if (mode) {
-    carDots.textContent = ""; carBuilt = false;   // antalet kort skiljer sig mellan offline och online, så prickarna byggs om
+    carDots.textContent = ""; carBuilt = false;   // antalet kort skiljer sig mellan Solo och online, så prickarna byggs om
     Array.prototype.forEach.call(document.querySelectorAll("#games a.game-card"), function (a) {
-      a.hidden = mode === "offline" && a.hasAttribute("data-online-only");
-      a.setAttribute("href", a.getAttribute("data-" + (mode === "offline" ? "off" : "on")));
-      var e = a.querySelector(".game-meta .eyebrow"); if (e) e.textContent = a.getAttribute("data-m" + (mode === "offline" ? "off" : "on"));
+      a.hidden = mode === "solo" && a.hasAttribute("data-online-only");
+      a.setAttribute("href", a.getAttribute("data-" + (mode === "solo" ? "off" : "on")));
+      var e = a.querySelector(".game-meta .eyebrow"); if (e) e.textContent = a.getAttribute("data-m" + (mode === "solo" ? "off" : "on"));
     });
     $("gamesBack").setAttribute("href", mode === "online" ? "#online" : "#start");
-    $("gamesBack").textContent = mode === "online" ? "\u2190 Skapa eller gå med" : "\u2190 Offline eller online";
+    $("gamesBack").textContent = mode === "online" ? "\u2190 Skapa eller gå med" : "\u2190 Solo eller online";
   }
   views.forEach(function (v) { $("view-" + v).hidden = v !== active; });
-  var back = join ? "#online" : (mode === "offline" || (m && m[1] === "offline") || name === "femmanalaget" || name === "tre-klubbar" ? "#offline" : (m ? "#online-skapa" : "#online"));
+  var back = join ? "#online" : (mode === "solo" || (m && m[1] === "solo") || name === "femmanalaget" || name === "tre-klubbar" ? "#solo" : (m ? "#online-skapa" : "#online"));
   Array.prototype.forEach.call(document.querySelectorAll(".topbar .back"), function (a) { if (a.parentNode.parentNode.id !== "gamesBox" && a.parentNode.parentNode.id !== "hub" && a.parentNode.parentNode.id !== "hs") a.setAttribute("href", back); });
-  $("view-online").classList.toggle("solo-only", !!m && m[1] === "offline");
-  $("view-online").classList.toggle("local-only", !!m && m[1] === "offline" && (m[2] === "spelarkedjan" || m[2] === "topp10"));
+  $("view-online").classList.toggle("solo-only", !!m && m[1] === "solo");
+  $("view-online").classList.toggle("local-only", !!m && m[1] === "solo" && (m[2] === "spelarkedjan" || m[2] === "topp10"));
   $("view-online").classList.toggle("join-only", join);
   $("view-online").classList.toggle("create-only", !!m && m[1] === "online" && !join);
   window.dispatchEvent(new CustomEvent("fs-route", { detail: { name: join ? "online-ga-med" : (m ? "online-" + m[2] : name) } }));
-  if (m && m[1] === "offline") { var lede = $("ol-lede"); lede.textContent = lede.textContent.replace(/\s*(Du kan )?[Ss]pela själv eller skapa en onlinematch med upp till 8 spelare\./, "").trim(); }
+  if (m && m[1] === "solo") { var lede = $("ol-lede"); lede.textContent = lede.textContent.replace(/\s*(Du kan )?[Ss]pela själv eller skapa en onlinematch med upp till 8 spelare\./, "").trim(); }
+  if (m && m[1] === "solo" && SOLO_LEDE[m[2]]) $("ol-lede").textContent = SOLO_LEDE[m[2]];
   if (m && m[1] === "online" && !join) { var l2 = $("ol-lede"); l2.textContent = l2.textContent.replace(/\s*(Du kan )?[Ss]pela själv eller skapa en onlinematch med upp till 8 spelare\./, "").trim(); }
   window.scrollTo(0, 0);
   if (mode) { $("games").scrollLeft = 0; carUpdate(); }

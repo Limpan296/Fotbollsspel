@@ -1,4 +1,4 @@
-// Tre klubbar (en spelare, samma enhet).
+// Tre klubbar (Solo: en spelare).
 var FS = window.FS;
 var $ = function (id) { return document.getElementById(id); };
 var Q = 5, QUESTION_MS = 30000, FALLBACK = ["Ajax", "Manchester United", "Paris Saint-Germain"];
@@ -16,10 +16,12 @@ function readRecent() {
 function writeRecent(list) { try { localStorage.setItem("tre-klubbar-recent", JSON.stringify(list.slice(0, 120))); } catch (e) { /* ignore */ } }
 
 /* ---------- Inställningar ---------- */
+function storedName() { try { return localStorage.getItem("fs-name") || ""; } catch (e) { return ""; } }   // samma namn som i onlinespelen
+function rememberName(n) { if (n && n !== "Du") { try { localStorage.setItem("fs-name", n); } catch (e) { /* ignore */ } } }
+// Solo: alltid en spelare (valet av antal spelare är dolt i sidan).
 function buildCount() {
-  var s = $("t3-count");
-  for (var i = 1; i <= 8; i++) { var o = document.createElement("option"); o.value = i; o.textContent = i; s.appendChild(o); }
-  s.value = "2";
+  var s = $("t3-count"), o = document.createElement("option"); o.value = 1; o.textContent = 1; s.appendChild(o);
+  s.value = "1";
 }
 function buildNames() {
   var n = parseInt($("t3-count").value, 10) || 1, box = $("t3-names"), old = [];
@@ -32,14 +34,14 @@ function buildNames() {
     lab.setAttribute("for", "t3-name" + i);
     var inp = document.createElement("input");
     inp.type = "text"; inp.id = "t3-name" + i; inp.maxLength = 24; inp.autocomplete = "off";
-    inp.placeholder = "Spelare " + (i + 1);
-    inp.value = old[i] != null ? old[i] : (saved[i] || "");
+    inp.placeholder = "Ditt namn";
+    inp.value = old[i] ? old[i] : (saved[i] || storedName());
     wrap.appendChild(lab); wrap.appendChild(inp); box.appendChild(wrap);
   }
 }
 function readNames() {
   var out = [], n = parseInt($("t3-count").value, 10) || 1;
-  for (var i = 0; i < n; i++) out.push(($("t3-name" + i).value || "").trim() || "Spelare " + (i + 1));
+  for (var i = 0; i < n; i++) out.push(($("t3-name" + i).value || "").trim() || "Du");
   return out;
 }
 
@@ -89,7 +91,7 @@ FS.makeTriples = function (n) {
 };
 
 function startGame(names) {
-  saved = names.slice();
+  saved = names.slice(); rememberName(names[0]);
   var recent = readRecent(), use = {}, dealt = [], taken = {};
   var own = names.length > 1 && $("t3-clubmode").value === "own";
   function makeSet() {
@@ -112,6 +114,7 @@ function startGame(names) {
 }
 
 $("t3-count").addEventListener("change", buildNames);
+window.addEventListener("fs-route", function (e) { if (e.detail && e.detail.name === "tre-klubbar") buildNames(); });
 $("t3-start").addEventListener("click", function () {
   var names = readNames();
   FS.ready.then(function () { if (FS.DB) startGame(names); }).catch(function () { /* meddelande visas redan */ });
@@ -119,7 +122,7 @@ $("t3-start").addEventListener("click", function () {
 $("t3-again").addEventListener("click", function () { startGame(state.players.map(function (p) { return p.name; })); });
 $("t3-fresh").addEventListener("click", function () {
   state.phase = "setup"; show();
-  $("t3-count").value = String(state.players.length || 2);
+  $("t3-count").value = "1";
   buildNames();
 });
 $("t3-next").addEventListener("click", function () {

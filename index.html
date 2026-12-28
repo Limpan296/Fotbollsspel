@@ -31,17 +31,17 @@ img { max-width: 100%; }
     <p class="lede" id="home-lede">Hur vill ni spela?</p>
   </header>
   <div class="games" id="modes">
-    <a class="game-card" href="#offline">
-      <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="En enhet" preserveAspectRatio="xMidYMid slice">
+    <a class="game-card" href="#solo">
+      <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="En spelare" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
         <rect x="140" y="30" width="80" height="90" rx="10" fill="#ffffff" fill-opacity=".92"/><rect x="150" y="42" width="60" height="56" rx="4" fill="var(--pitch-b)"/><circle cx="180" cy="109" r="4" fill="var(--pitch-b)"/>
       </svg>
       <div>
-        <h2>Offline</h2>
-        <p>Spela på en enhet. Turas om i Femmanalaget och Tre klubbar, eller spela själv i de andra spelen.</p>
+        <h2>Solo</h2>
+        <p>Spela själv, i din egen takt. Välj spel och slå ditt eget rekord. Vill ni spela tillsammans kör ni online.</p>
       </div>
-      <div class="game-meta"><span class="eyebrow">En enhet</span><span class="game-go">Välj &rarr;</span></div>
+      <div class="game-meta"><span class="eyebrow">En spelare</span><span class="game-go">Välj &rarr;</span></div>
     </a>
     <a class="game-card" href="#online">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Flera enheter" preserveAspectRatio="xMidYMid slice">
@@ -76,7 +76,7 @@ img { max-width: 100%; }
     <p class="hs-note" id="hsNote"></p>
   </div>
   <div id="hub" hidden>
-  <div class="topbar"><a class="back" href="#start">&larr; Offline eller online</a></div>
+  <div class="topbar"><a class="back" href="#start">&larr; Solo eller online</a></div>
   <div class="games">
     <a class="game-card" href="#online-skapa">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Plustecken" preserveAspectRatio="xMidYMid slice">
@@ -106,10 +106,10 @@ img { max-width: 100%; }
   </div>
   </div>
   <div id="gamesBox" hidden>
-  <div class="topbar"><a class="back" id="gamesBack" href="#start">&larr; Offline eller online</a></div>
+  <div class="topbar"><a class="back" id="gamesBack" href="#start">&larr; Solo eller online</a></div>
   <div class="carousel" id="carousel">
   <div class="games" id="games" tabindex="0" role="group" aria-roledescription="karusell" aria-label="Spel. Svep i sidled för att byta.">
-    <a class="game-card" href="#femmanalaget" data-off="#femmanalaget" data-on="#online-femmanalaget" data-moff="1–8 spelare på en enhet · 30 sek per klubb" data-mon="2–8 spelare online · 30 sek per klubb">
+    <a class="game-card" href="#femmanalaget" data-off="#femmanalaget" data-on="#online-femmanalaget" data-moff="Spela själv · 30 sek per klubb" data-mon="2–8 spelare online · 30 sek per klubb">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fotbollsplan med fem spelare" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -122,7 +122,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 30 sek per klubb</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#tre-klubbar" data-off="#tre-klubbar" data-on="#online-tre-klubbar" data-moff="1–8 spelare på en enhet · 30 sek per fråga" data-mon="2–8 spelare online · 30 sek per fråga">
+    <a class="game-card" href="#tre-klubbar" data-off="#tre-klubbar" data-on="#online-tre-klubbar" data-moff="Spela själv · 30 sek per fråga" data-mon="2–8 spelare online · 30 sek per fråga">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Tre överlappande cirklar" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <g stroke="rgba(255,255,255,.85)" stroke-width="2.5" fill="#ffffff" fill-opacity=".16">
@@ -136,7 +136,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 30 sek per fråga</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-vem-ar-jag" data-off="#offline-vem-ar-jag" data-on="#online-vem-ar-jag" data-moff="Spela själv · 5 ledtrådar" data-mon="2–8 spelare online · 5 ledtrådar">
+    <a class="game-card" href="#online-vem-ar-jag" data-off="#solo-vem-ar-jag" data-on="#online-vem-ar-jag" data-moff="Spela själv · 5 ledtrådar" data-mon="2–8 spelare online · 5 ledtrådar">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Frågetecken på en fotbollsplan" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -148,7 +148,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 ledtrådar</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-hogre-lagre" data-off="#offline-hogre-lagre" data-on="#online-hogre-lagre" data-moff="Spela själv · 5 frågor · 30 sek" data-mon="2–8 spelare online · 5 frågor · 30 sek">
+    <a class="game-card" href="#online-hogre-lagre" data-off="#solo-hogre-lagre" data-on="#online-hogre-lagre" data-moff="Spela själv · 5 frågor · 30 sek" data-mon="2–8 spelare online · 5 frågor · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Två spelarkort med en pil upp och en pil ner" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -161,7 +161,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 frågor · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-fyra-alternativ" data-off="#offline-fyra-alternativ" data-on="#online-fyra-alternativ" data-moff="Spela själv · 5 frågor · 30 sek" data-mon="2–8 spelare online · 5 frågor · 30 sek">
+    <a class="game-card" href="#online-fyra-alternativ" data-off="#solo-fyra-alternativ" data-on="#online-fyra-alternativ" data-moff="Spela själv · 5 frågor · 30 sek" data-mon="2–8 spelare online · 5 frågor · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fyra svarsrutor, en av dem markerad" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -174,7 +174,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 frågor · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-klubbkoll" data-off="#offline-klubbkoll" data-on="#online-klubbkoll" data-moff="Spela själv · 5 frågor · 30 sek" data-mon="2–8 spelare online · 5 frågor · 30 sek">
+    <a class="game-card" href="#online-klubbkoll" data-off="#solo-klubbkoll" data-on="#online-klubbkoll" data-moff="Spela själv · 5 frågor · 30 sek" data-mon="2–8 spelare online · 5 frågor · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="En fotbollsarena sedd uppifrån med en flagga" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -188,7 +188,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 frågor · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-lagprocenten" data-off="#offline-lagprocenten" data-on="#online-lagprocenten" data-moff="Spela själv · 5 omgångar · 30 sek" data-mon="2–8 spelare online · 5 omgångar · 30 sek">
+    <a class="game-card" href="#online-lagprocenten" data-off="#solo-lagprocenten" data-on="#online-lagprocenten" data-moff="Spela själv · 5 omgångar · 30 sek" data-mon="2–8 spelare online · 5 omgångar · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Ett litet procenttecken och en nästan tom mätare" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -201,7 +201,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 omgångar · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-fyll-i-luckan" data-online-only="1" data-off="#offline" data-on="#online-fyll-i-luckan" data-moff="Bara online · 3–8 spelare · 5 frågor" data-mon="3–8 spelare online · 5 frågor · 60 sek">
+    <a class="game-card" href="#online-fyll-i-luckan" data-online-only="1" data-off="#solo" data-on="#online-fyll-i-luckan" data-moff="Bara online · 3–8 spelare · 5 frågor" data-mon="3–8 spelare online · 5 frågor · 60 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Tre pratbubblor med en lucka" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -215,7 +215,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">3–8 spelare online · 5 frågor · 60 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-unika-svaret" data-online-only="1" data-off="#offline" data-on="#online-unika-svaret" data-moff="Bara online · 2–8 spelare · 5 omgångar" data-mon="2–8 spelare online · 5 omgångar · 30 sek">
+    <a class="game-card" href="#online-unika-svaret" data-online-only="1" data-off="#solo" data-on="#online-unika-svaret" data-moff="Bara online · 2–8 spelare · 5 omgångar" data-mon="2–8 spelare online · 5 omgångar · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fyra lika bollar och en ensam boll i annan färg" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -228,7 +228,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">2–8 spelare online · 5 omgångar · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-bokstavsjakten" data-off="#offline-bokstavsjakten" data-on="#online-bokstavsjakten" data-moff="Spela själv · 5 omgångar · 30 sek" data-mon="2–8 spelare online · 5 omgångar · 30 sek">
+    <a class="game-card" href="#online-bokstavsjakten" data-off="#solo-bokstavsjakten" data-on="#online-bokstavsjakten" data-moff="Spela själv · 5 omgångar · 30 sek" data-mon="2–8 spelare online · 5 omgångar · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Ett namn där bara några bokstäver syns" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -242,7 +242,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 omgångar · 30 sek</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-spelarkedjan" data-off="#offline-spelarkedjan" data-on="#online-spelarkedjan" data-moff="1–8 spelare på en enhet · tre liv" data-mon="2–8 spelare online · tre liv · två lägen">
+    <a class="game-card" href="#online-spelarkedjan" data-off="#solo-spelarkedjan" data-on="#online-spelarkedjan" data-moff="Spela själv · tre liv" data-mon="2–8 spelare online · tre liv · två lägen">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Spelare som är länkade i en kedja" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -256,7 +256,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">2–8 spelare online · tre liv · två lägen</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-topp10" data-off="#offline-topp10" data-on="#online-topp10" data-moff="1–8 spelare på en enhet · tre liv" data-mon="2–8 spelare online · tre liv · 90+ listor">
+    <a class="game-card" href="#online-topp10" data-off="#solo-topp10" data-on="#online-topp10" data-moff="Spela själv · tre liv" data-mon="2–8 spelare online · tre liv · 90+ listor">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="En topp 10-lista" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -270,7 +270,7 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">2–8 spelare online · tre liv · 90+ listor</span><span class="game-go">Spela &rarr;</span></div>
     </a>
-    <a class="game-card" href="#online-maraton" data-off="#offline-maraton" data-on="#online-maraton" data-moff="Spela själv · 4 spel · 1–5 frågor per spel" data-mon="2–8 spelare online · 4 spel · 1–5 frågor per spel">
+    <a class="game-card" href="#online-maraton" data-off="#solo-maraton" data-on="#online-maraton" data-moff="Spela själv · 4 spel · 1–5 frågor per spel" data-mon="2–8 spelare online · 4 spel · 1–5 frågor per spel">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Fyra numrerade rutor på en rad" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
         <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
@@ -296,7 +296,7 @@ img { max-width: 100%; }
 </div>
 
 <div id="view-femmanalaget" hidden>
-<div class="topbar"><a class="back" href="#offline">&larr; Alla spel</a></div>
+<div class="topbar"><a class="back" href="#solo">&larr; Alla spel</a></div>
 <div class="wrap">
   <header>
     <h1>Femmanalaget</h1>
@@ -321,9 +321,9 @@ img { max-width: 100%; }
     <p class="hint" id="modeDesc"></p>
     <div class="stack">
       <h2>Ny omgång</h2>
-      <p class="hint">Alla spelar på samma enhet och turas om. Välj om alla får samma fem klubbar eller egna.</p>
+      <p class="hint">Du spelar själv. Vill ni spela tillsammans kör ni online.</p>
     </div>
-    <div class="stack">
+    <div class="stack" hidden>
       <label for="count">Antal spelare</label>
       <div class="row"><select id="count" name="count"></select></div>
     </div>
@@ -386,8 +386,8 @@ img { max-width: 100%; }
         <ol class="board" id="leaderboard"></ol>
         <p class="note">Tryck på en spelare för att se laget på planen.</p>
         <div class="row">
-          <button type="button" id="again">Spela igen med samma spelare</button>
-          <button type="button" id="fresh" class="ghost">Nya spelare</button>
+          <button type="button" id="again">Spela igen</button>
+          <button type="button" id="fresh" class="ghost">Byt namn</button>
         </div>
       </div>
 
@@ -405,7 +405,7 @@ img { max-width: 100%; }
 </div>
 
 <div id="view-tre-klubbar" hidden>
-<div class="topbar"><a class="back" href="#offline">&larr; Alla spel</a></div>
+<div class="topbar"><a class="back" href="#solo">&larr; Alla spel</a></div>
 <div class="wrap">
   <header>
     <h1>Tre klubbar</h1>
@@ -417,9 +417,9 @@ img { max-width: 100%; }
   <section class="panel narrow" id="t3-setup">
     <div class="stack">
       <h2>Ny omgång</h2>
-      <p class="hint">Alla spelar på samma enhet och turas om. Välj om alla får samma klubbar eller egna.</p>
+      <p class="hint">Du spelar själv. Vill ni spela tillsammans kör ni online.</p>
     </div>
-    <div class="stack">
+    <div class="stack" hidden>
       <label for="t3-count">Antal spelare</label>
       <div class="row"><select id="t3-count" name="t3-count"></select></div>
     </div>
@@ -478,8 +478,8 @@ img { max-width: 100%; }
       <ol class="board" id="t3-leaderboard"></ol>
       <p class="note">Tryck på en spelare för att se svaren.</p>
       <div class="row">
-        <button type="button" id="t3-again">Spela igen med samma spelare</button>
-        <button type="button" id="t3-fresh" class="ghost">Nya spelare</button>
+        <button type="button" id="t3-again">Spela igen</button>
+        <button type="button" id="t3-fresh" class="ghost">Byt namn</button>
       </div>
     </div>
 
@@ -491,7 +491,7 @@ img { max-width: 100%; }
 </div>
 
 <div id="view-online" hidden>
-<div class="topbar"><a class="back" href="#offline">&larr; Alla spel</a></div>
+<div class="topbar"><a class="back" href="#solo">&larr; Alla spel</a></div>
 <div class="wrap">
   <header>
     <h1 id="ol-title">Online</h1>
@@ -506,11 +506,8 @@ img { max-width: 100%; }
       <div class="row"><input type="text" id="ol-name" name="ol-name" maxlength="20" placeholder="Ditt namn" autocomplete="off"></div>
     </div>
     <div class="stack" id="ol-localBox">
-      <label>Spelare (1–8): spela själv eller turas om på samma enhet</label>
-      <div class="stack" id="ol-localNames"></div>
-      <div class="row"><button type="button" class="ghost" id="ol-localAdd">+ Lägg till spelare</button></div>
       <p class="lede" id="ol-localMsg" hidden></p>
-      <div class="row"><button type="button" id="ol-local">Starta</button></div>
+      <div class="row"><button type="button" id="ol-local">Spela själv</button></div>
     </div>
     <div class="row" id="ol-soloRow" hidden><button type="button" id="ol-solo">Spela själv</button></div>
     <div class="row create-part"><button type="button" id="ol-create">Skapa match</button></div>
@@ -523,7 +520,7 @@ img { max-width: 100%; }
     </div>
     <p class="msg" id="ol-menuMsg" role="status"></p>
     <p class="note">2–8 spelare. Alla spelar på varsin enhet och får samma frågor samtidigt.</p>
-    <div class="row offline-part"><a class="linkbtn" id="ol-offline" href="#start">Spela på en enhet i stället</a></div>
+    <div class="row offline-part"><a class="linkbtn" id="ol-offline" href="#start">Spela Solo i stället</a></div>
   </section>
 
   <section class="panel narrow" id="ol-room" aria-live="polite" hidden>

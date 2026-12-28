@@ -2,7 +2,7 @@
 import { submit } from './answer.js';
 import { $, AVAILABLE, BJ, FQ, GAMES, HL, KK, LP, MAR, SC, T10, VAJ, me } from './constants.js';
 import { menuMsg } from './helpers.js';
-import { addLocalInput, createMatch, joinMatch, localInputs, startLocal, startSolo } from './session.js';
+import { createMatch, joinMatch, startLocal, startSolo } from './session.js';
 import {
   S,
   gameKey,
@@ -81,8 +81,7 @@ export function configure() {
   $("ol-offline").parentNode.hidden = !g.offline; if (g.offline) $("ol-offline").setAttribute("href", g.offline);
   var off = !AVAILABLE;
   $("ol-notice").hidden = !off;
-  $("ol-notice").textContent = "Onlineläget är inte aktiverat här. Det kräver att sidan är publicerad med en Supabase-konfiguration (se README)." + " Du kan spela offline i stället.";
-  if (gameKey === SC || gameKey === T10) localInputs();
+  $("ol-notice").textContent = "Onlineläget är inte aktiverat här. Det kräver att sidan är publicerad med en Supabase-konfiguration (se README)." + " Du kan spela Solo i stället.";
   $("ol-soloRow").hidden = ! (gameKey === VAJ || gameKey === HL || gameKey === MAR || gameKey === FQ || gameKey === KK || gameKey === LP || gameKey === BJ);
   $("ol-create").disabled = off; $("ol-join").disabled = off;
   try { if (!$("ol-name").value) $("ol-name").value = localStorage.getItem("fs-name") || ""; } catch (e) { /* ignore */ }
@@ -93,7 +92,6 @@ $("ol-solo").addEventListener("click", startSolo);
 
 $("ol-local").addEventListener("click", startLocal);
 
-$("ol-localAdd").addEventListener("click", function () { addLocalInput(""); });
 
 $("ol-create").addEventListener("click", createMatch);
 

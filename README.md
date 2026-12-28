@@ -1,6 +1,6 @@
 # Fotbollsspelen
 
-Två fotbollsspel på en startsida. **Femmanalaget:** bygg ett lag med fem spelare, en storklubb per fråga. **Tre klubbar:** tre klubbar visas, skriv en spelare och få ett poäng för varje klubb han har spelat i. Du får ett poäng per klubb. 30 sekunder per fråga, 1–8 spelare på samma enhet.
+Två fotbollsspel på en startsida. **Femmanalaget:** bygg ett lag med fem spelare, en storklubb per fråga. **Tre klubbar:** tre klubbar visas, skriv en spelare och få ett poäng för varje klubb han har spelat i. Du får ett poäng per klubb. 30 sekunder per fråga. Spela själv (Solo) eller tillsammans online.
 
 Det är en helt statisk sida: inga servrar, inga konton och inga nycklar behövs.
 
@@ -143,8 +143,8 @@ python3 uppdatera-data/build_vemarjag2.py data/players.json data --local <mapp m
 Alla siffror räknas ur datasetet (Transfermarkts statistik per spelare, tävling och säsong), summerat över hela karriären: mål, assist, matcher och gula kort i Champions League, Premier League, LaLiga, Serie A, Bundesliga, Ligue 1 och Europa League, bästa enskilda säsongen i de stora ligorna, landskamper och landslagsmål, antal klubbar, högsta marknadsvärde, dyraste övergången och längd. Titlar, utmärkelser och VM/EM-statistik finns inte i datasetet och används därför inte. Spelarbilder används inte. Två spelare med jämna värden ställs mot varandra (de flesta dueller skiljer under 10 %).
 
 ## Startsidan
-Först väljer man Offline (en enhet) eller Online (flera enheter).
-- **Offline:** en spelväljare där man sveper i sidled mellan spelen (pilar och prickar på dator) och trycker på det man vill spela.
+Först väljer man Solo (spela själv) eller Online (flera spelare, varsin enhet). Det går inte längre att spela flera på en enhet: Solo är alltid en spelare, och vill man spela tillsammans kör man online.
+- **Solo:** adress `#solo` (äldre `#offline`-länkar skickas hit). En spelväljare där man sveper i sidled mellan spelen (pilar och prickar på dator) och trycker på det man vill spela.
 - **Online:** man väljer **Skapa match** eller **Gå med i match**. Bara värden väljer spel (samma svepväljare). De som går med skriver bara in sitt namn och matchkoden, och får värdens spel automatiskt. Länken som värden kopierar (`?join=KOD#online-ga-med`) öppnar direkt "Gå med" med koden ifylld. Äldre länkar med ett spel i adressen fungerar fortfarande.
 Själva spelen och onlinelogiken är oförändrade.
 
@@ -189,7 +189,7 @@ Alla får samma fråga, till exempel "Nämn en spelare som har spelat i både Fi
 - **Kontroll:** värden kontrollerar att spelaren finns bland dem som passar frågan i `unik.json`. Det är namnet som räknas, så "Ronaldo" och "Cristiano Ronaldo" blir samma svar.
 - **Frågorna:** `unik.json` (cirka 170 frågor) byggs av `uppdatera-data/build_unik.py`. Varje fråga är smal: 8–60 giltiga spelare varav 3–9 riktigt kända, så alla tänker på samma uppenbara svar men det finns fler att hitta på. Typer: land + storklubb ("en norrman i Manchester United"), land + position + storklubb, två storklubbar ihop, och handplockade listor (Ballon d'Or, VM-vinnare med sju landslag). Listorna ligger överst i `LISTS` i skriptet och kan utökas med fler lag eller vinnare. Hur ofta varje typ dras styrs av `UNSHARE` i `index.html`.
 - **Ingen rekordlista** för det här spelet.
-- **Bara online:** Spelet går inte att spela ensamt, så kortet göms i Offline-läget. Det styrs av attributet `data-online-only="1"` på kortet och listan `ONLINE_ONLY` i `js/core/router.js`. Nya spel som bara fungerar online gör du likadant.
+- **Bara online:** Spelet går inte att spela ensamt, så kortet göms i Solo-läget. Det styrs av attributet `data-online-only="1"` på kortet och listan `ONLINE_ONLY` i `js/core/router.js`. Nya spel som bara fungerar online gör du likadant.
 - **Fritext** ("nämn något man ser på en match") finns inte än. Det kräver en mänsklig bedömare eftersom spelet inte kan avgöra vad som är samma svar.
 - Bygg om frågorna med `uppdatera.py` (steget `unik`) eller kör `build_unik.py` själv. Det körs efter `lagprocenten`.
 
@@ -215,11 +215,11 @@ Ett känt spelarnamn visas med gömda bokstäver (till exempel `R**N**`). Först
 
 ## Timer av eller på
 
-Före matchen kan värden välja "Med timer" eller "Utan timer" i Femmanalaget, Tre klubbar, Högre eller lägre, Fyra alternativ, Lågprocenten, Spelarkedjan och Topp 10, och i offlineläget (samma enhet) i Femmanalaget och Tre klubbar. Utan timer finns ingen tidsgräns, och man kan hoppa över en fråga (0 poäng). Online är det värden som kan gå vidare om någon fastnar, och i sololäge är knappen "Hoppa över frågan". Utan timer sparas inga rekord. Spelen som bygger på tid (Bokstavsjakten och Vem är jag?) och Maraton har ingen timerinställning. I Spelarkedjan är tiden 20 sekunder per tur, och utan timer kan man passa i stället.
+Före matchen kan värden välja "Med timer" eller "Utan timer" i Femmanalaget, Tre klubbar, Högre eller lägre, Fyra alternativ, Lågprocenten, Spelarkedjan och Topp 10, och i Solo i Femmanalaget och Tre klubbar. Utan timer finns ingen tidsgräns, och man kan hoppa över en fråga (0 poäng). Online är det värden som kan gå vidare om någon fastnar, och i sololäge är knappen "Hoppa över frågan". Utan timer sparas inga rekord. Spelen som bygger på tid (Bokstavsjakten och Vem är jag?) och Maraton har ingen timerinställning. I Spelarkedjan är tiden 20 sekunder per tur, och utan timer kan man passa i stället.
 
 ## Spelarkedjan
 
-Bara online (2–8 spelare). Ett känt namn visas och spelarna turas om att skriva nästa spelare. Alla har tre liv, och ett liv förloras när tiden går ut eller när man passar (knappen "Passa" kräver två tryck så att man inte passar av misstag). Fel namn eller fel spelare ger ett meddelande och man får gissa igen. Ingen får användas två gånger. Sist kvar med liv vinner, och efter matchen kan man spela igen eller byta spel. Inga rekord och inget val av antal omgångar. Värden håller kedjan och rättar.
+2–8 spelare online, eller Solo (en spelare). Ett känt namn visas och spelarna turas om att skriva nästa spelare. Alla har tre liv, och ett liv förloras när tiden går ut eller när man passar (knappen "Passa" kräver två tryck så att man inte passar av misstag). Fel namn eller fel spelare ger ett meddelande och man får gissa igen. Ingen får användas två gånger. Sist kvar med liv vinner, och efter matchen kan man spela igen eller byta spel. Inga rekord och inget val av antal omgångar. Värden håller kedjan och rättar.
 
 **Lottning av vem som börjar.** I Spelarkedjan och Topp 10 lottar värden vem som börjar när matchen startar. Alla ser en tärning och en roulette som hoppar mellan spelarkorten, saktar in och stannar på en spelare, och sedan visas till exempel "Linus börjar!". Under lottningen (cirka 4 sekunder) går det inte att svara, och tiden för första turen startar när den är klar.
 
@@ -232,7 +232,7 @@ Lagkamratläget använder `kedja.json`. Datasetets egen lagkamratlista är för 
 
 ## Topp 10
 
-Bara online (2–8 spelare). Spelet visar en fråga med en dold topp 10-lista, till exempel "Spelare som har spelat med Manuel Neuer" eller "Flest mål i Champions League". Spelarna turas om att skriva en spelare. Finns spelaren på listan avslöjas platsen med namn och siffra (1 är flest, 10 är tionde flest). Finns spelaren inte på listan, går tiden ut eller man passar förlorar man ett liv. Dubbletter och namn som inte matchar någon spelare kostar inget liv, man får bara gissa igen. Är alla tio platser hittade kommer en ny lista, och spelet fortsätter tills bara en har liv kvar. Efter matchen visas den sista listan med de platser som ingen hittade. Värden väljer timer av eller på som i Spelarkedjan (20 sekunder per tur). Inga rekord.
+2–8 spelare online, eller Solo (en spelare). Spelet visar en fråga med en dold topp 10-lista, till exempel "Spelare som har spelat med Manuel Neuer" eller "Flest mål i Champions League". Spelarna turas om att skriva en spelare. Finns spelaren på listan avslöjas platsen med namn och siffra (1 är flest, 10 är tionde flest). Finns spelaren inte på listan, går tiden ut eller man passar förlorar man ett liv. Dubbletter och namn som inte matchar någon spelare kostar inget liv, man får bara gissa igen. Är alla tio platser hittade kommer en ny lista, och spelet fortsätter tills bara en har liv kvar. Efter matchen visas den sista listan med de platser som ingen hittade. Värden väljer timer av eller på som i Spelarkedjan (20 sekunder per tur). Inga rekord.
 
 Listorna ligger i `topp10.json` (94 stycken) och är handplockade så att bara kända spelare och storklubbar är med. Värden håller hela listan, och övriga spelare ser bara de platser som avslöjats. Namnen jämförs mot listans tio namn (stavfel, bara efternamn, utan accenter och namn som "Ole Gunnar Solskjær" går bra). Finns två med samma efternamn skriver man förnamn också. Skriver man en riktig spelare som inte finns på listan förlorar man ett liv.
 
@@ -251,7 +251,7 @@ Maraton spelar en omgång av varje spel i följd: Femmanalaget, Tre klubbar, Vem
 ## Hur klubbarna lottas
 
 - Det finns cirka 100 klubbar i tre nivåer: storklubbar, övriga stora klubbar och fler välkända klubbar. I Femmanalaget är ungefär 30 / 30 / 40 % av klubbarna från respektive nivå, så lottningen blir mer utspridd. Högst två klubbar per land i samma lottning.
-- Klubbar som lottats de senaste omgångarna får mycket lägre chans att komma igen. Minnet sparas i värdens webbläsare och används både offline och online.
+- Klubbar som lottats de senaste omgångarna får mycket lägre chans att komma igen. Minnet sparas i värdens webbläsare och används både i Solo och online.
 - Tre klubbar drar mest från de två första nivåerna. Varje fråga har minst en känd spelare som spelat i alla tre klubbarna och minst åtta kända spelare som spelat i två av dem. Kända spelare är markerade med ett fält `fame` i `players.json` (högsta marknadsvärde plus storklubbar). Om `players.json` saknar fältet fungerar spelet ändå, men utan det urvalet.
 
 ## Så räknas poängen
@@ -305,7 +305,7 @@ Poängen i Högre eller lägre? och Fyra alternativ är högst lika med antal om
 
 ## High score
 
-Tredje kortet på startsidan (Offline, Online, High score) öppnar `#highscore`: ett kort per spel med bästa resultatet för 5 omgångar, och "Visa alla omgångar" för 1–4. Femmanalaget (Klubbar, Antal mål, Längd), Vem är jag?, Fyra alternativ och Maraton har flikar. Datan läses ur samma `records`-vy som rekordraden i lobbyn, så ingen SQL behövs. Spelarkedjan, Topp 10, Unika svaret och Lågprocentens spelarläge har inga rekord. Spel i `FS_HIDDEN` visas inte.
+Tredje kortet på startsidan (Solo, Online, High score) öppnar `#highscore`: ett kort per spel med bästa resultatet för 5 omgångar, och "Visa alla omgångar" för 1–4. Femmanalaget (Klubbar, Antal mål, Längd), Vem är jag?, Fyra alternativ och Maraton har flikar. Datan läses ur samma `records`-vy som rekordraden i lobbyn, så ingen SQL behövs. Spelarkedjan, Topp 10, Unika svaret och Lågprocentens spelarläge har inga rekord. Spel i `FS_HIDDEN` visas inte.
 
 ## Klubbkoll
 
@@ -356,3 +356,7 @@ Efter en onlinematch visas "Linus: 12 vinster · 3 oavgjorda · Anna: 10 vinster
 ## Versionsnummer
 
 Versionen visas längst ned på sidan ("V 1.0.0") och styrs av en enda rad i `js/version.js`. Höj den vid varje uppdatering: tredje siffran för rättningar, mittersta för nya funktioner eller spel, första för stora ändringar.
+
+## Solo
+
+Solo är alltid en spelare. Det finns inget val av antal spelare och inga namnfält för flera. Namnet du skrivit en gång (eller loggat in med) fylls i automatiskt och delas med onlinespelen. Spelarkedjan och Topp 10 går på samma spelmotor som online, men lokalt med en spelare. Flera spelare på en enhet finns inte längre, så vill man spela tillsammans kör man online.

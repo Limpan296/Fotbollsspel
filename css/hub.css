@@ -2,7 +2,7 @@
 #view-online.solo-only #ol-menu > :not(#ol-soloRow):not(.name-part):not(#ol-localBox) { display: none; }
 #ol-localBox { display: none; }
 #view-online.local-only #ol-localBox { display: flex; flex-direction: column; gap: 10px; }
-#view-online.local-only #ol-menu > :not(#ol-localBox) { display: none; }
+#view-online.local-only #ol-menu > :not(#ol-localBox):not(.name-part) { display: none; }
 /* Online: skapa eller gå med */
 #view-online.create-only .join-part, #view-online.create-only #ol-soloRow, #view-online.create-only .offline-part { display: none; }
 #view-online.join-only .create-part, #view-online.join-only #ol-soloRow, #view-online.join-only .offline-part, #view-online.join-only #ol-notice.hide-join { display: none; }

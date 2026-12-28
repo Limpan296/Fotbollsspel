@@ -82,35 +82,15 @@ export function duTag() { return local ? "" : " (du)"; }
 
 export function lsync() { if (local && S && S.sc && S.sc.turn && S.players.some(function (p) { return p.pid === S.sc.turn; })) me.pid = S.sc.turn; }
 
- // en enhet: den som har turen är "jag"
-export function localInputs() {
-  var box = $("ol-localNames");
-  if (!box.children.length) {
-    var saved = []; try { saved = JSON.parse(localStorage.getItem("fs-local-names") || "[]"); } catch (e) { /* ignore */ }
-    if (!Array.isArray(saved)) saved = [];
-    var n = Math.max(1, Math.min(MAXP, saved.length));
-    for (var i = 0; i < n; i++) addLocalInput(saved[i] || "");
-  }
-}
-
-export function addLocalInput(v) {
-  var box = $("ol-localNames"); if (box.children.length >= MAXP) return;
-  var i = document.createElement("input"); i.type = "text"; i.maxLength = 20; i.autocomplete = "off"; i.placeholder = "Spelare " + (box.children.length + 1); i.value = v || "";
-  i.setAttribute("aria-label", "Spelare " + (box.children.length + 1)); box.appendChild(i);
-  $("ol-localAdd").hidden = box.children.length >= MAXP;
-}
-
+ // Solo i Spelarkedjan och Topp 10: en spelare, men samma spelmotor som online (lokalt läge utan nätverk)
 export function startLocal() {
   if (gameKey !== SC && gameKey !== T10) return;
-  var names = Array.prototype.map.call($("ol-localNames").querySelectorAll("input"), function (i) { return i.value.trim().slice(0, 20); }).filter(Boolean);
-  var m = $("ol-localMsg");
-  if (names.length < 1) { m.textContent = "Skriv ditt namn."; m.hidden = false; return; }
-  m.hidden = true;
-  try { localStorage.setItem("fs-local-names", JSON.stringify(names)); } catch (e) { /* ignore */ }
+  if (!readName()) $("ol-name").value = "Du";
+  var name = readName().slice(0, 20);
+  saveName(name);
   set_local(true); set_origPid(me.pid); set_helloSent(false);
-  set_presence(names.slice(0, MAXP).map(function (n, i) { return { pid: i ? "L" + (i + 1) : me.pid, name: n, isHost: i === 0, joinedAt: i }; }));
-  $("ol-name").value = names[0];
-  set_net({ send: function () { /* ingen nätverkstrafik på en enhet */ }, leave: function () { /* inget att stänga */ } });
+  set_presence([{ pid: me.pid, name: name, isHost: true, joinedAt: 0 }]);
+  set_net({ send: function () { /* ingen nätverkstrafik när man spelar själv */ }, leave: function () { /* inget att stänga */ } });
   initHost("LOKAL");
 }
 
