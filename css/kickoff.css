@@ -1,19 +1,19 @@
 /* Avsparksanimation före matchstart (js/core/kickoff.js). Bara CSS-animation, ingen påverkan på spelet. */
 .kickoff { position: fixed; inset: 0; z-index: 9000; overflow: hidden; cursor: pointer; touch-action: manipulation;
   background: repeating-linear-gradient(90deg, var(--pitch-a) 0 14%, var(--pitch-b) 14% 28%);
-  animation: kick-bg var(--kick-dur, 1000ms) ease-out both; }
+  animation: kick-bg var(--kick-dur, 1400ms) linear both; }
 .kick-circle { position: absolute; left: 50%; top: 50%; width: min(52vw, 240px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 3px solid rgba(255, 255, 255, .8); border-radius: 50%; }
 .kick-line { position: absolute; left: 0; right: 0; top: 50%; height: 3px; transform: translateY(-50%); background: rgba(255, 255, 255, .8); }
 .kick-spot { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: rgba(255, 255, 255, .9); }
 .kick-ball { position: absolute; left: 50%; top: 50%; width: min(15vw, 68px); aspect-ratio: 1; margin: calc(min(15vw, 68px) / -2) 0 0 calc(min(15vw, 68px) / -2);
-  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35)); animation: kick-ball var(--kick-dur, 1000ms) cubic-bezier(.3, .1, .6, 1) both; }
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35)); animation: kick-ball var(--kick-dur, 1400ms) cubic-bezier(.3, .1, .6, 1) both; }
 .kick-ball svg { display: block; width: 100%; height: 100%; }
 .kick-text { position: absolute; left: 0; right: 0; top: 26%; text-align: center; color: #fff; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 15vw, 5rem);
-  letter-spacing: .04em; text-shadow: 0 3px 0 rgba(0, 0, 0, .3); animation: kick-text var(--kick-dur, 1000ms) ease-out both; }
-@keyframes kick-bg { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes kick-text { 0% { opacity: 0; transform: scale(.4); } 12% { opacity: 0; transform: scale(.4); } 28% { opacity: 1; transform: scale(1.18); } 38% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05); } }
-@keyframes kick-ball { 0%, 28% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; } 34% { transform: translate(-3px, 3px) rotate(-10deg) scale(.92); opacity: 1; }
-  100% { transform: translate(38vw, -46vh) rotate(1000deg) scale(.08); opacity: 0; } }
+  letter-spacing: .04em; text-shadow: 0 3px 0 rgba(0, 0, 0, .3); animation: kick-text var(--kick-dur, 1400ms) ease-out both; }
+@keyframes kick-bg { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes kick-text { 0%, 8% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1.18); } 27% { transform: scale(1); } 60% { opacity: 1; } 72% { opacity: 0; transform: scale(1.05); } 100% { opacity: 0; } }
+@keyframes kick-ball { 0%, 20% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; } 24% { transform: translate(-3px, 3px) rotate(-10deg) scale(.92); opacity: 1; }
+  71% { transform: translate(38vw, -46vh) rotate(1000deg) scale(.08); opacity: 0; } 100% { transform: translate(38vw, -46vh) scale(.08); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kickoff { display: none; } }
 /* Ljud av/på i sidfoten */
 .soundbtn { font: inherit; font-size: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 4px 6px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

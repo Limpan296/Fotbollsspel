@@ -363,11 +363,11 @@ Solo är alltid en spelare. Det finns inget val av antal spelare och inga namnf�
 
 ## Avspark före matchstart
 
-Före första frågan i varje match visas en ungefär en sekund lång avsparkssekvens: en boll på mittpunkten, texten "AVSPARK!", en visselpipa och bollen som sparkas iväg mot ett hörn. Ett tryck på skärmen (eller Enter, mellanslag och Esc) stänger den direkt.
+Före första frågan i varje match visas en avsparkssekvens på 1,4 sekunder: en boll på mittpunkten, texten "AVSPARK!", en visselpipa och bollen som sparkas iväg mot ett hörn. Sedan en kort paus på tom plan, och därefter visas "Fråga 1" lika länge som förut. Ett tryck på skärmen (eller Enter, mellanslag och Esc) stänger animationen direkt.
 
 - **Var:** `js/core/kickoff.js` (`window.FSKick`) och `css/kickoff.css`. Animationen är ren CSS. Ljudet syntetiseras med Web Audio (en oscillator på 2200 Hz med vibrato, cirka 0,4 s) och använder ingen ljudfil.
-- **Online och Solo i onlinemotorn:** Sekvensen läggs över det befintliga introt ("Gör dig redo") när en ny match börjar. Värden öppnar första frågan som förut efter 2,5 sekunder, så timers, poäng och synkronisering påverkas inte. Ett tryck stänger bara animationen.
-- **Femmanalaget och Tre klubbar (Solo):** Första frågan och timern startar när animationen är klar eller avbruten.
+- **Online och Solo i onlinemotorn:** Sekvensen läggs över det första introt. Värden lägger till avsparkens tid (1,4 s) på det första introt, så att "Fråga 1" fortfarande visas i 2,5 sekunder efter animationen. Frågan och dess timer startar som förut när introt är slut, så poäng och synkronisering påverkas inte. Ett tryck stänger bara animationen.
+- **Femmanalaget och Tre klubbar (Solo):** Första klubben och timern startar när animationen är klar eller avbruten.
 - **Ljud:** "Ljud: på/av" i sidfoten. Valet sparas i webbläsaren (`fs-sound`). Webbläsare släpper bara fram ljud efter ett tryck på sidan.
-- **Minska rörelse:** Med inställningen "minska rörelse" hoppas animationen och ljudet över helt.
-- **Testa/ändra:** Längden kan sättas med `kickMs` i `config.js` (millisekunder, standard 1000).
+- **Minska rörelse:** Med inställningen "minska rörelse" hoppas animationen och ljudet över, och introt får sin vanliga längd.
+- **Längd:** Kan sättas med `kickMs` i `config.js` (millisekunder, standard 1400).

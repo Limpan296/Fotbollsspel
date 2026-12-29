@@ -1,9 +1,11 @@
 // Avsparksanimation före varje matchstart (window.FSKick). Ren CSS-animation, en visselpipa från Web Audio och ingen påverkan på spelets logik.
-// play(cb): visar sekvensen (ca 1 s) och anropar cb när den är klar eller när man trycker på skärmen. Med "minska rörelse" anropas cb direkt.
-var DUR = 1000, SKEY = "fs-sound";
+// play(cb): visar sekvensen (1,4 s: ca 1 s avspark och en liten paus) och anropar cb när den är klar eller när man trycker på skärmen. Med "minska rörelse" anropas cb direkt.
+var DUR = 1400, SKEY = "fs-sound";
 var ctx = null, active = null, queue = [];
 
 function reduced() { try { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } }
+// Hur länge sekvensen tar. Värden lägger till tiden på första introt, så att "Fråga 1" visas lika länge som förut. 0 när den hoppas över.
+function total() { if (reduced() || window.FS_NOKICK) return 0; return (window.FS_CONFIG && window.FS_CONFIG.kickMs) || DUR; }
 function soundOn() { try { return localStorage.getItem(SKEY) !== "off"; } catch (e) { return true; } }
 function setSound(on) { try { localStorage.setItem(SKEY, on ? "on" : "off"); } catch (e) { /* ignore */ } }
 
@@ -71,4 +73,4 @@ function wireToggle() {
   label();
 }
 wireToggle();
-window.FSKick = { play: play, whistle: whistle, soundOn: soundOn, duration: DUR };
+window.FSKick = { play: play, whistle: whistle, soundOn: soundOn, total: total };

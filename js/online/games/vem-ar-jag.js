@@ -133,7 +133,8 @@ export function finishQ() {
 }
 
 export function startIntro(qi) {
-  set_cur({}); S.answered = {}; S.qi = qi; S.phase = "intro"; S.ready = {}; S.note = ""; S.introUntil = Date.now() + (S.game === MAR && qi === 0 ? Math.max(INTRO_MS, CFG.stageIntroMs || 8000) : INTRO_MS);
+  set_cur({}); S.answered = {}; S.qi = qi; S.phase = "intro"; S.ready = {}; S.note = ""; var kick = (qi === 0 && (S.game !== MAR || S.stage === 0) && window.FSKick) ? FSKick.total() : 0;   // avspark: "Fråga 1" visas lika länge som förut, efter animationen
+  S.introUntil = Date.now() + kick + (S.game === MAR && qi === 0 ? Math.max(INTRO_MS, CFG.stageIntroMs || 8000) : INTRO_MS);
 }
 
 export function openQuestion() {

@@ -8,6 +8,7 @@ import {
   FQHINT,
   FS,
   GAMES,
+  INTRO_MS,
   KK,
   LEVELS,
   LP,
@@ -615,7 +616,7 @@ function kickCheck() {
   if (!window.FSKick || S.phase !== "intro" || S.qi !== 0 || (S.game === MAR && S.stage !== 0)) return;
   var k = S.code + ":" + S.round + ":" + S.stage + ":" + S.introUntil;
   if (k === kickKey) return; kickKey = k;
-  if (S.introUntil - (Date.now() + offset) > 900) FSKick.play();   // hoppa över om introt nästan är slut (sen anslutning)
+  if (FSKick.total() && S.introUntil - (Date.now() + offset) > INTRO_MS + FSKick.total() * 0.5) FSKick.play();   // hoppa över vid sen anslutning
 }
 
 export function render1() {
