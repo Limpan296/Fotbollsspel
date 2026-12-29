@@ -109,8 +109,11 @@ function startGame(names) {
   state.timerOff = $("t3-timerMode").value === "off";
   state.cur = 0; state.sel = 0; state.phase = "play";
   $("t3-player").value = ""; setMsg("", "");
-  var begin = function () { show(); renderAll(); startTimer(); $("t3-player").focus({ preventScroll: true }); };
-  if (window.FSKick) FSKick.play(begin); else begin();   // avspark, sedan första frågan (timern startar när den visas)
+  // Spelvyn byts in direkt under avsparkens heltäckande lager, så att setup-skärmen aldrig blinkar fram när lagret tonar ut. Timern startar först efter avsparken.
+  stopTimer(); $("t3-timer").hidden = true; $("t3-skip").hidden = true;
+  show(); renderAll();
+  var begin = function () { startTimer(); $("t3-player").focus({ preventScroll: true }); };
+  if (window.FSKick) FSKick.play(begin); else begin();
 }
 
 $("t3-count").addEventListener("change", buildNames);

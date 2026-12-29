@@ -249,8 +249,11 @@ function startGame(names, keepHistory) {
   state.timerOff = $("timerMode").value === "off";
   state.cur = 0; state.sel = 0; state.phase = "play"; state.busy = false;
   $("player").value = ""; setMsg("", "");
-  var begin = function () { show(); renderAll(); startTimer(); $("player").focus({ preventScroll: true }); };
-  if (window.FSKick) FSKick.play(begin); else begin();   // avspark, sedan första klubben (timern startar när den visas)
+  // Spelvyn byts in direkt under avsparkens heltäckande lager, så att "Ny omgång" aldrig blinkar fram när lagret tonar ut. Timern startar först efter avsparken.
+  stopTimer(); $("timer").hidden = true; $("skip").hidden = true;
+  show(); renderAll();
+  var begin = function () { startTimer(); $("player").focus({ preventScroll: true }); };
+  if (window.FSKick) FSKick.play(begin); else begin();
 }
 
 $("count").addEventListener("change", buildNames);
