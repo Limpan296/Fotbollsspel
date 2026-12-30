@@ -56,6 +56,7 @@ $("ka-form").addEventListener("submit", function (e) {
   if (state.phase !== "play" || !r || !FS.DB || !text) return;
   var j = judge(text, r.id);
   if (j.ok) {
+    if (window.FSSfx) FSSfx.ding();
     r.pts = points(r.shown); r.done = true; state.phase = "reveal"; $("ka-guess").value = ""; show(); renderAll(); return;
   }
   if (!j.found) { setMsg(FS.nfMsg(text, j.vague), "err"); return; }

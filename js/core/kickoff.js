@@ -19,6 +19,9 @@ function unlock() {
 }
 ["pointerdown", "touchend", "keydown", "click"].forEach(function (ev) { document.addEventListener(ev, unlock, { passive: true }); });
 
+// Ljudkontexten delas med ljudeffekterna i sfx.js. Ger null när ljudet är av eller inte upplåst ännu.
+function audio() { if (!soundOn()) return null; unlock(); return ctx && ctx.state === "running" ? ctx : null; }
+
 // Visselpipa: en oscillator runt 2200 Hz med lite vibrato, cirka 0,4 s.
 function whistle() {
   if (!soundOn()) return;
@@ -73,4 +76,4 @@ function wireToggle() {
   label();
 }
 wireToggle();
-window.FSKick = { play: play, whistle: whistle, soundOn: soundOn, total: total };
+window.FSKick = { play: play, whistle: whistle, soundOn: soundOn, total: total, audio: audio };

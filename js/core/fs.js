@@ -199,12 +199,13 @@ function dealFive(n) {
 
 /* ---------- Timer ---------- */
 var timerId = null, deadline = 0;
-function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } if (window.FSSfx) FSSfx.reset(); }
 function drawTimer() {
   var left = Math.max(0, deadline - Date.now());
   $("timerFill").style.width = (left / QUESTION_MS * 100) + "%";
   $("timerNum").textContent = String(Math.ceil(left / 1000));
   $("timer").classList.toggle("low", left <= 10000);
+  if (window.FSSfx && !state.timerOff) FSSfx.tick(left, true);   // tickar de sista 10 s, visselpipa när tiden tar slut
   return left;
 }
 function startTimer() {
@@ -458,6 +459,7 @@ $("form").addEventListener("submit", function (e) {
   if (me.prior.indexOf(a.id) >= 0) { setMsg(a.name + " har du använt i en tidigare omgång. Välj någon annan.", "err"); return; }
   if (!a.played) { setMsg(a.name + " har inte spelat i " + club + "s A-lag. Försök med någon annan.", "err"); return; }
   if (modeDef().missing && modeDef().missing(a)) { setMsg(modeDef().missingMsg(a.name), "err"); return; }
+  if (window.FSSfx) FSSfx.ding();
   me.picks.push({ id: a.id, name: a.name, clubs: a.clubs, pts: modeDef().pts(a), club: club });
   (usedBy[usedKey(me.name)] = usedBy[usedKey(me.name)] || []).push(a.id);
   $("player").value = ""; setMsg("", "");

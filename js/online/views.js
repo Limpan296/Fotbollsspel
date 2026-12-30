@@ -146,13 +146,15 @@ export function sendReady() {
   render();
 }
 
+var sfxRevKey = "";   // vilken fråga facit-plinget redan spelats för
+
 export function tick() {
   lsync();
   if (!S) return;
   if (!isHost && localReady === phaseKey() && !S.ready[me.pid] && Date.now() - lastReadyResend > 1500) {
     set_lastReadyResend(Date.now()); net.send({ t: "ready", pid: me.pid, k: localReady });
   }
-  if (S.phase !== "q") return;
+  if (S.phase !== "q") { if (window.FSSfx) FSSfx.end(); return; }
   if (!isSC()) $("ol-timer").hidden = tOff();
   var vj = isVaj(), left = Math.max(0, remaining());
   if (isPSY()) {
@@ -160,6 +162,7 @@ export function tick() {
     $("ol-timerFill").style.width = tOff() ? "100%" : (left / qms() * 100) + "%";
     $("ol-timerNum").textContent = String(Math.ceil(left / 1000));
     $("ol-timer").classList.toggle("low", left <= 10000);
+    if (window.FSSfx) FSSfx.tick(left, pvote ? !(S.answered[me.pid] || (vP && vP.q === S.qi)) : !(answeredQ === S.qi || S.answered[me.pid]));
     if (pvote) {
       Array.prototype.forEach.call($("ol-fqOpts").querySelectorAll("button"), function (b) { b.disabled = pdone || b.getAttribute("data-own") === "1"; });
       if (!isHost && vP && vP.q === S.qi && !S.answered[me.pid] && Date.now() - lastVoteSend > 1500) { set_lastVoteSend(Date.now()); net.send({ t: "vote", pid: me.pid, q: vP.q, i: vP.i }); }
@@ -173,6 +176,7 @@ export function tick() {
     $("ol-timerFill").style.width = (left / qms() * 100) + "%";
     $("ol-timerNum").textContent = String(Math.ceil(left / 1000));
     $("ol-timer").classList.toggle("low", left <= 10000);
+    if (window.FSSfx) FSSfx.tick(left, !(S.answered[me.pid] || (hSent && hSent.q === S.qi)));
     var hdone = left <= 0 || !!S.answered[me.pid] || !!(hSent && hSent.q === S.qi);
     Array.prototype.forEach.call($(isFQ() ? "ol-fqOpts" : "ol-hlCards").querySelectorAll("button"), function (b) { b.disabled = hdone; });
     if (!isHost && hSent && hSent.q === S.qi && !S.answered[me.pid] && Date.now() - lastGuessSend > 1500) {
@@ -188,6 +192,7 @@ export function tick() {
     $("ol-timerNum").textContent = String(Math.ceil(left / 1000));
     $("ol-timer").classList.toggle("low", left <= 5000);
     var myTurn = !!(S.sc && S.sc.turn === me.pid && S.sc.lives[me.pid] > 0);
+    if (window.FSSfx) FSSfx.tick(left, myTurn && !bjBusy());
     var sl = !myTurn || left <= 0 || bjBusy() || scDrawing() || !!(bjFb && !bjFb.ok && Date.now() - bjFb.t < 700);
     $("ol-player").disabled = sl; $("ol-go").disabled = sl;
     if (bjBusy() && Date.now() - bjSent.t > 1500) {   // skicka om gissningen tills värden kvitterat
@@ -202,6 +207,7 @@ export function tick() {
   $("ol-timerNum").textContent = String(Math.ceil(left / 1000));
   $("ol-timer").classList.toggle("low", left <= (vj ? 5000 : 10000));
   if (isBJ()) {
+    if (window.FSSfx) FSSfx.tick(left, S.solved[me.pid] == null && !bjBusy());
     var bl = left <= 0 || S.solved[me.pid] != null || bjBusy() || !!(bjFb && Date.now() - bjFb.t < 700);
     $("ol-player").disabled = bl; $("ol-go").disabled = bl;
     if (bjBusy() && Date.now() - bjSent.t > 1500) {   // skicka om gissningen tills värden kvitterat
@@ -212,6 +218,7 @@ export function tick() {
     if (!bl && document.activeElement !== $("ol-player") && !$("ol-form").hidden && bjFb && !bjFb.ok) { try { $("ol-player").focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     return;
   }
+  if (window.FSSfx) FSSfx.tick(left, vj ? (S.ci >= 4 && S.solved[me.pid] == null && !S.guessed[me.pid] && !(vSent && vSent.q === S.qi && vSent.c === S.ci)) : !(answeredQ === S.qi || S.answered[me.pid]));
   var locked = vj ? (left <= 0 || S.solved[me.pid] != null || !!S.guessed[me.pid] || !!(vSent && vSent.q === S.qi && vSent.c === S.ci))
                   : (left <= 0 || answeredQ === S.qi || !!S.answered[me.pid]);
   $("ol-player").disabled = locked; $("ol-go").disabled = locked;
@@ -777,6 +784,10 @@ export function render1() {
 
   if (ph === "reveal") {
     var rq = S.questions[S.qi];
+    if ((isHL() || isFQ()) && window.FSSfx) {
+      var sk = S.game + ":" + S.qi + ":" + (S.id || ""), mh = (S.hist[me.pid] || [])[S.qi];
+      if (sfxRevKey !== sk) { sfxRevKey = sk; if (mh && mh.ok) FSSfx.ding(); }
+    }
     $("ol-revealLabel").textContent = mp() + "Fråga " + (S.qi + 1) + " av " + qn() + " · svar";
     var al = $("ol-answers"); clear(al);
     $("ol-hlReveal").hidden = !isHL(); $("ol-fqReveal").hidden = !isFQ(); $("ol-revealClubs").hidden = isHL() || isFQ(); $("ol-readyList").hidden = !(isHL() || isFQ() || S.game === MAR) || solo;

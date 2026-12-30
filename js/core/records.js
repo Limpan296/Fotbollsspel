@@ -98,6 +98,7 @@ function celebrate(i, el) {
   var k = [i.points, (i.names || []).join(",")].join("|");
   if (k === lastFx) return;
   lastFx = k; confetti();
+  if (window.FSSfx) FSSfx.fanfare();
 }
 // Offline (en enhet): skicka och visa i elementet elId. Görs en gång per spelomgång (holder.players byts vid nytt spel).
 function offline(holder, g, qn, names, pts, elId) {

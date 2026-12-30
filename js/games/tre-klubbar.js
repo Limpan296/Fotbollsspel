@@ -136,12 +136,13 @@ $("t3-next").addEventListener("click", function () {
 });
 
 /* ---------- Timer ---------- */
-function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } if (window.FSSfx) FSSfx.reset(); }
 function drawTimer() {
   var left = Math.max(0, deadline - Date.now());
   $("t3-timerFill").style.width = (left / QUESTION_MS * 100) + "%";
   $("t3-timerNum").textContent = String(Math.ceil(left / 1000));
   $("t3-timer").classList.toggle("low", left <= 10000);
+  if (window.FSSfx && !state.timerOff) FSSfx.tick(left, true);   // tickar de sista 10 s, visselpipa när tiden tar slut
   return left;
 }
 function startTimer() {
@@ -206,6 +207,7 @@ $("t3-form").addEventListener("submit", function (e) {
   if (!a.found) { setMsg(FS.nfMsg(input, a.vague), "err"); return; }
   if (me.picks.some(function (p) { return p.id === a.id; })) { setMsg(a.name + " har du redan använt. Välj någon annan.", "err"); return; }
   if (a.pts === 0) { setMsg(a.name + " har inte spelat i någon av klubbarna. Försök med någon annan.", "err"); return; }
+  if (window.FSSfx) FSSfx.ding();
   me.picks.push({ id: a.id, name: a.name, pts: a.pts, clubs: triple, hits: a.hits });
   $("t3-player").value = "";
   advance();

@@ -3,6 +3,7 @@
 import './settings.js';
 import './version.js';
 import './core/kickoff.js';
+import './core/sfx.js';
 import './core/fs.js';
 import './games/tre-klubbar.js';
 import './games/karriarvagen.js';

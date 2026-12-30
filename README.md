@@ -387,3 +387,11 @@ En spelares klubbar visas en i taget, äldsta först. Man gissar när man vill e
 - **Rekord:** Spelet `karriarvagen` med 100 poäng per omgång. Kör om `supabase/rekord.sql` (går bra att köra igen) så att databasen godkänner spelet. Utan det visas "databasen godkände inte värdena" när ett rekord ska sparas, men spelet fungerar.
 - **Bara Solo:** Kortet har `data-solo-only` och syns inte i onlinevalet. Spelet är byggt som en egen vy (inte i onlinemotorn). Logiken ligger i `karriarvagen-core.js` så att ett onlineläge kan läggas till senare med en värd som äger svaret.
 - **Gömma:** Lägg `"karriarvagen"` i `FS_HIDDEN` i `js/settings.js`.
+
+## Ljudeffekter
+`js/core/sfx.js` (`window.FSSfx`) syntetiserar fyra effekter med Web Audio, utan ljudfiler. De delar ljudkontext, upplåsning (första tryck, för iPhone) och "Ljud: på/av" med avsparkens visselpipa (`FSKick.audio()`).
+- **Pling** vid godtaget svar (Solo och online). Inget ljud vid fel svar. Fyll i luckan har inget pling, och en passning i Topp 10 ger inget.
+- **Tick** en gång per sekund de sista 10 sekunderna (högre ton de sista 3). Slutar när man svarat. I Vem är jag? tickar bara sista ledtråden.
+- **Dubbel visselpipa** när tiden verkligen tar slut.
+- **Fanfar** tillsammans med konfettin vid nytt rekord.
+Två ljud låter aldrig samtidigt: pling och vissla hoppar över varandra, tick väntar, fanfaren spelas efter. Volymerna står i `sfx.js`.
