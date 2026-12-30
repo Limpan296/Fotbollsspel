@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       spel:
-        description: "Vilka delar? 'alla' eller kommaseparerat: players,langd,mal,lagprocenten,lpspelare,unik,hogrelagre,kedja,kanda,vemarjag,fyra,topp10"
+        description: "Vilka delar? 'alla' eller kommaseparerat: players,langd,mal,lagprocenten,lpspelare,karriarvagen,unik,hogrelagre,kedja,kanda,vemarjag,fyra,topp10"
         default: "alla"
         required: true
       publicera:
