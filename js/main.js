@@ -5,6 +5,7 @@ import './version.js';
 import './core/kickoff.js';
 import './core/fs.js';
 import './games/tre-klubbar.js';
+import './games/karriarvagen.js';
 import './core/auth.js';
 import './core/records.js';
 import './core/h2h.js';

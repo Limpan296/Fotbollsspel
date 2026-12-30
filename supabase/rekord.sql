@@ -65,7 +65,8 @@ begin
 
   -- Spel och omgångar. Högsta möjliga poäng per spel (Femmanalaget: 5 spelare x högst 40 klubbar,
   -- Tre klubbar 3 per omgång, Vem är jag? 10 per omgång, Högre eller lägre? och Fyra alternativ 1 per omgång,
-  -- Femmanalaget Antal mål 5 spelare x högst 1000 mål, Längd 5 x högst 215 cm, Lågprocenten 100 per omgång, Maraton summan av fyra spel).
+  -- Femmanalaget Antal mål 5 spelare x högst 1000 mål, Längd 5 x högst 215 cm, Lågprocenten 100 per omgång, Karriärvägen 100 per omgång,
+  -- Maraton summan av fyra spel).
   if p_qn is null or p_qn < 1 or p_qn > 5 then return 'invalid'; end if;
   case p_game
     when 'femmanalaget'    then v_max := 40 * p_qn;
@@ -78,6 +79,7 @@ begin
     when 'lagprocenten'    then v_max := 100 * p_qn;
     when 'bokstavsjakten'  then v_max := 30 * p_qn;
     when 'maraton'         then v_max := 54 * p_qn;
+    when 'karriarvagen'    then v_max := 100 * p_qn;
     else return 'invalid';
   end case;
 

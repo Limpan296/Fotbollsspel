@@ -4,9 +4,11 @@
    och sätt svarsfältet direkt under frågan (se "order" längre ner). */
 #view-femmanalaget:has(#playBox:not([hidden])) header,
 #view-tre-klubbar:has(#t3-playBox:not([hidden])) header,
+#view-karriarvagen:has(#ka-playBox:not([hidden])) header,
 #view-online:has(#ol-q:not([hidden]), #ol-reveal:not([hidden])) header { display: none; }
 #view-femmanalaget:has(#playBox:not([hidden])) .wrap,
 #view-tre-klubbar:has(#t3-playBox:not([hidden])) .wrap,
+#view-karriarvagen:has(#ka-playBox:not([hidden])) .wrap,
 #view-online:has(#ol-q:not([hidden]), #ol-reveal:not([hidden])) .wrap { padding-top: 12px; }
 #view-tre-klubbar:has(#t3-playBox:not([hidden])) .t3-club,
 #view-online:has(#ol-q:not([hidden])) #ol-clubs .t3-club { min-height: 0; padding: 9px 12px; }
@@ -49,3 +51,6 @@
 .mode-card span { color: var(--muted); font-size: .95rem; font-weight: 400; }
 .mode-tag { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .mode-tag .eyebrow { margin: 0; }
+/* Karriärvägen: kompaktare klubbmärken under spel, så att svarsfältet ligger ovanför tangentbordet även med många klubbar */
+#view-karriarvagen:has(#ka-playBox:not([hidden])) .ka-path { gap: 6px; }
+#view-karriarvagen:has(#ka-playBox:not([hidden])) .ka-club { padding: 5px 10px; font-size: .95rem; border-radius: 8px; }

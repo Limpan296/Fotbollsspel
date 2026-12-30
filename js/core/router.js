@@ -1,7 +1,7 @@
 // Hash-router och High score-sidan. Nytt spel: lägg till ett kort i #home och en vy med id "view-<namn>".
 // Enkel hash-router: #femmanalaget visar spelet, allt annat visar startsidan.
 // Nytt spel: lägg till ett kort i #home och en vy med id "view-<namn>".
-var views = ["femmanalaget", "tre-klubbar", "online"];
+var views = ["femmanalaget", "tre-klubbar", "karriarvagen", "online"];   // karriarvagen: bara Solo, egen vy (inte onlinemotorn)
 var HID = window.FS_HIDDEN || [];
 var SOLO_LEDE = {   // spel som annars beskrivs för flera spelare
   spelarkedjan: "Ett känt namn visas. Skriv nästa spelare: antingen en lagkamrat från samma klubb samtidigt, eller en vars efternamn börjar på sista bokstaven. Du väljer läge innan du startar och har tre liv.",
@@ -25,6 +25,7 @@ var HS_LV = [["latt", "Lätt"], ["medel", "Medel"], ["svar", "Svår"], ["blandad
 var HS_GAMES = [
   { key: "femmanalaget", name: "Femmanalaget", tabs: [{ g: "femmanalaget", l: "Klubbar", u: "p" }, { g: "femmanalaget-mal", l: "Antal mål", u: "mål" }, { g: "femmanalaget-langd", l: "Längd", u: "cm" }] },
   { key: "tre-klubbar", name: "Tre klubbar", tabs: [{ g: "tre-klubbar", u: "p" }] },
+  { key: "karriarvagen", name: "Karriärvägen", tabs: [{ g: "karriarvagen", u: "p" }] },
   { key: "vem-ar-jag", name: "Vem är jag?", tabs: HS_LV.map(function (x) { return { g: "vem-ar-jag", lv: x[0], l: x[1], u: "p" }; }) },
   { key: "hogre-lagre", name: "Högre eller lägre?", tabs: [{ g: "hogre-lagre", u: "p" }] },
   { key: "fyra-alternativ", name: "Fyra alternativ", tabs: HS_LV.map(function (x) { return { g: "fyra-alternativ", lv: x[0], l: x[1], u: "p" }; }) },
@@ -97,7 +98,7 @@ function route() {
   var hs = name === "highscore";                              // High score: bästa resultat per spel
   var mode = name === "solo" ? "solo" : (name === "online-skapa" ? "online" : null);   // spelväljaren (svep)
   var view = join ? "online" : (m ? "online" : (mode || hub ? null : name));
-  var active = views.indexOf(view) >= 0 ? view : null;
+  var active = views.indexOf(view) >= 0 && HID.indexOf(view) < 0 ? view : null;
   $("home").hidden = !!active;
   $("modes").hidden = !!(mode || hub || hs); $("hub").hidden = !hub; $("gamesBox").hidden = !mode; $("hs").hidden = !hs;
   if (hs) renderHS();
@@ -106,7 +107,7 @@ function route() {
   if (mode) {
     carDots.textContent = ""; carBuilt = false;   // antalet kort skiljer sig mellan Solo och online, så prickarna byggs om
     Array.prototype.forEach.call(document.querySelectorAll("#games a.game-card"), function (a) {
-      a.hidden = mode === "solo" && a.hasAttribute("data-online-only");
+      a.hidden = (mode === "solo" && a.hasAttribute("data-online-only")) || (mode === "online" && a.hasAttribute("data-solo-only"));
       a.setAttribute("href", a.getAttribute("data-" + (mode === "solo" ? "off" : "on")));
       var e = a.querySelector(".game-meta .eyebrow"); if (e) e.textContent = a.getAttribute("data-m" + (mode === "solo" ? "off" : "on"));
     });
@@ -114,7 +115,7 @@ function route() {
     $("gamesBack").textContent = mode === "online" ? "\u2190 Skapa eller gå med" : "\u2190 Solo eller online";
   }
   views.forEach(function (v) { $("view-" + v).hidden = v !== active; });
-  var back = join ? "#online" : (mode === "solo" || (m && m[1] === "solo") || name === "femmanalaget" || name === "tre-klubbar" ? "#solo" : (m ? "#online-skapa" : "#online"));
+  var back = join ? "#online" : (mode === "solo" || (m && m[1] === "solo") || name === "femmanalaget" || name === "tre-klubbar" || name === "karriarvagen" ? "#solo" : (m ? "#online-skapa" : "#online"));
   Array.prototype.forEach.call(document.querySelectorAll(".topbar .back"), function (a) { if (a.parentNode.parentNode.id !== "gamesBox" && a.parentNode.parentNode.id !== "hub" && a.parentNode.parentNode.id !== "hs") a.setAttribute("href", back); });
   $("view-online").classList.toggle("solo-only", !!m && m[1] === "solo");
   $("view-online").classList.toggle("local-only", !!m && m[1] === "solo" && (m[2] === "spelarkedjan" || m[2] === "topp10"));

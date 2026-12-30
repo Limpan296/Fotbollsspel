@@ -60,3 +60,18 @@ div.fq-opt.lose { opacity: .75; }
 [hidden]{display:none!important}
 #view-online.solo-only #ol-notice { display: none; }
 #gamesBox .topbar { margin-bottom: 16px; }
+
+/* Karriärvägen: klubbarna visas som en rad av numrerade märken, och nästa klubb dyker upp sist. */
+.ka-path { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ka-club { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.ka-club .ka-n { font-family: var(--font-display); font-size: .95rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ka-club.new { border-color: var(--accent); }
+.ka-club.unseen { opacity: .6; text-decoration: line-through; }
+.ka-wrong { display: flex; flex-wrap: wrap; gap: 4px; }
+.ka-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ka-won { color: var(--accent); }
+.ka-lost { color: var(--warn); }
+@media (prefers-reduced-motion: no-preference) {
+  .ka-club.new { animation: ka-in .3s ease-out; }
+  @keyframes ka-in { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+}

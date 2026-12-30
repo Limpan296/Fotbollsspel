@@ -7,7 +7,7 @@ Användning:
 
   --data   mapp med Transfermarkt-CSV-filerna (datalake/transfermarkt ur github.com/salimt/football-datasets)
   --spel   vilka delar som ska byggas, kommaseparerat. Standard: alla. Delar (i körordning):
-           players, langd, mal, lagprocenten, lpspelare, unik, hogrelagre, kedja, kanda, vemarjag, fyra, topp10
+           players, langd, mal, lagprocenten, lpspelare, karriarvagen, unik, hogrelagre, kedja, kanda, vemarjag, fyra, topp10
            OBS: byggs players.json om bör allt som beror på den byggas om, så kör helst "alla".
   --site   mappen med index.html (standard: mappen ovanför den här)
   --skriv  kopierar de färdiga och godkända filerna till --site. Utan --skriv görs bara en provkörning.
@@ -27,6 +27,7 @@ STEPS = [
     ("hogrelagre",   "build_hogrelagre.py",   "hogrelagre.json",     lambda W, D: [W + "/players.json", W, "--local", D]),
     ("kedja",        "build_kedja.py",        "kedja.json",          lambda W, D: [W + "/players.json", W, "--local", D]),
     ("lpspelare",    "build_lpspelare.py",    "lpspelare.json",      lambda W, D: [W, "--players", W + "/players.json", "--local", D]),
+    ("karriarvagen", "build_karriarvagen.py", "karriarvagen.json",  lambda W, D: [W, "--players", W + "/players.json", "--kedja", W + "/kedja.json", "--lp", W + "/lpspelare.json"]),
     ("unik",         "build_unik.py",         "unik.json",           lambda W, D: [W, "--players", W + "/players.json", "--lp", W + "/lagprocenten.json", "--local", D]),
     ("kanda",        "build_kanda.py",        "kanda.json",          lambda W, D: [W, "--players", W + "/players.json", "--lp", W + "/lagprocenten.json"]),
     ("vemarjag",     "build_vemarjag2.py",    "vemarjag.json",       lambda W, D: [W + "/players.json", W, "--local", D]),

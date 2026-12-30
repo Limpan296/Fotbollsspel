@@ -149,6 +149,22 @@ img { max-width: 100%; }
       </div>
       <div class="game-meta"><span class="eyebrow">1–8 spelare · 5 ledtrådar</span><span class="game-go">Spela &rarr;</span></div>
     </a>
+    <a class="game-card" href="#karriarvagen" data-solo-only="1" data-off="#karriarvagen" data-on="#online-karriarvagen" data-moff="Spela själv · 5 omgångar" data-mon="Bara Solo · 5 omgångar">
+      <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="En stig av klubbar som slutar i ett frågetecken" preserveAspectRatio="xMidYMid slice">
+        <rect width="360" height="150" fill="var(--pitch-a)"/>
+        <rect x="60" width="60" height="150" fill="var(--pitch-b)"/><rect x="180" width="60" height="150" fill="var(--pitch-b)"/><rect x="300" width="60" height="150" fill="var(--pitch-b)"/>
+        <polyline points="45,105 115,55 185,98 255,50" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="255" y1="50" x2="315" y2="88" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-dasharray="5 6"/>
+        <g fill="#ffffff" stroke="rgba(0,0,0,.3)" stroke-width="2"><circle cx="45" cy="105" r="11"/><circle cx="115" cy="55" r="11"/><circle cx="185" cy="98" r="11"/><circle cx="255" cy="50" r="11"/></g>
+        <circle cx="315" cy="88" r="15" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 5"/>
+        <text x="315" y="97" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="26" fill="#ffffff">?</text>
+      </svg>
+      <div>
+        <h2>Karriärvägen</h2>
+        <p>En spelares klubbar visas en i taget, äldsta först. Gissa vem det är. Ju färre klubbar du behöver se, desto fler poäng.</p>
+      </div>
+      <div class="game-meta"><span class="eyebrow">Spela själv · 5 omgångar</span><span class="game-go">Spela &rarr;</span></div>
+    </a>
     <a class="game-card" href="#online-hogre-lagre" data-off="#solo-hogre-lagre" data-on="#online-hogre-lagre" data-moff="Spela själv · 5 frågor · 30 sek" data-mon="2–8 spelare online · 5 frågor · 30 sek">
       <svg class="game-art" viewBox="0 0 360 150" role="img" aria-label="Två spelarkort med en pil upp och en pil ner" preserveAspectRatio="xMidYMid slice">
         <rect width="360" height="150" fill="var(--pitch-a)"/>
@@ -487,6 +503,77 @@ img { max-width: 100%; }
     <ul class="picks" id="t3-picks"></ul>
     <div class="total"><span class="eyebrow" id="t3-totalLabel">Totalt</span><b id="t3-total">0</b></div>
     <p class="note">Karriärdata kommer från Transfermarkt via datasetet salimt/football-datasets. Lån räknas, ungdoms- och B-lag räknas inte.</p>
+  </section>
+</div>
+</div>
+
+<div id="view-karriarvagen" hidden>
+<div class="topbar"><a class="back" href="#solo">&larr; Alla spel</a></div>
+<div class="wrap">
+  <header>
+    <h1>Karriärvägen</h1>
+    <p class="lede">En spelares klubbar visas en i taget, med den äldsta först. Gissa vem det är när du vill, eller visa nästa klubb. Gissar du rätt på första klubben får du 100 poäng, och poängen sjunker med 15 för varje klubb till. Fem omgångar.</p>
+  </header>
+
+  <p class="notice" id="ka-notice" hidden>Spelardatan kunde inte laddas. Ladda om sidan och försök igen.</p>
+
+  <section class="panel narrow" id="ka-setup">
+    <div class="stack">
+      <h2>Ny omgång</h2>
+      <p class="hint">Du spelar själv. Fel gissning kostar inget, men ger inte heller en ny klubb. Du väljer själv när du vill se nästa. Vill ni spela tillsammans kör ni något av onlinespelen.</p>
+    </div>
+    <div class="names">
+      <div class="name-field">
+        <label for="ka-name">Ditt namn</label>
+        <input type="text" id="ka-name" maxlength="24" autocomplete="off" placeholder="Ditt namn">
+      </div>
+    </div>
+    <div class="row"><button type="button" id="ka-start">Starta spelet</button></div>
+  </section>
+
+  <section class="panel narrow" id="ka-game" aria-live="polite" hidden>
+    <div id="ka-playBox" class="stack">
+      <div class="eyebrow" id="ka-roundLabel"></div>
+      <ol class="ka-path" id="ka-path"></ol>
+      <form id="ka-form" autocomplete="off">
+        <label for="ka-guess">Vem är det?</label>
+        <div class="row">
+          <input type="text" id="ka-guess" name="ka-guess" placeholder="t.ex. Zlatan" maxlength="60" required>
+          <button type="submit" id="ka-go">Gissa</button>
+        </div>
+      </form>
+      <p class="msg" id="ka-msg" role="status"></p>
+      <div class="ka-wrong" id="ka-wrong" hidden></div>
+      <div class="row ka-actions">
+        <button type="button" id="ka-more">Visa nästa klubb</button>
+        <button type="button" class="ghost" id="ka-giveup">Ge upp (0 poäng)</button>
+      </div>
+      <p class="hint" id="ka-worth"></p>
+    </div>
+
+    <div id="ka-revealBox" class="stack" hidden>
+      <div class="eyebrow" id="ka-revLabel"></div>
+      <p class="big" id="ka-revTitle"></p>
+      <p class="hint" id="ka-revPts"></p>
+      <ol class="ka-path" id="ka-revPath"></ol>
+      <p class="note" id="ka-revNote" hidden>De överstrukna klubbarna hann du inte se.</p>
+      <div class="row"><button type="button" id="ka-next">Nästa omgång</button></div>
+    </div>
+
+    <div id="ka-resultsBox" class="stack" hidden>
+      <div class="eyebrow">Resultat</div>
+      <p class="big" id="ka-winner"></p>
+      <p class="hint" id="ka-winnerNote"></p>
+      <p class="rec-banner" id="ka-recLine" hidden></p>
+      <ul class="picks" id="ka-rounds"></ul>
+      <div class="row">
+        <button type="button" id="ka-again">Spela igen</button>
+        <button type="button" id="ka-fresh" class="ghost">Byt namn</button>
+      </div>
+    </div>
+
+    <div class="total" id="ka-totalBar"><span class="eyebrow">Totalt</span><b id="ka-total">0</b></div>
+    <p class="note">Klubbarna kommer från Transfermarkt via datasetet salimt/football-datasets. Lån räknas, ungdoms- och B-lag räknas inte. Karriären börjar vid spelarens första registrerade övergång, så en tidig klubb kan saknas.</p>
   </section>
 </div>
 </div>

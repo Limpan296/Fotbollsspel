@@ -21,6 +21,8 @@ Sidan är vanlig statisk HTML, CSS och JavaScript (ES-moduler). Ingen byggproces
         router.js         Hash-routern och High score-sidan
       games/
         tre-klubbar.js    Tre klubbar (en enhet)
+        karriarvagen.js   Karriärvägen, Solo-vyn
+        karriarvagen-core.js  Karriärvägens logik utan gränssnitt (urval, poäng, bedömning), återanvänds av ett framtida onlineläge
       online/             Onlinemotorn. Värden äger spelets tillstånd och skickar det till övriga
         state.js          Delat föränderligt tillstånd (läs variabeln direkt, ändra med set_<namn>(värde))
         constants.js      Konstanter och nycklar
@@ -60,6 +62,7 @@ Sidan är vanlig statisk HTML, CSS och JavaScript (ES-moduler). Ingen byggproces
 | `unik.json` | Frågor till Unika svaret. Byggs med `build_unik.py` |
 | `lagprocenten.json` | Lag med spelare och kändhetspoäng 1–100 till Lågprocenten. Byggs med `build_lagprocenten.py` |
 | `lpspelare.json` | Världsstjärnor med klubbar och poäng till Lågprocenten, läget Spelare. Byggs med `build_lpspelare.py` |
+| `karriarvagen.json` | Spelare med klubbar i kronologisk ordning till Karriärvägen. Byggs med `build_karriarvagen.py` ur `players.json`, `kedja.json` och `lpspelare.json` (ingen rådata behövs) |
 | `klubbkoll.json` | Frågor till Klubbkoll (arenor och smeknamn). Byggs med `build_klubbkoll.py` ur den handskrivna `klubbar_data.py` |
 | `psyk.json` | Frågor till Fyll i luckan (en lista med strängar som innehåller `______`) |
 | `fragor_wikidata.json` | Valfri. Extra frågor från Wikidata, byggs med `build_wikidata.py` |
@@ -371,3 +374,16 @@ Före första frågan i varje match visas en avsparkssekvens på 1,4 sekunder: e
 - **Ljud:** "Ljud: på/av" i sidfoten. Valet sparas i webbläsaren (`fs-sound`). Webbläsare släpper bara fram ljud efter ett tryck på sidan.
 - **Minska rörelse:** Med inställningen "minska rörelse" hoppas animationen och ljudet över, och introt får sin vanliga längd.
 - **Längd:** Kan sättas med `kickMs` i `config.js` (millisekunder, standard 1400).
+
+## Karriärvägen (Solo)
+
+En spelares klubbar visas en i taget, äldsta först. Man gissar när man vill eller trycker "Visa nästa klubb". Fem omgångar.
+
+- **Poäng:** Rätt gissning med en klubb visad ger 100 poäng, och varje extra klubb tar bort 15 (aldrig under 10). Ge upp eller "Visa svaret" på sista klubben ger 0. Max är 500 poäng. Ändra siffrorna överst i `js/games/karriarvagen-core.js` (`MAX_POINTS`, `STEP`, `MIN_POINTS`).
+- **Gissningar:** Fel gissning kostar inget och ger ingen ny klubb. Namnsökningen är samma toleranta som i övriga spel (efternamn, smeknamn, stavfel).
+- **Ingen timer och ingen snabbhetsbonus** i första versionen.
+- **Data:** `data/karriarvagen.json`, byggd av `uppdatera-data/build_karriarvagen.py` (steget `karriarvagen` i `uppdatera.py`, efter `lpspelare`). Urvalet är spelare ur `lpspelare.json` eller med fame 90 eller mer, med minst tre olika seniorklubbar. Klubbarna ordnas efter när spelaren kom dit, och en klubb man återvänder till visas bara första gången. Spelare vars klubblista passar en annan känd spelare lika bra (någon med fame 30 eller mer som har spelat i alla klubbarna) tas bort.
+- **Begränsningar i datan:** Karriären börjar vid spelarens första registrerade övergång, så en tidig klubb kan saknas. Datan slutar i oktober 2025.
+- **Rekord:** Spelet `karriarvagen` med 100 poäng per omgång. Kör om `supabase/rekord.sql` (går bra att köra igen) så att databasen godkänner spelet. Utan det visas "databasen godkände inte värdena" när ett rekord ska sparas, men spelet fungerar.
+- **Bara Solo:** Kortet har `data-solo-only` och syns inte i onlinevalet. Spelet är byggt som en egen vy (inte i onlinemotorn). Logiken ligger i `karriarvagen-core.js` så att ett onlineläge kan läggas till senare med en värd som äger svaret.
+- **Gömma:** Lägg `"karriarvagen"` i `FS_HIDDEN` i `js/settings.js`.
