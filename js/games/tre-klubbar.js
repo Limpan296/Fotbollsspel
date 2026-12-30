@@ -204,9 +204,9 @@ $("t3-form").addEventListener("submit", function (e) {
   if (!input) return;
   var triple = me.sets[me.picks.length];
   var a = lookup(input, triple);
-  if (!a.found) { setMsg(FS.nfMsg(input, a.vague), "err"); return; }
-  if (me.picks.some(function (p) { return p.id === a.id; })) { setMsg(a.name + " har du redan använt. Välj någon annan.", "err"); return; }
-  if (a.pts === 0) { setMsg(a.name + " har inte spelat i någon av klubbarna. Försök med någon annan.", "err"); return; }
+  if (!a.found) { setMsg(FS.nfMsg(input, a.vague), "err"); if (window.FSSfx) FSSfx.buzz(); return; }
+  if (me.picks.some(function (p) { return p.id === a.id; })) { setMsg(a.name + " har du redan använt. Välj någon annan.", "err"); if (window.FSSfx) FSSfx.buzz(); return; }
+  if (a.pts === 0) { setMsg(a.name + " har inte spelat i någon av klubbarna. Försök med någon annan.", "err"); if (window.FSSfx) FSSfx.buzz(); return; }
   if (window.FSSfx) FSSfx.ding();
   me.picks.push({ id: a.id, name: a.name, pts: a.pts, clubs: triple, hits: a.hits });
   $("t3-player").value = "";

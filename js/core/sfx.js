@@ -2,6 +2,7 @@
 // Ljudkontexten, upplåsningen (första tryck, så att det fungerar på iPhone) och "Ljud: på/av" delas med avsparkens visselpipa (FSKick.audio).
 //
 //   ding()            rätt svar: två toner uppåt
+//   buzz()            fel svar: kort, svag buzzer
 //   tick(left, aktiv) anropas av spelets timer ofta (ca 10 gånger i sekunden) med återstående ms och om spelaren fortfarande har något att göra:
 //                     tickar en gång per sekund de sista 10 sekunderna (högre ton de sista 3) och blåser en dubbel visselpipa när tiden tar slut
 //   reset()           stoppar tickandet utan ljud (spelaren svarade, nästa fråga börjar)
@@ -72,6 +73,17 @@ function timeoutWhistle() {
   } catch (e) { /* inget ljud */ }
 }
 
+// Fel svar: en kort, svag buzzer (två lätt ojämna sågtandstoner). Hoppar över om ett annat ljud låter.
+function buzz() {
+  try {
+    var c = audio(); if (!c) return;
+    var t = c.currentTime; if (t < busyUntil) return;
+    note(c, "sawtooth", 150, t, 0.2, 0.07, 0.01);
+    note(c, "sawtooth", 158, t, 0.2, 0.05, 0.01);
+    busyUntil = t + 0.22;
+  } catch (e) { /* inget ljud */ }
+}
+
 // Nytt rekord: arpeggio uppåt (C-dur) och en avslutande ackordstopp.
 function fanfare() {
   try {
@@ -108,4 +120,4 @@ function end() {
   if (r && r.active && !r.whistled && r.last <= 300 && Date.now() - r.at < 600) timeoutWhistle();
 }
 
-window.FSSfx = { ding: ding, tick: tick, reset: reset, end: end, fanfare: fanfare };
+window.FSSfx = { ding: ding, buzz: buzz, tick: tick, reset: reset, end: end, fanfare: fanfare };

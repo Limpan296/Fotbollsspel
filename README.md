@@ -390,7 +390,8 @@ En spelares klubbar visas en i taget, äldsta först. Man gissar när man vill e
 
 ## Ljudeffekter
 `js/core/sfx.js` (`window.FSSfx`) syntetiserar fyra effekter med Web Audio, utan ljudfiler. De delar ljudkontext, upplåsning (första tryck, för iPhone) och "Ljud: på/av" med avsparkens visselpipa (`FSKick.audio()`).
-- **Pling** vid godtaget svar (Solo och online). Inget ljud vid fel svar. Fyll i luckan har inget pling, och en passning i Topp 10 ger inget.
+- **Pling** vid godtaget svar (Solo och online). Fyll i luckan har inget pling, och en passning i Topp 10 ger inget.
+- **Buzzer** (kort och svag) vid fel eller ogiltigt svar, och i Fyra alternativ och Högre eller lägre när facit visar fel val.
 - **Tick** en gång per sekund de sista 10 sekunderna (högre ton de sista 3). Slutar när man svarat. I Vem är jag? tickar bara sista ledtråden.
 - **Dubbel visselpipa** när tiden verkligen tar slut.
 - **Fanfar** tillsammans med konfettin vid nytt rekord.

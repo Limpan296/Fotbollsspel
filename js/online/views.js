@@ -786,7 +786,7 @@ export function render1() {
     var rq = S.questions[S.qi];
     if ((isHL() || isFQ()) && window.FSSfx) {
       var sk = S.game + ":" + S.qi + ":" + (S.id || ""), mh = (S.hist[me.pid] || [])[S.qi];
-      if (sfxRevKey !== sk) { sfxRevKey = sk; if (mh && mh.ok) FSSfx.ding(); }
+      if (sfxRevKey !== sk) { sfxRevKey = sk; if (mh && mh.ok) FSSfx.ding(); else if (mh && mh.s >= 0) FSSfx.buzz(); }
     }
     $("ol-revealLabel").textContent = mp() + "Fråga " + (S.qi + 1) + " av " + qn() + " · svar";
     var al = $("ol-answers"); clear(al);

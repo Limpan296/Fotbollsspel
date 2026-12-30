@@ -454,11 +454,11 @@ $("form").addEventListener("submit", function (e) {
   if (!DB) { setMsg("Spelardatan laddas fortfarande. Försök igen om en stund.", "busy"); return; }
   var club = me.clubs[me.picks.length];
   var a = lookup(input, club);
-  if (!a.found) { setMsg(nfMsg(input, a.vague), "err"); return; }
-  if (me.picks.some(function (p) { return p.id === a.id; })) { setMsg(a.name + " är redan i ditt lag. Välj någon annan.", "err"); return; }
-  if (me.prior.indexOf(a.id) >= 0) { setMsg(a.name + " har du använt i en tidigare omgång. Välj någon annan.", "err"); return; }
-  if (!a.played) { setMsg(a.name + " har inte spelat i " + club + "s A-lag. Försök med någon annan.", "err"); return; }
-  if (modeDef().missing && modeDef().missing(a)) { setMsg(modeDef().missingMsg(a.name), "err"); return; }
+  if (!a.found) { setMsg(nfMsg(input, a.vague), "err"); if (window.FSSfx) FSSfx.buzz(); return; }
+  if (me.picks.some(function (p) { return p.id === a.id; })) { setMsg(a.name + " är redan i ditt lag. Välj någon annan.", "err"); if (window.FSSfx) FSSfx.buzz(); return; }
+  if (me.prior.indexOf(a.id) >= 0) { setMsg(a.name + " har du använt i en tidigare omgång. Välj någon annan.", "err"); if (window.FSSfx) FSSfx.buzz(); return; }
+  if (!a.played) { setMsg(a.name + " har inte spelat i " + club + "s A-lag. Försök med någon annan.", "err"); if (window.FSSfx) FSSfx.buzz(); return; }
+  if (modeDef().missing && modeDef().missing(a)) { setMsg(modeDef().missingMsg(a.name), "err"); if (window.FSSfx) FSSfx.buzz(); return; }
   if (window.FSSfx) FSSfx.ding();
   me.picks.push({ id: a.id, name: a.name, clubs: a.clubs, pts: modeDef().pts(a), club: club });
   (usedBy[usedKey(me.name)] = usedBy[usedKey(me.name)] || []).push(a.id);

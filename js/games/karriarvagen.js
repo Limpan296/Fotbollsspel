@@ -59,8 +59,9 @@ $("ka-form").addEventListener("submit", function (e) {
     if (window.FSSfx) FSSfx.ding();
     r.pts = points(r.shown); r.done = true; state.phase = "reveal"; $("ka-guess").value = ""; show(); renderAll(); return;
   }
-  if (!j.found) { setMsg(FS.nfMsg(text, j.vague), "err"); return; }
+  if (!j.found) { setMsg(FS.nfMsg(text, j.vague), "err"); if (window.FSSfx) FSSfx.buzz(); return; }
   if (r.wrong.indexOf(j.name) < 0) r.wrong.push(j.name);   // en fel gissning kostar inget och ger ingen ny klubb
+  if (window.FSSfx) FSSfx.buzz(); 
   setMsg("Det är inte " + j.name + ". Gissa igen, eller visa nästa klubb.", "err");
   $("ka-guess").value = ""; renderAll(); $("ka-guess").focus({ preventScroll: true });
 });

@@ -143,10 +143,10 @@ export function bjMsg() {
 
 export function onFb(m) {
   if (isBJ() || isSC()) {
-    if (m.ok && window.FSSfx && !(bjSent && bjSent.text === "__PASS__")) FSSfx.ding();   // en passning är inget rätt svar
+    if (window.FSSfx && !(bjSent && bjSent.text === "__PASS__")) { if (m.ok) FSSfx.ding(); else FSSfx.buzz(); }   // en passning är varken rätt eller fel
     set_bjFb({ q: m.q, c: m.c, ok: m.ok, pts: m.pts, msg: m.msg, t: Date.now() }); bjMsg(); return;
   }
-  if (m.ok && window.FSSfx) FSSfx.ding();
+  if (window.FSSfx) { if (m.ok) FSSfx.ding(); else FSSfx.buzz(); }
   set_vFb({ q: m.q, c: m.c, ok: m.ok, pts: m.pts }); vajMsg();
 }
 
@@ -167,7 +167,7 @@ export function submit(input) {
   if (remaining() <= 0) return;
   if (!FS.DB) { setMsg("Spelardatan laddas fortfarande.", "busy"); return; }
   var r = evaluate(input, S.questions[S.qi]);
-  if (r.err) { setMsg(r.err, "err"); return; }
+  if (r.err) { setMsg(r.err, "err"); if (window.FSSfx) FSSfx.buzz(); return; }
   if (!isPSY() && window.FSSfx) FSSfx.ding();
   mine.push(r.a.id); set_answeredQ(S.qi);
   set_psyMine(isPSY() ? r.a.name.toLowerCase() : psyMine);
