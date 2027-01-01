@@ -9,9 +9,22 @@ function total() { if (reduced() || window.FS_NOKICK) return 0; return (window.F
 function soundOn() { try { return localStorage.getItem(SKEY) !== "off"; } catch (e) { return true; } }
 function setSound(on) { try { localStorage.setItem(SKEY, on ? "on" : "off"); } catch (e) { /* ignore */ } }
 
+// På iPhone tystas webbljud av ringsignalsknappen (tyst läge). Ljudeffekterna ska höras även då, så att man kan slippa tangentbordsklicken med
+// tyst läge och ändå höra spelet. Det styrs med "Ljud: på/av" i sidfoten. Nyare Safari har navigator.audioSession, äldre får en ljudlös slinga.
+var silent = null, SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+function playback(on) {
+  try {
+    if (navigator.audioSession) { navigator.audioSession.type = on ? "playback" : "auto"; return; }
+    if (!on) { if (silent) silent.pause(); return; }
+    if (!silent) { silent = new Audio(SILENT); silent.loop = true; silent.setAttribute("playsinline", ""); }
+    var pr = silent.play(); if (pr && pr.catch) pr.catch(function () { /* kräver tryckning, prövas igen vid nästa */ });
+  } catch (e) { /* ignore */ }
+}
+
 // Webbläsare tillåter ljud först efter en tryckning, så ljudet "väcks" vid första tryck på sidan.
 function unlock() {
   try {
+    playback(soundOn());
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     if (!ctx) ctx = new AC();
     if (ctx.state === "suspended") ctx.resume();
@@ -72,7 +85,7 @@ function play(cb) {
 function wireToggle() {
   var b = document.getElementById("soundToggle"); if (!b) return;
   function label() { var on = soundOn(); b.textContent = "Ljud: " + (on ? "på" : "av"); b.setAttribute("aria-pressed", on ? "true" : "false"); }
-  b.addEventListener("click", function () { var on = !soundOn(); setSound(on); label(); if (on) whistle(); });
+  b.addEventListener("click", function () { var on = !soundOn(); setSound(on); playback(on); label(); if (on) whistle(); });
   label();
 }
 wireToggle();
