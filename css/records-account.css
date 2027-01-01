@@ -22,3 +22,19 @@
 
 /* Versionsnummer längst ned på sidan */
 .app-version { text-align: center; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); font-size: .75rem; color: var(--muted); letter-spacing: .04em; }
+
+/* Integritetssidan */
+.priv { display: grid; gap: 10px; line-height: 1.5; }
+.priv h2 { margin: 6px 0 0; }
+.priv h3 { margin: 14px 0 0; font-size: 1.05rem; }
+.priv p, .priv ul { margin: 0; }
+.priv ul { padding-left: 1.2em; display: grid; gap: 6px; }
+.priv code { font-size: .85em; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+.priv a { color: var(--accent); overflow-wrap: anywhere; }
+.priv-box { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+.priv-box h3 { margin: 0; }
+.priv .hint { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.priv .row { display: flex; flex-wrap: wrap; gap: 8px; }
+button.danger { background: var(--bad); color: #fff; border: 1px solid var(--bad); }
+button.ghost.danger { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
+[data-priv].todo { background: #ffe9a8; color: #3a2a00; padding: 0 4px; border-radius: 4px; }

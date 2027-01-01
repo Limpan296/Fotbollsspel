@@ -51,7 +51,27 @@ export function initAuth() {
     if (CFG.mock) { try { localStorage.removeItem(MU); } catch (e) { /* ignore */ } setUser(null); return; }
     if (client) client.auth.signOut().then(function () { setUser(null); });
   }
-  window.FSAuth = { user: function () { return user; }, plan: function () { return plan; }, onChange: function (f) { listeners.push(f); } };
+  // Raderar kontot: profilen, kopplingen till inbördes möten och inloggningen (funktionen delete_my_account i supabase/konto-radering.sql).
+  function deleteAccount() {
+    if (!user) return Promise.resolve({ ok: false, error: "Du är inte inloggad" });
+    if (CFG.mock) {
+      try {
+        var rows = JSON.parse(localStorage.getItem("fs-mock-matches") || "[]");
+        rows.forEach(function (r) { r.players = (r.players || []).filter(function (p) { return p.key !== "u:" + user.id; }); });
+        localStorage.setItem("fs-mock-matches", JSON.stringify(rows));
+        localStorage.removeItem(MU);
+      } catch (e) { /* ignore */ }
+      setUser(null); return Promise.resolve({ ok: true });
+    }
+    if (!client) return Promise.resolve({ ok: false, error: "inloggningen är inte laddad" });
+    return client.rpc("delete_my_account").then(function (r) {
+      if (r && r.error) return { ok: false, error: r.error.message };
+      if (r && r.data !== "ok") return { ok: false, error: "databasen svarade " + r.data };
+      var done = function () { setUser(null); return { ok: true }; };
+      return client.auth.signOut({ scope: "local" }).then(done, done);   // kontot finns inte längre, så bara den lokala sessionen rensas
+    }, function (e) { return { ok: false, error: String((e && e.message) || e) }; });
+  }
+  window.FSAuth = { user: function () { return user; }, plan: function () { return plan; }, onChange: function (f) { listeners.push(f); }, deleteAccount: deleteAccount };
   if (CFG.mock) { var mu = null; try { mu = JSON.parse(localStorage.getItem(MU) || "null"); } catch (e) { /* ignore */ } setUser(mu); return; }
   render();
   lib().then(function () {

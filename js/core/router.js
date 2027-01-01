@@ -96,13 +96,15 @@ function route() {
   var join = name === "online-ga-med" || joinLink;            // gamla delningslänkar (?join=KOD#online-<spel>) öppnar också "Gå med"
   var hub = name === "online";                                // Online: skapa match eller gå med
   var hs = name === "highscore";                              // High score: bästa resultat per spel
+  var pv = name === "integritet";                             // Integritet: vad som sparas och hur man får det raderat
   var mode = name === "solo" ? "solo" : (name === "online-skapa" ? "online" : null);   // spelväljaren (svep)
   var view = join ? "online" : (m ? "online" : (mode || hub ? null : name));
   var active = views.indexOf(view) >= 0 && HID.indexOf(view) < 0 ? view : null;
   $("home").hidden = !!active;
-  $("modes").hidden = !!(mode || hub || hs); $("hub").hidden = !hub; $("gamesBox").hidden = !mode; $("hs").hidden = !hs;
+  $("modes").hidden = !!(mode || hub || hs || pv); $("hub").hidden = !hub; $("gamesBox").hidden = !mode; $("hs").hidden = !hs; $("privacy").hidden = !pv;
+  if (pv) window.dispatchEvent(new CustomEvent("fs-privacy"));
   if (hs) renderHS();
-  $("home-lede").textContent = mode === "solo" ? "Solo: spela själv. Svep och välj spel." : (mode === "online" ? "Skapa match: du är värd och väljer spel. Svep och välj." : (hs ? "High score: bästa resultatet i varje spel." : hub ? "Online: skapa en match eller gå med i en." : "Hur vill ni spela?"));
+  $("home-lede").textContent = mode === "solo" ? "Solo: spela själv. Svep och välj spel." : (mode === "online" ? "Skapa match: du är värd och väljer spel. Svep och välj." : (hs ? "High score: bästa resultatet i varje spel." : pv ? "Vad som sparas om dig och hur du får det raderat." : hub ? "Online: skapa en match eller gå med i en." : "Hur vill ni spela?"));
   if (m && m[1] === "solo" && ONLINE_ONLY.indexOf(m[2]) >= 0) { location.replace("#solo"); return; }   // spel som bara finns online öppnas aldrig i Solo
   if (mode) {
     carDots.textContent = ""; carBuilt = false;   // antalet kort skiljer sig mellan Solo och online, så prickarna byggs om

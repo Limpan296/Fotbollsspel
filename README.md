@@ -396,3 +396,15 @@ En spelares klubbar visas en i taget, äldsta först. Man gissar när man vill e
 - **Dubbel visselpipa** när tiden verkligen tar slut.
 - **Fanfar** tillsammans med konfettin vid nytt rekord.
 Två ljud låter aldrig samtidigt: pling och vissla hoppar över varandra, tick väntar, fanfaren spelas efter. Volymerna står i `sfx.js`.
+
+## Integritet, radering och gallring
+- **Integritetssidan** ligger på `#integritet` och är länkad från sidfoten. Kontaktuppgifterna (ansvarig, e-post, Supabase-region) fyller du i i `js/kontakt.js`. Tills det är gjort visas de som gulmarkerade `[FYLL I …]`.
+- **Lokal lagring:** inga cookies. Bara namn, ljudval, spelar-id (`fs-did`), senaste frågor, bästa resultat och inloggningen (Supabase, bara efter inloggning) sparas i webbläsaren. Knappen "Rensa" på sidan tar bara bort sidans egna nycklar, eftersom localStorage delas med alla sidor på samma domän.
+- **Radera konto:** knappen på integritetssidan (syns bara när man är inloggad) anropar `delete_my_account()` (`supabase/konto-radering.sql`), som tar bort inbördes möten, profil och inloggning (`auth.users`).
+- **Gallring:** `supabase/gallring.sql` nollställer `client` (IP-adress) i `results` och `matches` efter 30 dagar, varje natt via pg_cron. Rekord och resultat ligger kvar.
+- **Radera på begäran (gäster), kör i SQL Editor:**
+  - Rekord under ett namn: `delete from public.results where name = 'Namnet' [and game = 'spel'];`
+  - Inbördes möten för ett spelar-id som personen visat på integritetssidan: `delete from public.match_players where pkey = 'd:idet';`
+
+## Typsnitt
+Typsnitten ligger i `fonts/` (Inter 400/500/600 och Barlow Condensed 600/700, som WOFF2 med latin och latin-tillägg) och laddas av `css/fonts.css`. Sidan hämtar alltså ingenting från Google Fonts. Licens: `fonts/LICENSE.txt` (SIL Open Font License). Det enda externa som laddas vid sidvisning är Supabase-biblioteket från jsDelivr (`constants.js`, `auth.js`, `records.js`) och anrop till ditt Supabase-projekt.

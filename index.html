@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Fotbollsspel: Femmanalaget, Tre klubbar, Vem är jag?, Högre eller lägre?, Fyra alternativ, Lågprocenten, Unika svaret, Bokstavsjakten, Spelarkedjan, Topp 10 och Maraton. Poäng för varje klubb spelarna har spelat i.">
 <title>Fotbollsspelen</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="preload" href="fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <style>
 :root { color-scheme: light; }
 body { margin: 0; }
@@ -75,6 +77,74 @@ img { max-width: 100%; }
     <div class="topbar"><a class="back" href="#start">&larr; Startsidan</a></div>
     <div class="hs-list" id="hsList"></div>
     <p class="hs-note" id="hsNote"></p>
+  </div>
+  <div id="privacy" class="priv" hidden>
+    <div class="topbar"><a class="back" href="#start">&larr; Startsidan</a></div>
+    <h2>Integritet</h2>
+    <p><b>Kort version:</b> Vi sparar så lite som möjligt. Inga uppgifter säljs, och ingenting används för reklam eller för att följa dig mellan olika sajter. Här står exakt vad som sparas, varför och hur du får det raderat.</p>
+
+    <h3>Vem ansvarar?</h3>
+    <p>Fotbollsspelen drivs av <b data-priv="controller"></b>, som ansvarar för uppgifterna här. Frågor, och begäran om radering: <a data-priv="mail"></a></p>
+
+    <h3>Vad som sparas hos oss</h3>
+    <ul>
+      <li><b>Namn på rekordlistan.</b> När du slår ett rekord sparas spelet, antal omgångar, poängen, tiden och namnet du skrev. Det syns för alla under High score. Skriv gärna ett smeknamn i stället för ditt riktiga namn. Sparas tills du ber oss ta bort det.</li>
+      <li><b>Inbördes möten.</b> Efter en onlinematch sparas spelet, namnen du och de andra skrev, placeringen och ett spelar-id. Det används bara för att visa hur många gånger ni har vunnit mot varandra. Sparas tills du ber oss ta bort det eller raderar ditt konto.</li>
+      <li><b>Spelar-id.</b> Ett slumpat id som skapas i din webbläsare första gången du spelar online. Det är inte knutet till din person, men det känns igen nästa gång du spelar från samma webbläsare. Är du inloggad används kontots id i stället.</li>
+      <li><b>IP-adress.</b> När ett rekord eller en matchs resultat sparas följer din IP-adress med. Den används bara för hastighetsgränser, så att ingen kan skicka in tusentals resultat. Den raderas automatiskt efter 30 dagar. Rekordet eller resultatet ligger kvar utan IP-adress.</li>
+      <li><b>Under en onlinematch</b> skickas namn och svar mellan spelarna i matchen. Inget av det sparas i databasen, förutom resultatet enligt ovan.</li>
+      <li><b>Google-konto</b> (bara om du väljer att logga in). Google skickar ditt namn och din e-postadress till oss via Supabase. Vi sparar dem för att kunna logga in dig och visa ditt förnamn, och vi sparar också om ditt konto är gratis eller premium. Sparas tills du raderar kontot.</li>
+    </ul>
+    <p>Rättslig grund: rekord, inbördes möten och missbruksskydd bygger på vårt berättigade intresse av ett fungerande och rättvist spel. Kontot bygger på att du själv väljer att logga in.</p>
+
+    <h3>Cookies och lagring i din webbläsare</h3>
+    <p>Sidan sätter <b>inga cookies</b>. Den använder webbläsarens lokala lagring, bara för att spelet ska fungera och komma ihåg dina val:</p>
+    <ul>
+      <li>ditt namn, så att du slipper skriva det igen (<code>fs-name</code>)</li>
+      <li>ljud på eller av (<code>fs-sound</code>)</li>
+      <li>spelar-id för inbördes möten (<code>fs-did</code>)</li>
+      <li>vilka frågor du fått nyligen, så att de inte kommer direkt igen, och ditt bästa resultat på enheten (<code>…-recent</code>, <code>…-best</code>)</li>
+      <li>inloggningen, om du loggar in (<code>sb-…-auth-token</code>)</li>
+      <li>ett tillfälligt id under en pågående onlinematch, som försvinner när du stänger fliken (<code>fs-pid</code>)</li>
+    </ul>
+    <p>Inget av det delas med reklam- eller statistikföretag, och ingenting används för spårning. Eftersom det bara är sådant som behövs för att spelet och inloggningen ska fungera frågar vi inte om samtycke med en cookie-ruta.</p>
+    <div class="priv-box">
+      <button type="button" class="ghost" id="privClear">Rensa det som sparats i den här webbläsaren</button>
+      <p class="hint" id="privClearMsg" role="status"></p>
+    </div>
+
+    <h3>Tjänster som hjälper till</h3>
+    <ul>
+      <li><b>Supabase</b> är databas, inloggning och realtid. Databasen ligger i regionen <b data-priv="region"></b>.</li>
+      <li><b>GitHub Pages</b> är webbhotellet. Som vid alla webbsidor ser de din IP-adress när sidan hämtas.</li>
+      <li><b>Google</b> hanterar inloggningen om du använder den, och ser då din IP-adress. Om du inte loggar in har Google ingen del i sidan, eftersom typsnitten ligger hos oss.</li>
+      <li><b>jsDelivr</b> levererar ett bibliotek som behövs för inloggningen.</li>
+    </ul>
+    <p>Vissa av dem är amerikanska företag, så uppgifter kan hanteras i USA.</p>
+
+    <h3>Dina rättigheter</h3>
+    <p>Du kan be om att få se, rätta eller radera det vi har om dig, och invända mot hur det används. Du kan också klaga hos Integritetsskyddsmyndigheten (imy.se).</p>
+    <ul>
+      <li><b>Inloggad:</b> radera kontot här nedan. Det tar bort ditt konto, din profil och kopplingen till dina inbördes möten.</li>
+      <li><b>Rekord med ett namn</b> är inte knutna till något konto. Skriv till oss med namnet du använde och vilket spel det gäller, så tar vi bort dem.</li>
+      <li><b>Inbördes möten som gäst:</b> skriv till oss och bifoga ditt spelar-id, som du kan visa här. Då tar vi bort dina möten.</li>
+      <li>Vi svarar inom en månad.</li>
+    </ul>
+    <div class="priv-box">
+      <button type="button" class="ghost" id="privShowId">Visa mitt spelar-id</button>
+      <p class="hint" id="privId" role="status"></p>
+    </div>
+    <div class="priv-box" id="privAcct" hidden>
+      <h3>Ditt konto</h3>
+      <p>Du är inloggad som <b id="privWho"></b>. Att radera kontot går inte att ångra.</p>
+      <button type="button" class="ghost danger" id="privDel">Radera mitt konto</button>
+      <div id="privConfirm" hidden>
+        <p><b>Är du säker?</b> Kontot, profilen och kopplingen till dina inbördes möten raderas och du loggas ut. Rekord du satt under ett namn finns kvar, eftersom de inte hör till kontot.</p>
+        <div class="row"><button type="button" class="danger" id="privDelYes">Ja, radera kontot</button><button type="button" class="ghost" id="privDelNo">Avbryt</button></div>
+      </div>
+      <p class="hint" id="privDelMsg" role="status"></p>
+    </div>
+    <p class="hint">Senast uppdaterad 1 januari 2027.</p>
   </div>
   <div id="hub" hidden>
   <div class="topbar"><a class="back" href="#start">&larr; Solo eller online</a></div>
@@ -746,7 +816,7 @@ img { max-width: 100%; }
   </section>
 </div>
 </div>
-<footer class="app-version"><span id="app-version"></span> · <button type="button" class="soundbtn" id="soundToggle" aria-pressed="true">Ljud: på</button></footer>
+<footer class="app-version"><span id="app-version"></span> · <button type="button" class="soundbtn" id="soundToggle" aria-pressed="true">Ljud: på</button> · <a class="soundbtn" href="#integritet">Integritet</a></footer>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
